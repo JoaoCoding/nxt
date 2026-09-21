@@ -7,7 +7,7 @@ import { SectionHeading } from "@/components/store/section-heading";
 import { GoalsSection } from "@/components/store/goals-section";
 import { HeroCarousel } from "@/components/store/hero-carousel";
 import { listProducts, listCollections, getNextEndingPreorder } from "@/modules/catalog/queries";
-import { getHeroSlides } from "@/modules/content/settings";
+import { getCountdowns, getHeroSlides } from "@/modules/content/settings";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
@@ -24,13 +24,19 @@ export default async function HomePage() {
     getNextEndingPreorder(),
     getHeroSlides(),
   ]);
+  const countdownEvents = await getCountdowns();
+
+  const countdowns: Record<string, { target: string; label: string; expiredText?: string }> = {};
+  if (nextPreorder) {
+    countdowns.preorder = { target: nextPreorder.endsAt, label: `${nextPreorder.name} — fin dans` };
+  }
+  for (const event of countdownEvents) {
+    if (event.enabled) countdowns[event.id] = { target: event.target, label: event.label, expiredText: event.expiredText };
+  }
 
   return (
     <>
-      <HeroCarousel
-        slides={heroSlides}
-        countdown={nextPreorder ? { target: nextPreorder.endsAt, label: `${nextPreorder.name} — fin dans` } : null}
-      />
+      <HeroCarousel slides={heroSlides} countdowns={countdowns} />
 
       {/* MEILLEURES VENTES — directement sous le hero */}
       {featured.length > 0 && (

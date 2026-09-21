@@ -4,9 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { ImageUploader } from "@/components/admin/image-uploader";
 import { requirePermission } from "@/lib/auth/rbac";
-import { getAnnouncement, getHeroSlides } from "@/modules/content/settings";
+import { getAnnouncement, getCountdowns, getHeroSlides } from "@/modules/content/settings";
 import {
   addAnnouncementMessageAction,
+  addCountdownAction,
+  deleteCountdownAction,
+  updateCountdownAction,
   addHeroSlideAction,
   deleteAnnouncementMessageAction,
   deleteHeroSlideAction,
@@ -30,7 +33,20 @@ export default async function AdminContentPage({
   searchParams: Promise<{ status?: string }>;
 }) {
   await requirePermission("content:write");
-  const [{ status }, announcement, slides] = await Promise.all([searchParams, getAnnouncement(), getHeroSlides()]);
+  const [{ status }, announcement, slides, countdowns] = await Promise.all([
+    searchParams,
+    getAnnouncement(),
+    getHeroSlides(),
+    getCountdowns(),
+  ]);
+
+  /** Valeur attendue par <input type="datetime-local"> (heure locale, sans zone). */
+  const toLocalInput = (iso: string) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
 
   return (
     <div>
@@ -119,6 +135,95 @@ export default async function AdminContentPage({
             Ajouter un message
           </Button>
         </form>
+      </section>
+
+      {/* COMPTES À REBOURS */}
+      <section className="mb-10 max-w-5xl">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="nxt-display text-lg">Comptes à rebours</h2>
+            <p className="text-sm text-muted">
+              Soldes, drops, fin d&apos;offre… Affichez-les en bandeau sur tout le site ou sur un slide du hero.
+            </p>
+          </div>
+          <form action={addCountdownAction}>
+            <Button type="submit" variant="outline">
+              Ajouter un compte à rebours
+            </Button>
+          </form>
+        </div>
+
+        {countdowns.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-line px-5 py-8 text-center text-sm text-muted">
+            Aucun compte à rebours. Créez-en un pour annoncer une fin d&apos;offre ou un drop.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {countdowns.map((event) => (
+              <form key={event.id} action={updateCountdownAction} className="rounded-xl border border-line bg-paper p-5">
+                <input type="hidden" name="id" value={event.id} />
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor={`name-${event.id}`}>Nom interne</Label>
+                    <Input id={`name-${event.id}`} name="name" defaultValue={event.name} required />
+                  </div>
+                  <div>
+                    <Label htmlFor={`target-${event.id}`}>Date et heure de fin</Label>
+                    <Input
+                      id={`target-${event.id}`}
+                      name="target"
+                      type="datetime-local"
+                      defaultValue={toLocalInput(event.target)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor={`label-${event.id}`}>Texte affiché</Label>
+                    <Input id={`label-${event.id}`} name="label" defaultValue={event.label} placeholder="Soldes — fin dans" />
+                  </div>
+                  <div>
+                    <Label htmlFor={`href-${event.id}`}>Lien (optionnel)</Label>
+                    <Input id={`href-${event.id}`} name="href" defaultValue={event.href} placeholder="/collections/soldes" />
+                  </div>
+                  <div>
+                    <Label htmlFor={`expired-${event.id}`}>Message une fois terminé</Label>
+                    <Input
+                      id={`expired-${event.id}`}
+                      name="expiredText"
+                      defaultValue={event.expiredText}
+                      placeholder="Laisser vide pour masquer"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor={`placement-${event.id}`}>Emplacement</Label>
+                    <Select id={`placement-${event.id}`} name="placement" defaultValue={event.placement}>
+                      <option value="none">Nulle part (utilisable sur un slide)</option>
+                      <option value="banner">Bandeau sous l&apos;en-tête, tout le site</option>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <label className="flex items-center gap-2 text-sm font-medium">
+                    <input type="checkbox" name="enabled" defaultChecked={event.enabled} className="accent-ink" />
+                    Actif
+                  </label>
+                  <Button type="submit" size="sm">
+                    Enregistrer
+                  </Button>
+                  <button
+                    type="submit"
+                    formAction={deleteCountdownAction.bind(null, event.id)}
+                    className="text-xs font-semibold text-muted hover:text-danger"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </form>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* SLIDES DU HERO */}
@@ -241,10 +346,18 @@ export default async function AdminContentPage({
                     </div>
                   </div>
 
-                  <label className="flex items-center gap-2 text-sm font-medium">
-                    <input type="checkbox" name="showCountdown" defaultChecked={slide.showCountdown} className="accent-ink" />
-                    Afficher le compte à rebours de la précommande en cours
-                  </label>
+                  <div>
+                    <Label htmlFor={`countdownId-${slide.id}`}>Compte à rebours affiché</Label>
+                    <Select id={`countdownId-${slide.id}`} name="countdownId" defaultValue={slide.countdownId}>
+                      <option value="">Aucun</option>
+                      <option value="preorder">Précommande en cours (automatique)</option>
+                      {countdowns.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
 
                   <Button type="submit" className="w-fit">
                     Enregistrer ce slide

@@ -20,6 +20,22 @@ export type Announcement = {
   messages: AnnouncementMessage[];
 };
 
+/**
+ * Compte à rebours personnalisable (soldes, drop, fin de précommande…).
+ * `placement` décide où il s'affiche ; un slide du hero peut aussi pointer
+ * vers un événement précis via `countdownId`.
+ */
+export type CountdownEvent = {
+  id: string;
+  name: string;
+  label: string;
+  target: string;
+  href: string;
+  expiredText: string;
+  placement: "none" | "banner";
+  enabled: boolean;
+};
+
 export type HeroSlide = {
   id: string;
   eyebrow: string;
@@ -30,7 +46,8 @@ export type HeroSlide = {
   secondaryLabel: string;
   secondaryHref: string;
   imageUrl: string;
-  showCountdown: boolean;
+  /** "" = aucun, "preorder" = précommande en cours, sinon l'id d'un CountdownEvent. */
+  countdownId: string;
 };
 
 export const DEFAULT_ANNOUNCEMENT: Announcement = {
@@ -52,7 +69,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
     secondaryLabel: "Nutrition",
     secondaryHref: "/performance",
     imageUrl: "/placeholders/hero.svg",
-    showCountdown: true,
+    countdownId: "preorder",
   },
 ];
 
@@ -80,9 +97,34 @@ export async function getAnnouncement(): Promise<Announcement> {
 export async function getHeroSlides(): Promise<HeroSlide[]> {
   const db = createServiceClient();
   const { data } = await db.from("settings").select("value").eq("key", "hero_slides").maybeSingle();
-  const slides = (data?.value as { slides?: HeroSlide[] } | null)?.slides;
+  const slides = (data?.value as { slides?: (HeroSlide & { showCountdown?: boolean })[] } | null)?.slides;
   if (!slides || slides.length === 0) return DEFAULT_HERO_SLIDES;
-  return slides;
+
+  // Ancien format : un booléen qui pointait toujours vers la précommande.
+  return slides.map(({ showCountdown, ...slide }) => ({
+    ...slide,
+    countdownId: slide.countdownId ?? (showCountdown ? "preorder" : ""),
+  }));
+}
+
+export async function getCountdowns(): Promise<CountdownEvent[]> {
+  const db = createServiceClient();
+  const { data } = await db.from("settings").select("value").eq("key", "countdowns").maybeSingle();
+  return (data?.value as { events?: CountdownEvent[] } | null)?.events ?? [];
+}
+
+/** Le compte à rebours à afficher en bandeau, s'il y en a un d'actif. */
+export async function getBannerCountdown(): Promise<CountdownEvent | null> {
+  const events = await getCountdowns();
+  const candidates = events.filter((e) => e.enabled && e.placement === "banner");
+  if (candidates.length === 0) return null;
+
+  // Un événement terminé sans message de fin n'a plus rien à dire.
+  const live = candidates.filter((e) => new Date(e.target).getTime() > Date.now() || e.expiredText.trim());
+  if (live.length === 0) return null;
+
+  // Le plus proche de sa fin d'abord.
+  return live.sort((a, b) => new Date(a.target).getTime() - new Date(b.target).getTime())[0];
 }
 
 /** Paramètres de livraison — pilotés depuis Admin → Livraison. */

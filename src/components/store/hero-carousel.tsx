@@ -11,10 +11,11 @@ const ROTATE_MS = 6000;
 
 export function HeroCarousel({
   slides,
-  countdown,
+  countdowns,
 }: {
   slides: HeroSlide[];
-  countdown: { target: string; label: string } | null;
+  /** Comptes à rebours disponibles, indexés par id ("preorder" inclus). */
+  countdowns: Record<string, { target: string; label: string; expiredText?: string }>;
 }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -75,9 +76,13 @@ export function HeroCarousel({
                 </ButtonLink>
               )}
             </div>
-            {slide.showCountdown && countdown && (
+            {slide.countdownId && countdowns[slide.countdownId] && (
               <div className="mt-8">
-                <Countdown target={countdown.target} label={countdown.label} />
+                <Countdown
+                  target={countdowns[slide.countdownId].target}
+                  label={countdowns[slide.countdownId].label}
+                  expiredText={countdowns[slide.countdownId].expiredText}
+                />
               </div>
             )}
           </div>

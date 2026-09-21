@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/rbac";
-import type { Announcement, AnnouncementMessage, HeroSlide } from "@/modules/content/settings";
-import { getAnnouncement, getHeroSlides } from "@/modules/content/settings";
+import type { Announcement, AnnouncementMessage, CountdownEvent, HeroSlide } from "@/modules/content/settings";
+import { getAnnouncement, getCountdowns, getHeroSlides } from "@/modules/content/settings";
 
 const slideSchema = z.object({
   eyebrow: z.string().trim().max(80),
@@ -16,7 +16,7 @@ const slideSchema = z.object({
   ctaHref: z.string().trim().max(300),
   secondaryLabel: z.string().trim().max(40),
   secondaryHref: z.string().trim().max(300),
-  showCountdown: z.boolean(),
+  countdownId: z.string().trim().max(60),
 });
 
 function revalidateStorefront() {
@@ -32,6 +32,12 @@ function back(status: "ok" | string): never {
 async function saveSlides(slides: HeroSlide[]) {
   const db = createServiceClient();
   await db.from("settings").upsert({ key: "hero_slides", value: { slides } });
+  revalidateStorefront();
+}
+
+async function saveCountdowns(events: CountdownEvent[]) {
+  const db = createServiceClient();
+  await db.from("settings").upsert({ key: "countdowns", value: { events } });
   revalidateStorefront();
 }
 
@@ -125,7 +131,7 @@ export async function addHeroSlideAction() {
       secondaryLabel: "",
       secondaryHref: "",
       imageUrl: "/placeholders/hero.svg",
-      showCountdown: false,
+      countdownId: "",
     },
   ]);
 }
@@ -143,7 +149,7 @@ export async function updateHeroSlideAction(formData: FormData) {
     ctaHref: formData.get("ctaHref") ?? "",
     secondaryLabel: formData.get("secondaryLabel") ?? "",
     secondaryHref: formData.get("secondaryHref") ?? "",
-    showCountdown: formData.get("showCountdown") === "on",
+    countdownId: String(formData.get("countdownId") ?? ""),
   });
   if (!parsed.success) back("Titre de slide invalide.");
 
@@ -183,4 +189,70 @@ export async function resetHeroImageAction(formData: FormData) {
 
   const slides = await getHeroSlides();
   await saveSlides(slides.map((s) => (s.id === id ? { ...s, imageUrl } : s)));
+}
+
+/* ------------------------------------------------------------------ */
+/* Comptes à rebours personnalisés                                      */
+/* ------------------------------------------------------------------ */
+
+export async function addCountdownAction() {
+  await requirePermission("content:write");
+  const events = await getCountdowns();
+
+  const inTwoWeeks = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+  await saveCountdowns([
+    ...events,
+    {
+      id: crypto.randomUUID(),
+      name: "Nouvel événement",
+      label: "Offre limitée — fin dans",
+      target: inTwoWeeks.toISOString(),
+      href: "",
+      expiredText: "",
+      placement: "none",
+      enabled: false,
+    },
+  ]);
+}
+
+export async function updateCountdownAction(formData: FormData) {
+  await requirePermission("content:write");
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  const rawDate = String(formData.get("target") ?? "");
+  const parsedDate = new Date(rawDate);
+  if (Number.isNaN(parsedDate.getTime())) back("Date de fin invalide.");
+
+  const placement = formData.get("placement") === "banner" ? "banner" : "none";
+
+  const events = await getCountdowns();
+  await saveCountdowns(
+    events.map((e) =>
+      e.id === id
+        ? {
+            ...e,
+            name: String(formData.get("name") ?? "").slice(0, 80),
+            label: String(formData.get("label") ?? "").slice(0, 120),
+            target: parsedDate.toISOString(),
+            href: String(formData.get("href") ?? "").slice(0, 300),
+            expiredText: String(formData.get("expiredText") ?? "").slice(0, 160),
+            placement,
+            enabled: formData.get("enabled") === "on",
+          }
+        : e
+    )
+  );
+}
+
+export async function deleteCountdownAction(id: string) {
+  await requirePermission("content:write");
+  const events = await getCountdowns();
+  await saveCountdowns(events.filter((e) => e.id !== id));
+
+  // Détache l'événement des slides qui y pointaient.
+  const slides = await getHeroSlides();
+  if (slides.some((s) => s.countdownId === id)) {
+    await saveSlides(slides.map((s) => (s.countdownId === id ? { ...s, countdownId: "" } : s)));
+  }
 }
