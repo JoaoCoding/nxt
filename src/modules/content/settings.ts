@@ -36,6 +36,17 @@ export type CountdownEvent = {
   enabled: boolean;
 };
 
+/** Les deux cartes d'univers de l'accueil (Clothing / Nutrition). */
+export type UniverseTile = {
+  id: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  href: string;
+  imageUrl: string;
+  enabled: boolean;
+};
+
 export type HeroSlide = {
   id: string;
   eyebrow: string;
@@ -72,6 +83,35 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
     countdownId: "preorder",
   },
 ];
+
+export const DEFAULT_UNIVERSE_TILES: UniverseTile[] = [
+  {
+    id: "clothing",
+    title: "NXT Clothing",
+    subtitle: "Oversized, activewear, seamless.",
+    ctaLabel: "Découvrir",
+    href: "/shop/clothing",
+    imageUrl: "/placeholders/tile-clothing.svg",
+    enabled: true,
+  },
+  {
+    id: "nutrition",
+    title: "NXT Nutrition",
+    subtitle: "Whey, créatine, pre-workout.",
+    ctaLabel: "Découvrir",
+    href: "/performance",
+    imageUrl: "/placeholders/tile-nutrition.svg",
+    enabled: true,
+  },
+];
+
+export async function getUniverseTiles(): Promise<UniverseTile[]> {
+  const db = createServiceClient();
+  const { data } = await db.from("settings").select("value").eq("key", "universe_tiles").maybeSingle();
+  const tiles = (data?.value as { tiles?: UniverseTile[] } | null)?.tiles;
+  if (!tiles || tiles.length === 0) return DEFAULT_UNIVERSE_TILES;
+  return tiles;
+}
 
 /** Ancien format : un seul message stocké à plat ({ text, href }). */
 type LegacyAnnouncement = { enabled?: boolean; text?: string; href?: string };

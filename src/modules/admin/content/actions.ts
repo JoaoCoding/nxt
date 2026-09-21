@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/rbac";
-import type { Announcement, AnnouncementMessage, CountdownEvent, HeroSlide } from "@/modules/content/settings";
-import { getAnnouncement, getCountdowns, getHeroSlides } from "@/modules/content/settings";
+import type { Announcement, AnnouncementMessage, CountdownEvent, HeroSlide, UniverseTile } from "@/modules/content/settings";
+import { getAnnouncement, getCountdowns, getHeroSlides, getUniverseTiles } from "@/modules/content/settings";
 
 const slideSchema = z.object({
   eyebrow: z.string().trim().max(80),
@@ -255,4 +255,84 @@ export async function deleteCountdownAction(id: string) {
   if (slides.some((s) => s.countdownId === id)) {
     await saveSlides(slides.map((s) => (s.countdownId === id ? { ...s, countdownId: "" } : s)));
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Cartes d'univers (Clothing / Nutrition) de l'accueil                 */
+/* ------------------------------------------------------------------ */
+
+async function saveTiles(tiles: UniverseTile[]) {
+  const db = createServiceClient();
+  await db.from("settings").upsert({ key: "universe_tiles", value: { tiles } });
+  revalidateStorefront();
+}
+
+export async function updateUniverseTileAction(formData: FormData) {
+  await requirePermission("content:write");
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  const tiles = await getUniverseTiles();
+  await saveTiles(
+    tiles.map((tile) =>
+      tile.id === id
+        ? {
+            ...tile,
+            title: String(formData.get("title") ?? "").slice(0, 80),
+            subtitle: String(formData.get("subtitle") ?? "").slice(0, 160),
+            ctaLabel: String(formData.get("ctaLabel") ?? "").slice(0, 40),
+            href: String(formData.get("href") ?? "").slice(0, 300),
+            enabled: formData.get("enabled") === "on",
+          }
+        : tile
+    )
+  );
+}
+
+/** Enregistre l'image d'une carte (upload direct ou visuel intégré). */
+export async function setUniverseTileImageAction(formData: FormData) {
+  await requirePermission("content:write");
+  const id = String(formData.get("id") ?? "");
+  const imageUrl = String(formData.get("imageUrl") ?? "");
+  if (!id || !imageUrl) return;
+
+  const tiles = await getUniverseTiles();
+  await saveTiles(tiles.map((tile) => (tile.id === id ? { ...tile, imageUrl } : tile)));
+}
+
+export async function addUniverseTileAction() {
+  await requirePermission("content:write");
+  const tiles = await getUniverseTiles();
+  await saveTiles([
+    ...tiles,
+    {
+      id: crypto.randomUUID(),
+      title: "Nouvelle carte",
+      subtitle: "",
+      ctaLabel: "Découvrir",
+      href: "/shop",
+      imageUrl: "/placeholders/tile-clothing.svg",
+      enabled: true,
+    },
+  ]);
+}
+
+export async function deleteUniverseTileAction(id: string) {
+  await requirePermission("content:write");
+  const tiles = await getUniverseTiles();
+  if (tiles.length <= 1) return;
+  await saveTiles(tiles.filter((tile) => tile.id !== id));
+}
+
+export async function moveUniverseTileAction(id: string, direction: "up" | "down") {
+  await requirePermission("content:write");
+  const step = direction === "up" ? -1 : 1;
+  const tiles = await getUniverseTiles();
+  const index = tiles.findIndex((t) => t.id === id);
+  const target = index + step;
+  if (index === -1 || target < 0 || target >= tiles.length) return;
+
+  const next = [...tiles];
+  [next[index], next[target]] = [next[target], next[index]];
+  await saveTiles(next);
 }

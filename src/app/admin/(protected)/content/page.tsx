@@ -4,12 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { ImageUploader } from "@/components/admin/image-uploader";
 import { requirePermission } from "@/lib/auth/rbac";
-import { getAnnouncement, getCountdowns, getHeroSlides } from "@/modules/content/settings";
+import { getAnnouncement, getCountdowns, getHeroSlides, getUniverseTiles } from "@/modules/content/settings";
 import {
   addAnnouncementMessageAction,
   addCountdownAction,
+  addUniverseTileAction,
   deleteCountdownAction,
+  deleteUniverseTileAction,
+  moveUniverseTileAction,
+  setUniverseTileImageAction,
   updateCountdownAction,
+  updateUniverseTileAction,
   addHeroSlideAction,
   deleteAnnouncementMessageAction,
   deleteHeroSlideAction,
@@ -39,6 +44,7 @@ export default async function AdminContentPage({
     getHeroSlides(),
     getCountdowns(),
   ]);
+  const tiles = await getUniverseTiles();
 
   /** Valeur attendue par <input type="datetime-local"> (heure locale, sans zone). */
   const toLocalInput = (iso: string) => {
@@ -135,6 +141,120 @@ export default async function AdminContentPage({
             Ajouter un message
           </Button>
         </form>
+      </section>
+
+      {/* CARTES D'UNIVERS */}
+      <section className="mb-10 max-w-5xl">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="nxt-display text-lg">Cartes Clothing / Nutrition</h2>
+            <p className="text-sm text-muted">Les deux grandes cartes de l&apos;accueil qui mènent à chaque univers.</p>
+          </div>
+          <form action={addUniverseTileAction}>
+            <Button type="submit" variant="outline">
+              Ajouter une carte
+            </Button>
+          </form>
+        </div>
+
+        <div className="flex flex-col gap-5">
+          {tiles.map((tile, index) => (
+            <div key={tile.id} className="rounded-xl border border-line bg-paper p-6">
+              <div className="mb-4 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted">Carte {index + 1}</span>
+                <div className="flex items-center gap-3">
+                  <form action={moveUniverseTileAction.bind(null, tile.id, "up")}>
+                    <button type="submit" disabled={index === 0} className="text-xs font-semibold text-muted hover:text-ink disabled:opacity-30">
+                      ↑ Monter
+                    </button>
+                  </form>
+                  <form action={moveUniverseTileAction.bind(null, tile.id, "down")}>
+                    <button
+                      type="submit"
+                      disabled={index === tiles.length - 1}
+                      className="text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+                    >
+                      ↓ Descendre
+                    </button>
+                  </form>
+                  <form action={deleteUniverseTileAction.bind(null, tile.id)}>
+                    <button
+                      type="submit"
+                      disabled={tiles.length <= 1}
+                      className="text-xs font-semibold text-muted hover:text-danger disabled:opacity-30"
+                    >
+                      Supprimer
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-[240px_1fr]">
+                <div>
+                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-bone">
+                    <Image src={tile.imageUrl || "/placeholders/tile-clothing.svg"} alt="" fill sizes="240px" className="object-cover" />
+                  </div>
+
+                  <div className="mt-2">
+                    <ImageUploader
+                      folder="content/tiles"
+                      hiddenFields={{ id: tile.id }}
+                      onUploaded={setUniverseTileImageAction}
+                    />
+                  </div>
+
+                  <form action={setUniverseTileImageAction} className="mt-2 flex gap-2">
+                    <input type="hidden" name="id" value={tile.id} />
+                    <Select name="imageUrl" defaultValue={tile.imageUrl} className="h-9 text-xs">
+                      {BUILTIN_IMAGES.map((img) => (
+                        <option key={img.value} value={img.value}>
+                          {img.label}
+                        </option>
+                      ))}
+                    </Select>
+                    <Button type="submit" size="sm" variant="ghost">
+                      Utiliser
+                    </Button>
+                  </form>
+                </div>
+
+                <form action={updateUniverseTileAction} className="flex flex-col gap-4">
+                  <input type="hidden" name="id" value={tile.id} />
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <Label htmlFor={`t-title-${tile.id}`}>Titre</Label>
+                      <Input id={`t-title-${tile.id}`} name="title" defaultValue={tile.title} required />
+                    </div>
+                    <div>
+                      <Label htmlFor={`t-href-${tile.id}`}>Lien</Label>
+                      <Input id={`t-href-${tile.id}`} name="href" defaultValue={tile.href} placeholder="/shop/clothing" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor={`t-sub-${tile.id}`}>Sous-titre</Label>
+                    <Input id={`t-sub-${tile.id}`} name="subtitle" defaultValue={tile.subtitle} />
+                  </div>
+
+                  <div className="w-56">
+                    <Label htmlFor={`t-cta-${tile.id}`}>Libellé du bouton</Label>
+                    <Input id={`t-cta-${tile.id}`} name="ctaLabel" defaultValue={tile.ctaLabel} placeholder="Découvrir" />
+                  </div>
+
+                  <label className="flex items-center gap-2 text-sm font-medium">
+                    <input type="checkbox" name="enabled" defaultChecked={tile.enabled} className="accent-ink" />
+                    Afficher cette carte
+                  </label>
+
+                  <Button type="submit" className="w-fit">
+                    Enregistrer cette carte
+                  </Button>
+                </form>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* COMPTES À REBOURS */}

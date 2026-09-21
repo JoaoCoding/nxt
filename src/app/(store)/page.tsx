@@ -7,7 +7,7 @@ import { SectionHeading } from "@/components/store/section-heading";
 import { GoalsSection } from "@/components/store/goals-section";
 import { HeroCarousel } from "@/components/store/hero-carousel";
 import { listProducts, listCollections, getNextEndingPreorder } from "@/modules/catalog/queries";
-import { getCountdowns, getHeroSlides } from "@/modules/content/settings";
+import { getCountdowns, getHeroSlides, getUniverseTiles } from "@/modules/content/settings";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
@@ -27,7 +27,7 @@ export default async function HomePage() {
       getNextEndingPreorder(),
       getHeroSlides(),
     ]);
-  const countdownEvents = await getCountdowns();
+  const [countdownEvents, universeTiles] = await Promise.all([getCountdowns(), getUniverseTiles()]);
 
   const countdowns: Record<string, { target: string; label: string; expiredText?: string }> = {};
   if (nextPreorder) {
@@ -38,6 +38,7 @@ export default async function HomePage() {
   }
 
   const hasProducts = drop.length > 0;
+  const visibleTiles = universeTiles.filter((tile) => tile.enabled);
 
   return (
     <>
@@ -82,47 +83,38 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* LES DEUX UNIVERS */}
-      <section className="nxt-container pb-12 md:pb-16">
-        <div className="grid gap-4 md:grid-cols-2">
-          {[
-            {
-              href: "/shop/clothing",
-              title: "NXT Clothing",
-              copy: "Oversized, activewear, seamless.",
-              image: "/placeholders/tile-clothing.svg",
-            },
-            {
-              href: "/performance",
-              title: "NXT Nutrition",
-              copy: "Whey, créatine, pre-workout.",
-              image: "/placeholders/tile-nutrition.svg",
-            },
-          ].map((tile) => (
-            <Link
-              key={tile.href}
-              href={tile.href}
-              className="group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-xl bg-ink p-7"
-            >
-              <Image
-                src={tile.image}
-                alt={tile.title}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
-              <div className="relative z-10 text-paper">
-                <h3 className="nxt-campaign text-2xl md:text-3xl">{tile.title}</h3>
-                <p className="mt-1.5 text-sm text-paper/75">{tile.copy}</p>
-                <span className="mt-4 inline-flex rounded-full bg-paper px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
-                  Découvrir
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* LES UNIVERS — cartes éditables depuis Admin → Contenus */}
+      {visibleTiles.length > 0 && (
+        <section className="nxt-container pb-12 md:pb-16">
+          <div className={`grid gap-4 ${visibleTiles.length > 1 ? "md:grid-cols-2" : ""}`}>
+            {visibleTiles.map((tile) => (
+              <Link
+                key={tile.id}
+                href={tile.href || "/shop"}
+                className="group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-xl bg-ink p-7"
+              >
+                <Image
+                  src={tile.imageUrl || "/placeholders/tile-clothing.svg"}
+                  alt={tile.title}
+                  fill
+                  sizes={visibleTiles.length > 1 ? "(max-width: 768px) 100vw, 50vw" : "100vw"}
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
+                <div className="relative z-10 text-paper">
+                  <h3 className="nxt-campaign text-2xl md:text-3xl">{tile.title}</h3>
+                  {tile.subtitle && <p className="mt-1.5 text-sm text-paper/75">{tile.subtitle}</p>}
+                  {tile.ctaLabel && (
+                    <span className="mt-4 inline-flex rounded-full bg-paper px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
+                      {tile.ctaLabel}
+                    </span>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* CLOTHING DU DROP */}
       {clothing.length > 0 && (
