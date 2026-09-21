@@ -7,6 +7,8 @@ import type { ProductCard as ProductCardType } from "@/modules/catalog/types";
 export function ProductCard({ product }: { product: ProductCardType }) {
   const outOfStock = product.totalStock <= 0 && !product.hasPreorder;
   const onSale = product.compareAtPriceCents && product.compareAtPriceCents > product.priceFromCents;
+  // Prix à 0 = fiche encore incomplète : on n'affiche ni prix ni promesse d'achat.
+  const isUnavailable = product.priceFromCents <= 0;
 
   return (
     <Link href={`/products/${product.slug}`} className="group block">
@@ -25,9 +27,10 @@ export function ProductCard({ product }: { product: ProductCardType }) {
         )}
 
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
-          {onSale && <Badge variant="ink">Promo</Badge>}
+          {isUnavailable && <Badge variant="inverse">Indisponible</Badge>}
+          {!isUnavailable && onSale && <Badge variant="ink">Promo</Badge>}
           {product.hasPreorder && <Badge variant="ink">Précommande</Badge>}
-          {outOfStock && <Badge variant="inverse">Épuisé</Badge>}
+          {!isUnavailable && outOfStock && <Badge variant="inverse">Épuisé</Badge>}
         </div>
       </div>
 
@@ -37,8 +40,14 @@ export function ProductCard({ product }: { product: ProductCardType }) {
           {product.kind === "nutrition" ? "Nutrition NXT" : "Clothing NXT"}
         </p>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-sm font-bold text-ink">{formatMoney(product.priceFromCents)}</span>
-          {onSale && <span className="text-xs text-muted line-through">{formatMoney(product.compareAtPriceCents!)}</span>}
+          {isUnavailable ? (
+            <span className="text-sm font-semibold text-muted">Indisponible</span>
+          ) : (
+            <>
+              <span className="text-sm font-bold text-ink">{formatMoney(product.priceFromCents)}</span>
+              {onSale && <span className="text-xs text-muted line-through">{formatMoney(product.compareAtPriceCents!)}</span>}
+            </>
+          )}
         </div>
       </div>
     </Link>

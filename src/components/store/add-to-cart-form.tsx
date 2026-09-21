@@ -40,6 +40,10 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
   }, [selection, product.variants]);
 
   const isOutOfStock = !selectedVariant || (selectedVariant.availableStock <= 0 && !selectedVariant.allowPreorder);
+  // Variante sans prix : fiche incomplète. Le serveur refuse déjà l'ajout —
+  // autant ne pas proposer le bouton ni annoncer un montant.
+  const isUnpriced = !selectedVariant || selectedVariant.priceCents <= 0;
+  const canBuy = !isUnpriced && !isOutOfStock;
 
   return (
     <form action={formAction} className="flex flex-col gap-6">
@@ -77,7 +81,7 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
         </div>
       ))}
 
-      <div className="flex items-center gap-4">
+      <div className={canBuy ? "flex items-center gap-4" : "hidden"}>
         <div className="flex items-center border border-line">
           <button
             type="button"
@@ -97,7 +101,7 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
             <Plus size={16} />
           </button>
         </div>
-        {selectedVariant && (
+        {selectedVariant && !isUnpriced && (
           <span className="text-sm text-muted">
             {selectedVariant.availableStock > 0
               ? `${selectedVariant.availableStock} en stock`
@@ -108,14 +112,14 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
         )}
       </div>
 
-      <Button type="submit" size="lg" variant={isOutOfStock ? "subtle" : "primary"} disabled={isOutOfStock || pending} className="w-full">
+      <Button type="submit" size="lg" variant={canBuy ? "primary" : "subtle"} disabled={!canBuy || pending} className="w-full">
         {pending
           ? "Ajout en cours…"
-          : isOutOfStock
+          : !canBuy
             ? "Indisponible"
-            : selectedVariant && selectedVariant.availableStock <= 0
-              ? `Précommander — ${formatMoney(selectedVariant.priceCents)}`
-              : `Ajouter au panier — ${formatMoney(selectedVariant?.priceCents ?? product.priceFromCents)}`}
+            : selectedVariant!.availableStock <= 0
+              ? `Précommander — ${formatMoney(selectedVariant!.priceCents)}`
+              : `Ajouter au panier — ${formatMoney(selectedVariant!.priceCents)}`}
       </Button>
 
       {state.error && <p className="text-sm text-danger">{state.error}</p>}

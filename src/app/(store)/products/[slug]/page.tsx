@@ -71,9 +71,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <h1 className="nxt-display text-3xl normal-case tracking-tight md:text-4xl">{product.name}</h1>
 
           <div className="mt-3 flex items-center gap-3">
-            <span className="text-xl font-semibold">{formatMoney(product.priceFromCents)}</span>
-            {onSale && <span className="text-base text-muted line-through">{formatMoney(product.compareAtPriceCents!)}</span>}
-            {onSale && <Badge variant="ink">Promo</Badge>}
+            {product.priceFromCents > 0 ? (
+              <>
+                <span className="text-xl font-semibold">{formatMoney(product.priceFromCents)}</span>
+                {onSale && <span className="text-base text-muted line-through">{formatMoney(product.compareAtPriceCents!)}</span>}
+                {onSale && <Badge variant="ink">Promo</Badge>}
+              </>
+            ) : (
+              <span className="text-xl font-semibold text-muted">Indisponible</span>
+            )}
           </div>
 
           {product.description && <p className="mt-5 text-sm leading-relaxed text-ink/80">{product.description}</p>}
