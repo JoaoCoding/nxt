@@ -22,24 +22,20 @@ export function HeaderClient({
 }) {
   const [open, setOpen] = useState(false);
   const [shopExpanded, setShopExpanded] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   return (
     <>
-      {/* Recherche — compacte, alignée à droite */}
-      <form action="/shop" method="get" className="relative ml-auto hidden w-56 md:block lg:w-72">
-        <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-        <input
-          name="q"
-          type="search"
-          placeholder="Rechercher…"
-          className="nxt-focus h-10 w-full rounded-full border border-line bg-bone pl-9 pr-4 text-[13px] text-ink placeholder:text-muted focus-visible:border-ink focus-visible:bg-paper"
-        />
-      </form>
-
-      <div className="ml-auto flex items-center gap-1 md:ml-3">
-        <Link href="/shop" aria-label="Rechercher" className="nxt-focus p-2.5 text-ink transition-opacity hover:opacity-60 md:hidden">
+      <div className="ml-auto flex items-center gap-1">
+        <button
+          type="button"
+          aria-label="Rechercher"
+          aria-expanded={searchOpen}
+          onClick={() => setSearchOpen((v) => !v)}
+          className="nxt-focus p-2.5 text-ink transition-opacity hover:opacity-60"
+        >
           <Search size={20} strokeWidth={1.75} />
-        </Link>
+        </button>
         <Link href="/account" aria-label="Mon compte" className="nxt-focus hidden p-2.5 text-ink transition-opacity hover:opacity-60 sm:inline-flex">
           <User size={20} strokeWidth={1.75} />
         </Link>
@@ -59,6 +55,39 @@ export function HeaderClient({
           <Menu size={20} strokeWidth={1.75} />
         </button>
       </div>
+
+      {/* Panneau de recherche : la loupe seule dans l'en-tête, le champ ne
+          s'affiche qu'à la demande. */}
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.15 }}
+            className="absolute inset-x-0 top-full border-b border-line bg-paper shadow-[0_16px_32px_-20px_rgba(0,0,0,0.25)]"
+          >
+            <form action="/shop" method="get" className="nxt-container flex items-center gap-3 py-5">
+              <Search size={18} strokeWidth={1.75} className="shrink-0 text-muted" />
+              <input
+                name="q"
+                type="search"
+                autoFocus
+                placeholder="Rechercher un produit, une catégorie…"
+                className="h-10 flex-1 border-0 bg-transparent text-base text-ink placeholder:text-muted focus:outline-none"
+              />
+              <button
+                type="button"
+                aria-label="Fermer la recherche"
+                onClick={() => setSearchOpen(false)}
+                className="nxt-focus p-1 text-muted transition-opacity hover:opacity-60"
+              >
+                <X size={18} />
+              </button>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {open && (
