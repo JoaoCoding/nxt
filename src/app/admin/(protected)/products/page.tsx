@@ -94,7 +94,13 @@ export default async function AdminProductsPage({
                   <Badge variant={STATUS_VARIANT[product.status] ?? "subtle"}>{product.status}</Badge>
                 </td>
                 <td className="px-2 py-3 capitalize text-muted">{product.kind}</td>
-                <td className="px-2 py-3">{formatMoney(product.priceFromCents)}</td>
+                <td className="px-2 py-3">
+                  {product.priceFromCents > 0 ? (
+                    formatMoney(product.priceFromCents)
+                  ) : (
+                    <Badge variant="danger">Prix manquant</Badge>
+                  )}
+                </td>
                 <td className="px-2 py-3">
                   <span className={product.totalStock <= 5 ? "font-semibold text-danger" : ""}>{product.totalStock}</span>
                 </td>

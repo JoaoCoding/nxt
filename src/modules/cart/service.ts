@@ -132,6 +132,12 @@ export async function addItemToCart(cartId: string, variantId: string, quantity:
 
   if (!variant || !variant.is_active) return { error: "Ce produit n'est plus disponible." };
 
+  // Une variante à 0 € vient d'une fiche encore incomplète (variantes générées,
+  // prix pas encore saisis) : la vendre reviendrait à l'offrir.
+  if (variant.price_cents <= 0) {
+    return { error: "Ce produit n'est pas encore disponible à la vente." };
+  }
+
   const { data: existingItem } = await db
     .from("cart_items")
     .select("id, quantity")

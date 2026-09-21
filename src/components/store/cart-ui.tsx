@@ -5,11 +5,17 @@ import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Minus, Plus, X } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
+import { Minus, Package, Plus, ShoppingBag, X } from "lucide-react";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
 import { getCartPanelAction, type CartPanelData } from "@/modules/cart/panel";
-import { removeCartItemAction, updateCartItemAction } from "@/modules/cart/actions";
+import {
+  addToCartAction,
+  applyDiscountAction,
+  removeCartItemAction,
+  removeDiscountAction,
+  updateCartItemAction,
+} from "@/modules/cart/actions";
 
 type CartUIValue = { open: () => void; close: () => void };
 
@@ -24,6 +30,7 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [data, setData] = useState<CartPanelData | null>(null);
   const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState("");
 
   const refresh = useCallback(async () => {
     setData(await getCartPanelAction());
@@ -36,11 +43,8 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
 
   const close = useCallback(() => setIsOpen(false), []);
 
-  // Valeur mémoïsée : sans ça, chaque rendu du provider fournirait un nouvel
-  // objet et relancerait les effets des consommateurs.
   const value = useMemo<CartUIValue>(() => ({ open, close }), [open, close]);
 
-  // Fermeture au clavier, et blocage du défilement de la page derrière.
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
@@ -61,199 +65,273 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
   }
 
   function changeQuantity(itemId: string, quantity: number) {
-    const formData = new FormData();
-    formData.set("itemId", itemId);
-    formData.set("quantity", String(quantity));
-    return mutate(() => updateCartItemAction({ error: null }, formData));
+    const form = new FormData();
+    form.set("itemId", itemId);
+    form.set("quantity", String(quantity));
+    return mutate(() => updateCartItemAction({ error: null }, form));
   }
 
   function removeLine(itemId: string) {
-    const formData = new FormData();
-    formData.set("itemId", itemId);
-    return mutate(() => removeCartItemAction(formData));
+    const form = new FormData();
+    form.set("itemId", itemId);
+    return mutate(() => removeCartItemAction(form));
+  }
+
+  function quickAdd(variantId: string) {
+    const form = new FormData();
+    form.set("variantId", variantId);
+    form.set("quantity", "1");
+    return mutate(() => addToCartAction({ error: null }, form));
+  }
+
+  function applyCode() {
+    if (!code.trim()) return;
+    const form = new FormData();
+    form.set("code", code.trim());
+    return mutate(async () => {
+      await applyDiscountAction({ error: null }, form);
+      setCode("");
+    });
   }
 
   const threshold = data?.freeShippingThresholdCents ?? 0;
   const remaining = data?.remainingForFreeShippingCents ?? 0;
   const progress = threshold > 0 ? Math.min(100, Math.round(((threshold - remaining) / threshold) * 100)) : 100;
+  const isEmpty = !!data && data.lines.length === 0;
 
-  /**
-   * Monté par portail sur <body> : posé dans l'arbre de la page, le panneau
-   * subirait tout ancêtre créant un contexte d'empilement ou un bloc conteneur
-   * (`transform`, `filter`, `contain`…), ce qui le fait passer sous l'en-tête
-   * ou se positionner de travers malgré `position: fixed`.
-   */
   const panel = (
     <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100]"
+      {isOpen && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100]">
+          <div className="absolute inset-0 bg-ink/50" onClick={close} aria-hidden />
+
+          <motion.aside
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Panier"
+            className="absolute inset-y-0 right-0 flex h-full w-full max-w-[26rem] flex-col bg-paper"
           >
-            {/* Voile en couche distincte : le porter sur le conteneur le
-                rendrait aria-hidden, et le panneau lui-même deviendrait
-                invisible pour les lecteurs d'écran. */}
-            <div className="absolute inset-0 bg-ink/50" onClick={close} aria-hidden />
+            <header className="flex items-center justify-between px-6 pb-4 pt-6">
+              <h2 className="nxt-display text-2xl">Panier{data && data.itemCount > 0 ? ` (${data.itemCount})` : ""}</h2>
+              <button onClick={close} aria-label="Fermer le panier" className="nxt-focus -mr-1 p-1 transition-opacity hover:opacity-60">
+                <X size={26} strokeWidth={1.75} />
+              </button>
+            </header>
 
-            <motion.aside
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Panier"
-              className="absolute inset-y-0 right-0 flex h-full w-full max-w-md flex-col bg-paper"
-            >
-              <header className="flex items-center justify-between border-b border-line px-5 py-4">
-                <h2 className="nxt-display text-lg">
-                  Panier{data ? ` (${data.itemCount})` : ""}
-                </h2>
-                <button onClick={close} aria-label="Fermer le panier" className="nxt-focus p-1 transition-opacity hover:opacity-60">
-                  <X size={22} />
-                </button>
-              </header>
-
-              {/* Jauge de livraison offerte — principal levier de panier moyen */}
-              {data && threshold > 0 && (
-                <div className="border-b border-line px-5 py-4">
-                  {remaining > 0 ? (
-                    <p className="text-xs text-muted">
-                      Plus que <strong className="text-ink">{formatMoney(remaining)}</strong> pour la livraison offerte
-                    </p>
-                  ) : (
-                    <p className="text-xs font-semibold text-success">Livraison offerte débloquée</p>
-                  )}
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-mist">
-                    <div className="h-full rounded-full bg-ink transition-all duration-500" style={{ width: `${progress}%` }} />
-                  </div>
-                </div>
-              )}
-
-              <div className="flex-1 overflow-y-auto px-5">
-                {!data ? (
-                  <p className="py-10 text-center text-sm text-muted">Chargement…</p>
-                ) : data.lines.length === 0 ? (
-                  <div className="py-16 text-center">
-                    <p className="nxt-display text-lg">Votre panier est vide</p>
-                    <p className="mt-1 text-sm text-muted">Découvrez le premier drop NXT.</p>
-                    <ButtonLink href="/shop" onClick={close} className="mt-6">
-                      Voir le shop
-                    </ButtonLink>
+            <div className="flex-1 overflow-y-auto px-6 pb-6">
+              {/* CODE PROMO */}
+              <div className="mb-6">
+                {data?.discountCode ? (
+                  <div className="flex items-center justify-between rounded-xl border border-success/40 bg-success/5 px-4 py-3">
+                    <span className="text-sm">
+                      Code <strong>{data.discountCode}</strong> appliqué
+                    </span>
+                    <button
+                      disabled={busy}
+                      onClick={() => mutate(() => removeDiscountAction())}
+                      className="nxt-focus text-xs font-semibold uppercase text-muted hover:text-danger disabled:opacity-40"
+                    >
+                      Retirer
+                    </button>
                   </div>
                 ) : (
-                  <div className="divide-y divide-line">
-                    {data.lines.map((line) => (
-                      <div key={line.itemId} className="flex gap-3 py-4">
-                        <Link
-                          href={`/products/${line.productSlug}`}
-                          onClick={close}
-                          className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-bone"
-                        >
-                          {line.imageUrl && <Image src={line.imageUrl} alt={line.productName} fill sizes="64px" className="object-cover" />}
-                        </Link>
-
-                        <div className="flex flex-1 flex-col justify-between">
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <Link href={`/products/${line.productSlug}`} onClick={close} className="text-sm font-semibold hover:underline">
-                                {line.productName}
-                              </Link>
-                              {line.variantTitle && <p className="text-xs text-muted">{line.variantTitle}</p>}
-                            </div>
-                            <span className="text-sm font-semibold">{formatMoney(line.priceCents * line.quantity)}</span>
-                          </div>
-
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center border border-line">
-                              <button
-                                disabled={busy}
-                                onClick={() => changeQuantity(line.itemId, line.quantity - 1)}
-                                aria-label="Diminuer la quantité"
-                                className="nxt-focus flex h-8 w-8 items-center justify-center hover:bg-bone disabled:opacity-40"
-                              >
-                                <Minus size={14} />
-                              </button>
-                              <span className="w-7 text-center text-sm font-semibold">{line.quantity}</span>
-                              <button
-                                disabled={busy || line.quantity >= line.availableStock}
-                                onClick={() => changeQuantity(line.itemId, line.quantity + 1)}
-                                aria-label="Augmenter la quantité"
-                                className="nxt-focus flex h-8 w-8 items-center justify-center hover:bg-bone disabled:opacity-30"
-                              >
-                                <Plus size={14} />
-                              </button>
-                            </div>
-                            <button
-                              disabled={busy}
-                              onClick={() => removeLine(line.itemId)}
-                              className="nxt-focus text-xs text-muted hover:text-danger disabled:opacity-40"
-                            >
-                              Retirer
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-
-                    {/* Suggestions — panier moyen */}
-                    {data.suggestions.length > 0 && (
-                      <div className="py-5">
-                        <p className="nxt-label mb-3 text-muted">Compléter la commande</p>
-                        <div className="flex flex-col gap-3">
-                          {data.suggestions.map((product) => (
-                            <Link
-                              key={product.id}
-                              href={`/products/${product.slug}`}
-                              onClick={close}
-                              className="flex items-center gap-3 hover:opacity-80"
-                            >
-                              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-bone">
-                                {product.image && (
-                                  <Image src={product.image.url} alt={product.image.alt} fill sizes="56px" className="object-cover" />
-                                )}
-                              </div>
-                              <div className="flex-1">
-                                <p className="text-sm font-medium">{product.name}</p>
-                                <p className="text-xs text-muted">{formatMoney(product.priceFromCents)}</p>
-                              </div>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  <>
+                    <label htmlFor="cart-code" className="mb-1.5 block text-xs font-medium text-muted">
+                      Insérer un code
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="cart-code"
+                        value={code}
+                        onChange={(e) => setCode(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && applyCode()}
+                        placeholder="Code"
+                        className="nxt-focus h-11 flex-1 rounded-xl border border-line bg-paper px-4 text-sm placeholder:text-muted focus-visible:border-ink"
+                      />
+                      <Button type="button" onClick={applyCode} disabled={busy || !code.trim()} className="px-6">
+                        Appliquer
+                      </Button>
+                    </div>
+                    {data?.discountError && <p className="mt-1.5 text-xs text-danger">{data.discountError}</p>}
+                  </>
                 )}
               </div>
 
-              {data && data.lines.length > 0 && (
-                <footer className="border-t border-line px-5 py-4">
-                  <div className="mb-3 flex items-center justify-between text-sm">
-                    <span className="text-muted">Sous-total</span>
-                    <span className="font-bold">{formatMoney(data.subtotalCents)}</span>
+              {/* LIVRAISON OFFERTE */}
+              {data && threshold > 0 && (
+                <div className="mb-6">
+                  <p className="text-sm text-ink">
+                    {remaining > 0 ? (
+                      <>
+                        Plus que <strong>{formatMoney(remaining)}</strong> pour bénéficier de la livraison gratuite !
+                      </>
+                    ) : (
+                      <strong className="text-success">Livraison gratuite débloquée !</strong>
+                    )}
+                  </p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-mist">
+                      <div className="h-full rounded-full bg-ink transition-all duration-500" style={{ width: `${progress}%` }} />
+                    </div>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                        remaining > 0 ? "bg-mist text-muted" : "bg-ink text-paper"
+                      }`}
+                    >
+                      <Package size={14} strokeWidth={2} />
+                    </span>
                   </div>
-                  <p className="mb-3 text-xs text-muted">Frais de port et code promo calculés au paiement.</p>
-                  <ButtonLink href="/checkout" onClick={close} variant="primary" size="lg" className="w-full">
-                    Passer commande
-                  </ButtonLink>
-                  <button onClick={close} className="nxt-focus mt-3 w-full text-xs font-semibold uppercase tracking-wide text-muted hover:text-ink">
-                    Continuer mes achats
-                  </button>
-                </footer>
+                  {data.standardShippingCents > 0 && (
+                    <p className="mt-2 text-sm text-muted">Frais de port en France : {formatMoney(data.standardShippingCents)}</p>
+                  )}
+                </div>
               )}
-            </motion.aside>
-          </motion.div>
-        )}
+
+              {/* CONTENU */}
+              {!data ? (
+                <p className="py-10 text-center text-sm text-muted">Chargement…</p>
+              ) : isEmpty ? (
+                <div className="rounded-2xl bg-bone px-6 py-12 text-center">
+                  <ShoppingBag size={36} strokeWidth={1.5} className="mx-auto text-ink" />
+                  <p className="nxt-display mt-5 text-2xl">Ton panier est vide.</p>
+                  <p className="mt-2 text-sm text-muted">Découvre le premier drop NXT.</p>
+                  <ButtonLink href="/shop" onClick={close} size="lg" className="mt-6 w-full">
+                    Vers les produits
+                  </ButtonLink>
+                </div>
+              ) : (
+                <div className="divide-y divide-line">
+                  {data.lines.map((line) => (
+                    <div key={line.itemId} className="flex gap-4 py-5 first:pt-0">
+                      <Link
+                        href={`/products/${line.productSlug}`}
+                        onClick={close}
+                        className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-bone"
+                      >
+                        {line.imageUrl && <Image src={line.imageUrl} alt={line.productName} fill sizes="80px" className="object-cover" />}
+                      </Link>
+
+                      <div className="flex flex-1 flex-col justify-between">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <Link href={`/products/${line.productSlug}`} onClick={close} className="text-sm font-semibold hover:underline">
+                              {line.productName}
+                            </Link>
+                            {line.variantTitle && <p className="mt-0.5 text-sm text-muted">{line.variantTitle}</p>}
+                          </div>
+                          <span className="whitespace-nowrap text-sm font-bold">{formatMoney(line.priceCents * line.quantity)}</span>
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center rounded-full border border-line">
+                            <button
+                              disabled={busy}
+                              onClick={() => changeQuantity(line.itemId, line.quantity - 1)}
+                              aria-label="Diminuer la quantité"
+                              className="nxt-focus flex h-9 w-9 items-center justify-center rounded-full hover:bg-bone disabled:opacity-40"
+                            >
+                              <Minus size={14} />
+                            </button>
+                            <span className="w-7 text-center text-sm font-semibold">{line.quantity}</span>
+                            <button
+                              disabled={busy || line.quantity >= line.availableStock}
+                              onClick={() => changeQuantity(line.itemId, line.quantity + 1)}
+                              aria-label="Augmenter la quantité"
+                              className="nxt-focus flex h-9 w-9 items-center justify-center rounded-full hover:bg-bone disabled:opacity-30"
+                            >
+                              <Plus size={14} />
+                            </button>
+                          </div>
+                          <button
+                            disabled={busy}
+                            onClick={() => removeLine(line.itemId)}
+                            className="nxt-focus text-xs text-muted underline underline-offset-2 hover:text-danger disabled:opacity-40"
+                          >
+                            Retirer
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* SUGGESTIONS — ajout en un clic, sans quitter le panier */}
+              {data && data.suggestions.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="nxt-display mb-4 text-lg">Vos favoris à emporter</h3>
+                  <div className="-mx-6 flex gap-3 overflow-x-auto px-6 pb-2">
+                    {data.suggestions.map((s) => (
+                      <div key={s.productId} className="relative w-56 shrink-0 rounded-xl border border-line p-3">
+                        <div className="flex gap-3">
+                          <Link
+                            href={`/products/${s.slug}`}
+                            onClick={close}
+                            className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-bone"
+                          >
+                            {s.imageUrl && <Image src={s.imageUrl} alt={s.name} fill sizes="56px" className="object-cover" />}
+                          </Link>
+                          <div className="min-w-0 flex-1 pr-8">
+                            <Link href={`/products/${s.slug}`} onClick={close} className="line-clamp-2 text-sm font-semibold hover:underline">
+                              {s.name}
+                            </Link>
+                            {s.variantTitle && <p className="mt-0.5 truncate text-xs text-muted">{s.variantTitle}</p>}
+                            <p className="mt-1.5 text-sm font-bold">{formatMoney(s.priceCents)}</p>
+                            {s.unitNote && <p className="text-[11px] text-muted">{s.unitNote}</p>}
+                          </div>
+                        </div>
+                        <button
+                          disabled={busy || !s.variantId}
+                          onClick={() => s.variantId && quickAdd(s.variantId)}
+                          aria-label={`Ajouter ${s.name} au panier`}
+                          className="nxt-focus absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-ink text-paper transition-transform hover:scale-105 disabled:opacity-40"
+                        >
+                          <Plus size={16} strokeWidth={2.5} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {data && !isEmpty && (
+              <footer className="border-t border-line px-6 py-5">
+                {data.discountCents > 0 && (
+                  <div className="mb-2 flex items-center justify-between text-sm text-success">
+                    <span>Réduction</span>
+                    <span>-{formatMoney(data.discountCents)}</span>
+                  </div>
+                )}
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-sm text-muted">Sous-total</span>
+                  <span className="nxt-display text-xl">{formatMoney(data.subtotalCents - data.discountCents)}</span>
+                </div>
+                <p className="mb-4 text-xs text-muted">Frais de port calculés au paiement.</p>
+                <ButtonLink href="/checkout" onClick={close} size="lg" className="w-full">
+                  Passer commande
+                </ButtonLink>
+                <button
+                  onClick={close}
+                  className="nxt-focus mt-3 w-full text-xs font-semibold uppercase tracking-wide text-muted hover:text-ink"
+                >
+                  Continuer mes achats
+                </button>
+              </footer>
+            )}
+          </motion.aside>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 
   return (
     <CartUIContext.Provider value={value}>
       {children}
-      {/* Rien à porter côté serveur ; fermé, le portail ne rend aucun nœud,
-          donc l'hydratation reste identique des deux côtés. */}
       {typeof document === "undefined" ? null : createPortal(panel, document.body)}
     </CartUIContext.Provider>
   );
