@@ -466,6 +466,29 @@ export default async function AdminContentPage({
                     </div>
                   </div>
 
+                  <div className="rounded-lg bg-bone p-4">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                      <input type="checkbox" name="showText" defaultChecked={slide.showText} className="accent-ink" />
+                      Afficher le texte et les boutons par-dessus l&apos;image
+                    </label>
+                    <p className="mt-1 text-xs text-muted">
+                      Décochez si votre visuel contient déjà son propre texte : seule l&apos;image sera affichée, et toute
+                      la zone deviendra cliquable vers le lien du bouton principal.
+                    </p>
+
+                    <div className="mt-4 w-full sm:w-64">
+                      <Label htmlFor={`overlay-${slide.id}`}>Voile gris sur l&apos;image</Label>
+                      <Select id={`overlay-${slide.id}`} name="overlay" defaultValue={String(slide.overlay)}>
+                        <option value="0">Aucun — image nette</option>
+                        <option value="25">Léger</option>
+                        <option value="45">Moyen</option>
+                        <option value="70">Fort (par défaut)</option>
+                        <option value="90">Très fort</option>
+                      </Select>
+                      <p className="mt-1 text-xs text-muted">Assombrit l&apos;image pour rendre le texte lisible.</p>
+                    </div>
+                  </div>
+
                   <div>
                     <Label htmlFor={`countdownId-${slide.id}`}>Compte à rebours affiché</Label>
                     <Select id={`countdownId-${slide.id}`} name="countdownId" defaultValue={slide.countdownId}>

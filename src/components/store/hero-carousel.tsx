@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Countdown } from "./countdown";
@@ -8,6 +9,15 @@ import { cn } from "@/lib/utils";
 import type { HeroSlide } from "@/modules/content/settings";
 
 const ROTATE_MS = 6000;
+
+/** Voile sombre dégradé depuis la gauche, dosé par slide (0 = aucun). */
+function overlayStyle(overlay: number) {
+  const a = Math.min(90, Math.max(0, overlay)) / 100;
+  if (a === 0) return undefined;
+  return {
+    backgroundImage: `linear-gradient(to right, rgba(0,0,0,${a}), rgba(0,0,0,${(a * 0.6).toFixed(3)}) 55%, rgba(0,0,0,0))`,
+  };
+}
 
 export function HeroCarousel({
   slides,
@@ -31,6 +41,8 @@ export function HeroCarousel({
     return () => clearInterval(timer);
   }, [slides.length, paused]);
 
+  const active = slides[index];
+
   return (
     <section
       className="relative isolate flex min-h-[420px] items-center overflow-hidden bg-ink text-paper md:min-h-[520px]"
@@ -42,24 +54,27 @@ export function HeroCarousel({
         <Image
           key={slide.id}
           src={slide.imageUrl || "/placeholders/hero.svg"}
-          alt=""
+          alt={slide.showText ? "" : slide.title}
           fill
           priority={i === 0}
           sizes="100vw"
-          className={cn(
-            "-z-10 object-cover transition-opacity duration-700",
-            i === index ? "opacity-90" : "opacity-0"
-          )}
+          className={cn("-z-10 object-cover transition-opacity duration-700", i === index ? "opacity-100" : "opacity-0")}
         />
       ))}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/85 via-ink/50 to-transparent" />
+      <div className="absolute inset-0 -z-10" style={overlayStyle(active?.overlay ?? 70)} />
 
-      <div className="nxt-container w-full py-12">
+      {/* Visuel seul : toute la zone devient cliquable, puisque le texte et le
+          bouton sont dans l'image elle-même. */}
+      {active && !active.showText && active.ctaHref && (
+        <Link href={active.ctaHref} className="absolute inset-0 z-10" aria-label={active.title || "Voir"} />
+      )}
+
+      <div className="nxt-container relative w-full py-12">
         {slides.map((slide, i) => (
           <div
             key={slide.id}
             aria-hidden={i !== index}
-            className={cn("transition-opacity duration-500", i === index ? "opacity-100" : "hidden opacity-0")}
+            className={cn("transition-opacity duration-500", i === index && slide.showText ? "opacity-100" : "hidden opacity-0")}
           >
             {slide.eyebrow && <p className="nxt-label mb-4 text-paper/70">{slide.eyebrow}</p>}
             <h1 className="nxt-campaign max-w-xl text-4xl md:text-6xl">{slide.title}</h1>
@@ -89,7 +104,14 @@ export function HeroCarousel({
         ))}
 
         {slides.length > 1 && (
-          <div className="mt-10 flex gap-2">
+          <div
+            className={cn(
+              "z-20 flex gap-2",
+              // En mode image seule il n'y a pas de bloc de texte : on ancre les
+              // pastilles en bas plutôt que de les laisser flotter au milieu.
+              active?.showText ? "relative mt-10" : "absolute bottom-6 left-0 right-0 justify-center"
+            )}
+          >
             {slides.map((slide, i) => (
               <button
                 key={slide.id}

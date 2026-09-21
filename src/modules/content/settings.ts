@@ -59,6 +59,10 @@ export type HeroSlide = {
   imageUrl: string;
   /** "" = aucun, "preorder" = précommande en cours, sinon l'id d'un CountdownEvent. */
   countdownId: string;
+  /** false = on n'affiche que l'image (utile quand le visuel porte déjà son texte). */
+  showText: boolean;
+  /** Intensité du voile sombre posé sur l'image, de 0 (aucun) à 90. */
+  overlay: number;
 };
 
 export const DEFAULT_ANNOUNCEMENT: Announcement = {
@@ -81,6 +85,8 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
     secondaryHref: "/performance",
     imageUrl: "/placeholders/hero.svg",
     countdownId: "preorder",
+    showText: true,
+    overlay: 70,
   },
 ];
 
@@ -140,10 +146,13 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
   const slides = (data?.value as { slides?: (HeroSlide & { showCountdown?: boolean })[] } | null)?.slides;
   if (!slides || slides.length === 0) return DEFAULT_HERO_SLIDES;
 
-  // Ancien format : un booléen qui pointait toujours vers la précommande.
+  // Ancien format : un booléen qui pointait toujours vers la précommande,
+  // et pas de réglage de texte ni de voile.
   return slides.map(({ showCountdown, ...slide }) => ({
     ...slide,
     countdownId: slide.countdownId ?? (showCountdown ? "preorder" : ""),
+    showText: slide.showText ?? true,
+    overlay: typeof slide.overlay === "number" ? slide.overlay : 70,
   }));
 }
 

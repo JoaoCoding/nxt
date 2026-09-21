@@ -17,6 +17,8 @@ const slideSchema = z.object({
   secondaryLabel: z.string().trim().max(40),
   secondaryHref: z.string().trim().max(300),
   countdownId: z.string().trim().max(60),
+  showText: z.boolean(),
+  overlay: z.number().min(0).max(90),
 });
 
 function revalidateStorefront() {
@@ -132,6 +134,8 @@ export async function addHeroSlideAction() {
       secondaryHref: "",
       imageUrl: "/placeholders/hero.svg",
       countdownId: "",
+      showText: true,
+      overlay: 70,
     },
   ]);
 }
@@ -150,6 +154,8 @@ export async function updateHeroSlideAction(formData: FormData) {
     secondaryLabel: formData.get("secondaryLabel") ?? "",
     secondaryHref: formData.get("secondaryHref") ?? "",
     countdownId: String(formData.get("countdownId") ?? ""),
+    showText: formData.get("showText") === "on",
+    overlay: Number(formData.get("overlay") ?? 70),
   });
   if (!parsed.success) back("Titre de slide invalide.");
 
