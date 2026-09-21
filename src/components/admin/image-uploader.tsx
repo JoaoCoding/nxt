@@ -4,8 +4,12 @@ import { useRef, useState } from "react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { createUploadUrlAction } from "@/modules/admin/uploads/actions";
 import { Button } from "@/components/ui/button";
+import { compressImage, formatBytes } from "@/lib/images/compress";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+/** Limite du bucket, appliquée au fichier RÉELLEMENT envoyé (après compression). */
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+/** Garde-fou mémoire navigateur, appliqué au fichier d'origine. */
+const MAX_SOURCE_BYTES = 40 * 1024 * 1024;
 
 /**
  * Upload d'image en deux temps : on demande une URL signée au serveur, puis le
@@ -21,11 +25,14 @@ export function ImageUploader({
   hiddenFields,
   onUploaded,
   label = "Uploader une image",
+  maxSide = 1800,
 }: {
   folder: string;
   hiddenFields: Record<string, string>;
   onUploaded: (formData: FormData) => Promise<void>;
   label?: string;
+  /** Côté le plus long conservé ; au-delà l'image est redimensionnée. */
+  maxSide?: number;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<{ kind: "idle" | "busy" | "error" | "done"; message?: string }>({ kind: "idle" });
@@ -34,18 +41,26 @@ export function ImageUploader({
     const file = inputRef.current?.files?.[0];
     if (!file) return setStatus({ kind: "error", message: "Choisissez un fichier." });
     if (!file.type.startsWith("image/")) return setStatus({ kind: "error", message: "Le fichier doit être une image." });
-    if (file.size > MAX_BYTES) {
-      return setStatus({ kind: "error", message: `Image trop lourde (${(file.size / 1024 / 1024).toFixed(1)} Mo, 10 Mo max).` });
+    if (file.size > MAX_SOURCE_BYTES) {
+      return setStatus({ kind: "error", message: `Fichier trop lourd (${formatBytes(file.size)}, 40 Mo maximum).` });
+    }
+
+    setStatus({ kind: "busy", message: "Optimisation de l'image…" });
+    const { file: upload, originalBytes, finalBytes, compressed } = await compressImage(file, maxSide);
+
+    // La limite du bucket porte sur ce qui part réellement : une photo brute de
+    // 12 Mo qui retombe à 200 Ko doit passer.
+    if (upload.size > MAX_UPLOAD_BYTES) {
+      return setStatus({ kind: "error", message: `Image encore trop lourde après compression (${formatBytes(upload.size)}).` });
     }
 
     setStatus({ kind: "busy", message: "Envoi en cours…" });
-
-    const signed = await createUploadUrlAction(folder, file.name);
+    const signed = await createUploadUrlAction(folder, upload.name);
     if (!signed) return setStatus({ kind: "error", message: "Impossible de préparer l'upload." });
 
     const supabase = createBrowserSupabaseClient();
-    const { error } = await supabase.storage.from("products").uploadToSignedUrl(signed.path, signed.token, file, {
-      contentType: file.type,
+    const { error } = await supabase.storage.from("products").uploadToSignedUrl(signed.path, signed.token, upload, {
+      contentType: upload.type,
     });
     if (error) return setStatus({ kind: "error", message: `Envoi échoué : ${error.message}` });
 
@@ -55,7 +70,12 @@ export function ImageUploader({
 
     await onUploaded(formData);
     if (inputRef.current) inputRef.current.value = "";
-    setStatus({ kind: "done", message: "Image mise à jour." });
+    setStatus({
+      kind: "done",
+      message: compressed
+        ? `Image mise à jour — ${formatBytes(originalBytes)} compressée en ${formatBytes(finalBytes)}.`
+        : "Image mise à jour.",
+    });
   }
 
   return (
@@ -70,6 +90,9 @@ export function ImageUploader({
       <Button type="button" size="sm" variant="subtle" onClick={handleUpload} disabled={status.kind === "busy"}>
         {status.kind === "busy" ? "Envoi…" : label}
       </Button>
+      {status.kind === "idle" && (
+        <p className="text-[11px] text-muted">Redimensionnée et convertie en WebP automatiquement.</p>
+      )}
       {status.message && (
         <p className={status.kind === "error" ? "text-xs text-danger" : "text-xs text-muted"}>{status.message}</p>
       )}
