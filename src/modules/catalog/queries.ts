@@ -283,6 +283,29 @@ export async function getCollectionBySlug(slug: string): Promise<CollectionSumma
   };
 }
 
+export async function getNextEndingPreorder() {
+  const db = createServiceClient();
+  const { data } = await db
+    .from("preorders")
+    .select("id, name, goal_units, reserved_units, ends_at, products(slug)")
+    .in("status", ["scheduled", "active", "goal_reached"])
+    .not("ends_at", "is", null)
+    .order("ends_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (!data) return null;
+  const product = Array.isArray(data.products) ? data.products[0] : data.products;
+  return {
+    id: data.id,
+    name: data.name,
+    goalUnits: data.goal_units,
+    reservedUnits: data.reserved_units,
+    endsAt: data.ends_at as string,
+    productSlug: product?.slug ?? null,
+  };
+}
+
 export async function getActivePreordersForProduct(productId: string) {
   const db = createServiceClient();
   const { data } = await db

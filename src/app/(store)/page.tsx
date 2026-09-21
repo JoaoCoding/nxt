@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { ProductCard } from "@/components/store/product-card";
 import { SectionHeading } from "@/components/store/section-heading";
-import { listProducts, listCollections } from "@/modules/catalog/queries";
+import { GoalsSection } from "@/components/store/goals-section";
+import { Countdown } from "@/components/store/countdown";
+import { listProducts, listCollections, getNextEndingPreorder } from "@/modules/catalog/queries";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
@@ -16,9 +18,10 @@ export const metadata: Metadata = buildMetadata({
 const marqueeWords = ["PERFORMANCE", "LIFESTYLE", "DISCIPLINE", "COMMUNITY", "PROGRESS"];
 
 export default async function HomePage() {
-  const [{ products: featured }, collections] = await Promise.all([
+  const [{ products: featured }, collections, nextPreorder] = await Promise.all([
     listProducts({ featuredOnly: true, limit: 8 }),
     listCollections(),
+    getNextEndingPreorder(),
   ]);
 
   return (
@@ -43,6 +46,11 @@ export default async function HomePage() {
               Shop Nutrition
             </ButtonLink>
           </div>
+          {nextPreorder && (
+            <div className="animate-fade-up mt-10">
+              <Countdown target={nextPreorder.endsAt} label={`${nextPreorder.name} se termine dans`} />
+            </div>
+          )}
         </div>
         <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 opacity-40 lg:block">
           <Image src="https://picsum.photos/seed/nxt-hero/1200/1600" alt="" fill className="object-cover" priority />
@@ -94,6 +102,8 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+
+      <GoalsSection />
 
       {/* FEATURED PRODUCTS */}
       {featured.length > 0 && (

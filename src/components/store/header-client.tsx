@@ -3,11 +3,25 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
-import { NAV_LINKS } from "@/lib/constants";
+import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { CategorySummary } from "@/modules/catalog/types";
 
-export function HeaderClient({ cartCount }: { cartCount: number }) {
+type SecondaryLink = { label: string; href: string };
+
+export function HeaderClient({
+  cartCount,
+  clothingCategories,
+  nutritionCategories,
+  secondaryLinks,
+}: {
+  cartCount: number;
+  clothingCategories: CategorySummary[];
+  nutritionCategories: CategorySummary[];
+  secondaryLinks: readonly SecondaryLink[];
+}) {
   const [open, setOpen] = useState(false);
+  const [shopExpanded, setShopExpanded] = useState(false);
 
   return (
     <>
@@ -41,7 +55,7 @@ export function HeaderClient({ cartCount }: { cartCount: number }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-ink/40 lg:hidden"
+            className="fixed inset-0 z-[60] bg-ink/50 lg:hidden"
             onClick={() => setOpen(false)}
           >
             <motion.div
@@ -50,7 +64,7 @@ export function HeaderClient({ cartCount }: { cartCount: number }) {
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 260 }}
               onClick={(e) => e.stopPropagation()}
-              className="ml-auto flex h-full w-[85%] max-w-sm flex-col bg-paper p-6"
+              className="ml-auto flex h-full w-[88%] max-w-sm flex-col overflow-y-auto bg-paper p-6"
             >
               <div className="mb-8 flex items-center justify-between">
                 <span className="font-display text-xl font-black">Menu</span>
@@ -58,8 +72,59 @@ export function HeaderClient({ cartCount }: { cartCount: number }) {
                   <X size={22} />
                 </button>
               </div>
-              <nav className="flex flex-col gap-1">
-                {NAV_LINKS.map((link) => (
+              <nav className="flex flex-col">
+                <div className="border-b border-line">
+                  <button
+                    onClick={() => setShopExpanded((v) => !v)}
+                    className="flex w-full items-center justify-between py-4 font-display text-2xl font-bold uppercase tracking-tight"
+                  >
+                    Shop
+                    <ChevronDown size={20} className={cn("transition-transform", shopExpanded && "rotate-180")} />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {shopExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="grid grid-cols-2 gap-6 pb-6">
+                          <div>
+                            <Link href="/shop/clothing" onClick={() => setOpen(false)} className="text-xs font-semibold uppercase tracking-wide text-muted">
+                              Clothing
+                            </Link>
+                            <ul className="mt-3 flex flex-col gap-2">
+                              {clothingCategories.map((cat) => (
+                                <li key={cat.id}>
+                                  <Link href={`/shop/${cat.slug}`} onClick={() => setOpen(false)} className="text-sm font-medium">
+                                    {cat.name}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div>
+                            <Link href="/shop/nutrition" onClick={() => setOpen(false)} className="text-xs font-semibold uppercase tracking-wide text-muted">
+                              Nutrition
+                            </Link>
+                            <ul className="mt-3 flex flex-col gap-2">
+                              {nutritionCategories.map((cat) => (
+                                <li key={cat.id}>
+                                  <Link href={`/shop/${cat.slug}`} onClick={() => setOpen(false)} className="text-sm font-medium">
+                                    {cat.name}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {secondaryLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
