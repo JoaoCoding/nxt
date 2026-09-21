@@ -4,9 +4,8 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { ProductCard } from "@/components/store/product-card";
 import { SectionHeading } from "@/components/store/section-heading";
-import { GoalsSection } from "@/components/store/goals-section";
 import { HeroCarousel } from "@/components/store/hero-carousel";
-import { listProducts, listCollections, getNextEndingPreorder } from "@/modules/catalog/queries";
+import { listProducts, getNextEndingPreorder } from "@/modules/catalog/queries";
 import { getCountdowns, getHeroSlides, getUniverseTiles } from "@/modules/content/settings";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -18,12 +17,11 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function HomePage() {
-  const [{ products: drop }, { products: clothing }, { products: nutrition }, collections, nextPreorder, heroSlides] =
+  const [{ products: drop }, { products: clothing }, { products: nutrition }, nextPreorder, heroSlides] =
     await Promise.all([
       listProducts({ sort: "newest", limit: 8 }),
       listProducts({ kind: "clothing", limit: 4 }),
       listProducts({ kind: "nutrition", limit: 4 }),
-      listCollections(),
       getNextEndingPreorder(),
       getHeroSlides(),
     ]);
@@ -147,35 +145,6 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {nutrition.map((product) => (
               <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <GoalsSection />
-
-      {/* COLLECTIONS */}
-      {collections.length > 0 && (
-        <section className="nxt-container pb-12 md:pb-16">
-          <SectionHeading title="Collections & drops" description="Les séries limitées NXT" href="/collections" className="mb-6" />
-          <div className="flex gap-4 overflow-x-auto pb-2">
-            {collections.slice(0, 5).map((collection) => (
-              <Link
-                key={collection.id}
-                href={`/collections/${collection.slug}`}
-                className="group relative flex h-64 w-52 shrink-0 flex-col justify-end overflow-hidden rounded-xl bg-ink p-5"
-              >
-                {collection.imageUrl && (
-                  <Image
-                    src={collection.imageUrl}
-                    alt={collection.name}
-                    fill
-                    sizes="208px"
-                    className="object-cover opacity-70 transition-opacity group-hover:opacity-50"
-                  />
-                )}
-                <span className="nxt-campaign relative z-10 text-lg text-paper">{collection.name}</span>
-              </Link>
             ))}
           </div>
         </section>
