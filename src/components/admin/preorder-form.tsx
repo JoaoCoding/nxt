@@ -11,7 +11,7 @@ export function PreorderForm({ products }: { products: { id: string; name: strin
   const [state, formAction, pending] = useActionState(createPreorderAction, initialState);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-6">
+    <form action={formAction} className="flex flex-col gap-4 border border-line bg-paper p-6">
       <div>
         <Label htmlFor="productId">Produit</Label>
         <Select id="productId" name="productId" required defaultValue="">

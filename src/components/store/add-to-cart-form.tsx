@@ -54,7 +54,7 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
                   disabled={!wouldMatchVariant}
                   onClick={() => setSelection((prev) => ({ ...prev, [option.id]: value.id }))}
                   className={cn(
-                    "nxt-focus min-w-11 rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+                    "nxt-focus min-w-12 border px-4 py-3 text-sm font-semibold transition-colors",
                     isSelected ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink",
                     !wouldMatchVariant && "cursor-not-allowed opacity-30"
                   )}
@@ -68,12 +68,12 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
       ))}
 
       <div className="flex items-center gap-4">
-        <div className="flex items-center rounded-full border border-line">
+        <div className="flex items-center border border-line">
           <button
             type="button"
             aria-label="Diminuer la quantité"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="nxt-focus flex h-11 w-11 items-center justify-center rounded-full hover:bg-bone"
+            className="nxt-focus flex h-11 w-11 items-center justify-center hover:bg-bone"
           >
             <Minus size={16} />
           </button>
@@ -82,7 +82,7 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
             type="button"
             aria-label="Augmenter la quantité"
             onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-            className="nxt-focus flex h-11 w-11 items-center justify-center rounded-full hover:bg-bone"
+            className="nxt-focus flex h-11 w-11 items-center justify-center hover:bg-bone"
           >
             <Plus size={16} />
           </button>
@@ -98,7 +98,7 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
         )}
       </div>
 
-      <Button type="submit" size="lg" variant={isOutOfStock ? "subtle" : "volt"} disabled={isOutOfStock || pending} className="w-full">
+      <Button type="submit" size="lg" variant={isOutOfStock ? "subtle" : "primary"} disabled={isOutOfStock || pending} className="w-full">
         {pending
           ? "Ajout en cours…"
           : isOutOfStock

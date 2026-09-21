@@ -30,7 +30,7 @@ export function ProductForm({
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
-    <form action={formAction} className="flex flex-col gap-5 rounded-2xl border border-line bg-paper p-6">
+    <form action={formAction} className="flex flex-col gap-5 border border-line bg-paper p-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="name">Nom du produit</Label>

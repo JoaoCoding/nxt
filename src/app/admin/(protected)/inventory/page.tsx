@@ -63,7 +63,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
       </form>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-        <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
+        <div className="overflow-x-auto border border-line bg-paper">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
@@ -108,8 +108,8 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
           </table>
         </div>
 
-        <aside className="rounded-2xl border border-line bg-paper p-6">
-          <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Derniers mouvements</h2>
+        <aside className="border border-line bg-paper p-6">
+          <h2 className="mb-4 nxt-display text-lg">Derniers mouvements</h2>
           <div className="flex flex-col gap-2 text-sm">
             {(recentMovements ?? []).map((m) => {
               const variant = Array.isArray(m.product_variants) ? m.product_variants[0] : m.product_variants;

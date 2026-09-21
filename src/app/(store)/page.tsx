@@ -15,7 +15,7 @@ export const metadata: Metadata = buildMetadata({
   path: "/",
 });
 
-const marqueeWords = ["PERFORMANCE", "LIFESTYLE", "DISCIPLINE", "COMMUNITY", "PROGRESS"];
+const MARQUEE_WORDS = ["PERFORMANCE", "LIFESTYLE", "DISCIPLINE", "COMMUNITY", "PROGRESS"];
 
 export default async function HomePage() {
   const [{ products: featured }, collections, nextPreorder] = await Promise.all([
@@ -26,90 +26,108 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative overflow-hidden bg-ink text-paper">
-        <div className="nxt-container relative z-10 flex min-h-[85vh] flex-col justify-center py-24 md:min-h-[90vh]">
-          <p className="animate-fade-up mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-volt">Nouveau drop · Archive 001</p>
-          <h1 className="animate-fade-up font-display text-[15vw] font-black uppercase leading-[0.88] tracking-tight md:text-[9vw] lg:text-[7.5rem]">
-            More than
-            <br />
-            clothes.
+      {/* HERO — image plein cadre, texte en surimpression */}
+      <section className="relative isolate flex min-h-[88vh] items-end overflow-hidden bg-ink text-paper">
+        <Image
+          src="https://picsum.photos/seed/nxt-hero/1800/1400"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover opacity-65"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/40 to-ink/20" />
+
+        <div className="nxt-container w-full pb-16 pt-32 md:pb-24">
+          <p className="animate-fade-up nxt-label mb-5 text-paper/70">Nouveau drop — Archive 001</p>
+          <h1 className="animate-fade-up nxt-display max-w-5xl text-[17vw] md:text-[11vw] lg:text-[8.5rem]">
+            More than clothes.
           </h1>
-          <p className="animate-fade-up mt-6 max-w-md text-base text-paper/70">
+          <p className="animate-fade-up mt-6 max-w-lg text-sm leading-relaxed text-paper/75 md:text-base">
             Apparel technique et nutrition de performance, pensés pour ceux qui progressent — physiquement, mentalement, chaque jour.
           </p>
-          <div className="animate-fade-up mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/shop" variant="volt" size="lg">
+          <div className="animate-fade-up mt-9 flex flex-wrap gap-3">
+            <ButtonLink href="/shop/clothing" variant="inverse" size="lg">
               Shop Clothing
             </ButtonLink>
-            <ButtonLink href="/performance" variant="outline" size="lg" className="border-paper/40 text-paper hover:bg-paper hover:text-ink">
+            <ButtonLink href="/performance" variant="outlineInverse" size="lg">
               Shop Nutrition
             </ButtonLink>
           </div>
           {nextPreorder && (
-            <div className="animate-fade-up mt-10">
-              <Countdown target={nextPreorder.endsAt} label={`${nextPreorder.name} se termine dans`} />
+            <div className="animate-fade-up mt-12">
+              <Countdown target={nextPreorder.endsAt} label={`${nextPreorder.name} — fin dans`} />
             </div>
           )}
         </div>
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 opacity-40 lg:block">
-          <Image src="https://picsum.photos/seed/nxt-hero/1200/1600" alt="" fill className="object-cover" priority />
-        </div>
       </section>
 
-      {/* MARQUEE */}
-      <div className="overflow-hidden border-b border-line bg-volt py-3">
-        <div className="flex w-max animate-marquee gap-8">
-          {[...marqueeWords, ...marqueeWords, ...marqueeWords, ...marqueeWords].map((word, i) => (
-            <span key={i} className="font-display text-sm font-black uppercase tracking-widest text-volt-ink">
-              {word} <span className="mx-2">✦</span>
+      {/* BANDEAU DÉFILANT */}
+      <div className="overflow-hidden bg-ink py-3">
+        <div className="flex w-max animate-marquee">
+          {[...MARQUEE_WORDS, ...MARQUEE_WORDS, ...MARQUEE_WORDS, ...MARQUEE_WORDS].map((word, i) => (
+            <span key={i} className="nxt-label flex items-center text-paper">
+              {word}
+              <span className="mx-6 text-paper/40">/</span>
             </span>
           ))}
         </div>
       </div>
 
-      {/* CLOTHING / NUTRITION SPLIT */}
-      <section className="nxt-container py-16 md:py-24">
-        <SectionHeading eyebrow="L'écosystème NXT" title="Performance + Lifestyle" className="mb-10" />
-        <div className="grid gap-4 md:grid-cols-2">
-          <Link href="/shop/clothing" className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-2xl bg-bone p-8 md:aspect-[16/10]">
-            <Image
-              src="https://picsum.photos/seed/nxt-clothing/1000/900"
-              alt="NXT Clothing"
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
-            <div className="relative z-10 text-paper">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-volt">01 — Clothing</p>
-              <h3 className="font-display text-3xl font-black">NXT Clothing</h3>
-              <p className="mt-1 text-sm text-paper/70">Oversized, activewear, seamless.</p>
-            </div>
-          </Link>
-          <Link href="/performance" className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-2xl bg-bone p-8 md:aspect-[16/10]">
-            <Image
-              src="https://picsum.photos/seed/nxt-nutrition/1000/900"
-              alt="NXT Nutrition"
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
-            <div className="relative z-10 text-paper">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-volt">02 — Nutrition</p>
-              <h3 className="font-display text-3xl font-black">NXT Nutrition</h3>
-              <p className="mt-1 text-sm text-paper/70">Whey, créatine, pre-workout.</p>
-            </div>
-          </Link>
+      {/* CLOTHING / NUTRITION */}
+      <section className="nxt-container py-14 md:py-20">
+        <SectionHeading eyebrow="L'écosystème NXT" title="Performance + Lifestyle" className="mb-8" />
+        <div className="grid gap-3 md:grid-cols-2">
+          {[
+            {
+              href: "/shop/clothing",
+              index: "01",
+              label: "Clothing",
+              title: "NXT Clothing",
+              copy: "Oversized, activewear, seamless.",
+              image: "https://picsum.photos/seed/nxt-clothing/1200/900",
+            },
+            {
+              href: "/performance",
+              index: "02",
+              label: "Nutrition",
+              title: "NXT Nutrition",
+              copy: "Whey, créatine, pre-workout.",
+              image: "https://picsum.photos/seed/nxt-nutrition/1200/900",
+            },
+          ].map((tile) => (
+            <Link
+              key={tile.href}
+              href={tile.href}
+              className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden bg-ink p-8 md:aspect-[16/10]"
+            >
+              <Image
+                src={tile.image}
+                alt={tile.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover opacity-75 transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/25 to-transparent" />
+              <div className="relative z-10 text-paper">
+                <p className="nxt-label text-paper/70">
+                  {tile.index} — {tile.label}
+                </p>
+                <h3 className="nxt-display mt-2 text-3xl md:text-4xl">{tile.title}</h3>
+                <p className="mt-2 text-sm text-paper/70">{tile.copy}</p>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
       <GoalsSection />
 
-      {/* FEATURED PRODUCTS */}
+      {/* BEST SELLERS */}
       {featured.length > 0 && (
-        <section className="nxt-container py-16 md:py-24">
-          <SectionHeading eyebrow="Sélection" title="Best Sellers" href="/shop" className="mb-10" />
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
+        <section className="nxt-container py-14 md:py-20">
+          <SectionHeading eyebrow="Sélection" title="Best Sellers" href="/shop" className="mb-8" />
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4">
             {featured.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -119,20 +137,26 @@ export default async function HomePage() {
 
       {/* COLLECTIONS */}
       {collections.length > 0 && (
-        <section className="bg-bone py-16 md:py-24">
+        <section className="border-y border-line bg-bone py-14 md:py-20">
           <div className="nxt-container">
-            <SectionHeading eyebrow="Drops" title="Collections" href="/collections" className="mb-10" />
-            <div className="flex gap-4 overflow-x-auto pb-2">
+            <SectionHeading eyebrow="Drops" title="Collections" href="/collections" className="mb-8" />
+            <div className="flex gap-3 overflow-x-auto pb-2">
               {collections.slice(0, 5).map((collection) => (
                 <Link
                   key={collection.id}
                   href={`/collections/${collection.slug}`}
-                  className="group relative flex h-72 w-56 shrink-0 flex-col justify-end overflow-hidden rounded-2xl bg-ink p-6"
+                  className="group relative flex h-80 w-60 shrink-0 flex-col justify-end overflow-hidden bg-ink p-6"
                 >
                   {collection.imageUrl && (
-                    <Image src={collection.imageUrl} alt={collection.name} fill className="object-cover opacity-60 transition-opacity group-hover:opacity-40" />
+                    <Image
+                      src={collection.imageUrl}
+                      alt={collection.name}
+                      fill
+                      sizes="240px"
+                      className="object-cover opacity-65 transition-opacity group-hover:opacity-45"
+                    />
                   )}
-                  <span className="relative z-10 font-display text-xl font-bold text-paper">{collection.name}</span>
+                  <span className="nxt-display relative z-10 text-xl text-paper">{collection.name}</span>
                 </Link>
               ))}
             </div>
@@ -140,14 +164,14 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* CTA BANNER */}
-      <section className="nxt-container py-16 md:py-24">
-        <div className="flex flex-col items-start gap-6 rounded-2xl bg-ink px-8 py-14 text-paper md:flex-row md:items-center md:justify-between md:px-16">
+      {/* CTA */}
+      <section className="bg-ink py-16 text-paper md:py-24">
+        <div className="nxt-container flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="font-display text-3xl font-black md:text-4xl">Rejoins le mouvement NXT.</h2>
-            <p className="mt-2 max-w-md text-paper/70">Accès prioritaire aux drops, offres membres et contenu performance.</p>
+            <h2 className="nxt-display text-3xl md:text-5xl">Rejoins le mouvement NXT</h2>
+            <p className="mt-3 max-w-md text-sm text-paper/70">Accès prioritaire aux drops, offres membres et contenu performance.</p>
           </div>
-          <ButtonLink href="/account/register" variant="volt" size="lg">
+          <ButtonLink href="/register" variant="inverse" size="lg">
             Créer un compte
           </ButtonLink>
         </div>

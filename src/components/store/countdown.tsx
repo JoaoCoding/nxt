@@ -45,8 +45,8 @@ export function Countdown({ target, label }: { target: string; label?: string })
       {label && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-paper/60">{label}</p>}
       <div className="flex gap-2">
         {units.map((unit) => (
-          <div key={unit.label} className="flex min-w-14 flex-col items-center rounded-lg bg-paper/10 px-3 py-2">
-            <span className="font-display text-xl font-black tabular-nums text-volt">{String(unit.value).padStart(2, "0")}</span>
+          <div key={unit.label} className="flex min-w-14 flex-col items-center bg-paper/10 px-3 py-2">
+            <span className="nxt-display text-xl tabular-nums text-paper">{String(unit.value).padStart(2, "0")}</span>
             <span className="text-[10px] uppercase tracking-wide text-paper/60">{unit.label}</span>
           </div>
         ))}

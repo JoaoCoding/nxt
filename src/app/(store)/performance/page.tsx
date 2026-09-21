@@ -19,8 +19,8 @@ export default async function PerformancePage() {
       <section className="bg-ink py-20 text-paper md:py-28">
         <div className="nxt-container">
           <BreadcrumbJsonLd items={[{ name: "Accueil", path: "/" }, { name: "Performance", path: "/performance" }]} />
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-volt">NXT Nutrition</p>
-          <h1 className="max-w-2xl font-display text-4xl font-black leading-[0.95] tracking-tight md:text-6xl">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-paper/70">NXT Nutrition</p>
+          <h1 className="max-w-2xl nxt-display text-4xl md:text-6xl">
             La nutrition qui accompagne votre progression.
           </h1>
           <p className="mt-5 max-w-lg text-paper/70">

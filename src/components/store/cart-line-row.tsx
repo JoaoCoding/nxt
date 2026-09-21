@@ -14,7 +14,7 @@ export function CartLineRow({ line }: { line: CartLineDisplay }) {
 
   return (
     <div className="flex gap-4 border-b border-line py-6">
-      <Link href={`/products/${line.productSlug}`} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-lg bg-bone">
+      <Link href={`/products/${line.productSlug}`} className="relative h-24 w-20 shrink-0 overflow-hidden bg-bone">
         {line.imageUrl && <Image src={line.imageUrl} alt={line.productName} fill className="object-cover" />}
       </Link>
 
@@ -35,7 +35,7 @@ export function CartLineRow({ line }: { line: CartLineDisplay }) {
             action={async (formData) => {
               await updateWithQuantity(formData);
             }}
-            className="flex items-center rounded-full border border-line"
+            className="flex items-center border border-line"
           >
             <input type="hidden" name="itemId" value={line.itemId} />
             <button

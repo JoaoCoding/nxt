@@ -49,11 +49,11 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           />
 
           {/* OPTIONS */}
-          <section className="rounded-2xl border border-line bg-paper p-6">
-            <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Options</h2>
+          <section className="border border-line bg-paper p-6">
+            <h2 className="mb-4 nxt-display text-lg">Options</h2>
             <div className="mb-4 flex flex-col gap-2">
               {options.map((option) => (
-                <div key={option.id} className="flex items-center justify-between rounded-lg border border-line px-4 py-2 text-sm">
+                <div key={option.id} className="flex items-center justify-between border border-line px-4 py-2 text-sm">
                   <span>
                     <strong>{option.name}</strong> — {option.values.map((v) => v.value).join(", ")}
                   </span>
@@ -88,14 +88,14 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           </section>
 
           {/* VARIANTS */}
-          <section className="rounded-2xl border border-line bg-paper p-6">
-            <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Variantes ({variants.length})</h2>
+          <section className="border border-line bg-paper p-6">
+            <h2 className="mb-4 nxt-display text-lg">Variantes ({variants.length})</h2>
             <div className="flex flex-col gap-3">
               {variants.map((variant) => (
                 <form
                   key={variant.id}
                   action={updateVariantAction}
-                  className="grid grid-cols-2 items-end gap-2 rounded-lg border border-line p-3 sm:grid-cols-6"
+                  className="grid grid-cols-2 items-end gap-2 border border-line p-3 sm:grid-cols-6"
                 >
                   <input type="hidden" name="variantId" value={variant.id} />
                   <input type="hidden" name="productId" value={id} />
@@ -148,16 +148,16 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         </div>
 
         {/* IMAGES */}
-        <aside className="rounded-2xl border border-line bg-paper p-6">
-          <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Images</h2>
+        <aside className="border border-line bg-paper p-6">
+          <h2 className="mb-4 nxt-display text-lg">Images</h2>
           <div className="mb-4 grid grid-cols-3 gap-2">
             {images.map((image) => (
-              <div key={image.id} className="group relative aspect-square overflow-hidden rounded-lg bg-bone">
+              <div key={image.id} className="group relative aspect-square overflow-hidden bg-bone">
                 <Image src={image.url} alt={image.alt} fill className="object-cover" />
                 <form action={deleteProductImageAction} className="absolute right-1 top-1">
                   <input type="hidden" name="imageId" value={image.id} />
                   <input type="hidden" name="productId" value={id} />
-                  <button type="submit" className="rounded-full bg-ink/80 px-2 py-0.5 text-[10px] text-paper opacity-0 group-hover:opacity-100">
+                  <button type="submit" className="bg-ink/80 px-2 py-0.5 text-[10px] text-paper opacity-0 group-hover:opacity-100">
                     ✕
                   </button>
                 </form>

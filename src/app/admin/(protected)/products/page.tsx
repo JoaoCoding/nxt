@@ -54,7 +54,7 @@ export default async function AdminProductsPage({
         </Button>
       </form>
 
-      <form action={bulkUpdateProductStatusAction} className="overflow-x-auto rounded-2xl border border-line bg-paper">
+      <form action={bulkUpdateProductStatusAction} className="overflow-x-auto border border-line bg-paper">
         <div className="flex items-center gap-3 border-b border-line px-4 py-3">
           <Select name="status" className="w-auto">
             <option value="active">Passer en actif</option>

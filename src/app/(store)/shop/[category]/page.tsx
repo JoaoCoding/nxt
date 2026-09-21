@@ -49,7 +49,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
       />
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">{total} produits</p>
-        <h1 className="font-display text-4xl font-black tracking-tight md:text-5xl">{category.name}</h1>
+        <h1 className="nxt-display text-4xl md:text-5xl">{category.name}</h1>
         {category.description && <p className="mt-2 max-w-lg text-sm text-muted">{category.description}</p>}
       </div>
       <ProductGrid products={products} />

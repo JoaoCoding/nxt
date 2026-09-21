@@ -12,8 +12,8 @@ export default function AdminLoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-ink px-4">
-      <form action={formAction} className="w-full max-w-sm rounded-2xl bg-paper p-8">
-        <span className="font-display text-2xl font-black">NXT Admin</span>
+      <form action={formAction} className="w-full max-w-sm bg-paper p-8">
+        <span className="nxt-display text-2xl">NXT Admin</span>
         <div className="mt-6 flex flex-col gap-4">
           <div>
             <Label htmlFor="email">Email</Label>

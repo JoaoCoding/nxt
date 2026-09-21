@@ -14,12 +14,12 @@ export default async function AddressesPage() {
 
   return (
     <div>
-      <h1 className="mb-8 font-display text-3xl font-black tracking-tight">Mes adresses</h1>
+      <h1 className="mb-8 nxt-display text-3xl">Mes adresses</h1>
 
       <div className="grid gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-3">
           {(addresses ?? []).map((address) => (
-            <div key={address.id} className="rounded-xl border border-line p-4 text-sm">
+            <div key={address.id} className="border border-line p-4 text-sm">
               <p className="font-semibold">{address.full_name}</p>
               <p className="text-muted">
                 {address.line1}
@@ -38,8 +38,8 @@ export default async function AddressesPage() {
           {(addresses ?? []).length === 0 && <p className="text-sm text-muted">Aucune adresse enregistrée.</p>}
         </div>
 
-        <form action={addAddressAction} className="flex flex-col gap-4 rounded-2xl border border-line p-6">
-          <h2 className="font-display text-lg font-bold uppercase tracking-tight">Ajouter une adresse</h2>
+        <form action={addAddressAction} className="flex flex-col gap-4 border border-line p-6">
+          <h2 className="nxt-display text-lg">Ajouter une adresse</h2>
           <div>
             <Label htmlFor="fullName">Nom complet</Label>
             <Input id="fullName" name="fullName" required />

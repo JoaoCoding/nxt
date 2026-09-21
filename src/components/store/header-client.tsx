@@ -26,16 +26,16 @@ export function HeaderClient({
   return (
     <>
       <div className="flex items-center gap-1">
-        <Link href="/shop" aria-label="Rechercher" className="nxt-focus hidden rounded-full p-2.5 hover:bg-bone sm:inline-flex">
+        <Link href="/shop" aria-label="Rechercher" className="nxt-focus hidden p-2.5 text-ink transition-opacity hover:opacity-60 sm:inline-flex">
           <Search size={20} strokeWidth={1.75} />
         </Link>
-        <Link href="/account" aria-label="Mon compte" className="nxt-focus hidden rounded-full p-2.5 hover:bg-bone sm:inline-flex">
+        <Link href="/account" aria-label="Mon compte" className="nxt-focus hidden p-2.5 text-ink transition-opacity hover:opacity-60 sm:inline-flex">
           <User size={20} strokeWidth={1.75} />
         </Link>
-        <Link href="/cart" aria-label="Panier" className="nxt-focus relative rounded-full p-2.5 hover:bg-bone">
+        <Link href="/cart" aria-label="Panier" className="nxt-focus relative p-2.5 text-ink transition-opacity hover:opacity-60">
           <ShoppingBag size={20} strokeWidth={1.75} />
           {cartCount > 0 && (
-            <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-volt px-1 text-[10px] font-bold text-volt-ink">
+            <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-ink px-1 text-[10px] font-bold text-paper">
               {cartCount}
             </span>
           )}
@@ -43,7 +43,7 @@ export function HeaderClient({
         <button
           aria-label="Menu"
           onClick={() => setOpen(true)}
-          className="nxt-focus rounded-full p-2.5 hover:bg-bone lg:hidden"
+          className="nxt-focus p-2.5 text-ink transition-opacity hover:opacity-60 lg:hidden"
         >
           <Menu size={20} strokeWidth={1.75} />
         </button>
@@ -67,8 +67,8 @@ export function HeaderClient({
               className="ml-auto flex h-full w-[88%] max-w-sm flex-col overflow-y-auto bg-paper p-6"
             >
               <div className="mb-8 flex items-center justify-between">
-                <span className="font-display text-xl font-black">Menu</span>
-                <button aria-label="Fermer" onClick={() => setOpen(false)} className="nxt-focus rounded-full p-2 hover:bg-bone">
+                <span className="nxt-display text-xl">Menu</span>
+                <button aria-label="Fermer" onClick={() => setOpen(false)} className="nxt-focus p-2 transition-opacity hover:opacity-60">
                   <X size={22} />
                 </button>
               </div>
@@ -76,7 +76,7 @@ export function HeaderClient({
                 <div className="border-b border-line">
                   <button
                     onClick={() => setShopExpanded((v) => !v)}
-                    className="flex w-full items-center justify-between py-4 font-display text-2xl font-bold uppercase tracking-tight"
+                    className="flex w-full items-center justify-between py-4 nxt-display text-2xl"
                   >
                     Shop
                     <ChevronDown size={20} className={cn("transition-transform", shopExpanded && "rotate-180")} />
@@ -129,7 +129,7 @@ export function HeaderClient({
                     key={link.href}
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="border-b border-line py-4 font-display text-2xl font-bold uppercase tracking-tight"
+                    className="border-b border-line py-4 nxt-display text-2xl"
                   >
                     {link.label}
                   </Link>

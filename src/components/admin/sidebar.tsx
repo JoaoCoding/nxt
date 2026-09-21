@@ -49,7 +49,7 @@ export function AdminSidebar({
   return (
     <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-line bg-paper">
       <div className="flex h-16 items-center border-b border-line px-6">
-        <Link href="/admin" className="font-display text-xl font-black">
+        <Link href="/admin" className="nxt-display text-xl">
           NXT <span className="text-muted">Admin</span>
         </Link>
       </div>
@@ -63,7 +63,7 @@ export function AdminSidebar({
               key={item.href}
               href={item.href}
               className={cn(
-                "mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                "mb-1 flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors",
                 isActive ? "bg-ink text-paper" : "text-ink/70 hover:bg-bone"
               )}
             >

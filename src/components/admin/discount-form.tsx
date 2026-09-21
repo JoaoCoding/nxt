@@ -11,7 +11,7 @@ export function DiscountForm() {
   const [state, formAction, pending] = useActionState(createDiscountAction, initialState);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-6">
+    <form action={formAction} className="flex flex-col gap-4 border border-line bg-paper p-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="code">Code</Label>

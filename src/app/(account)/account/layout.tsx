@@ -27,7 +27,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
           <aside>
             <nav className="flex flex-row gap-2 overflow-x-auto lg:flex-col">
               {links.map((link) => (
-                <Link key={link.href} href={link.href} className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium hover:bg-bone">
+                <Link key={link.href} href={link.href} className="whitespace-nowrap px-3 py-2 text-sm font-medium hover:bg-bone">
                   {link.label}
                 </Link>
               ))}

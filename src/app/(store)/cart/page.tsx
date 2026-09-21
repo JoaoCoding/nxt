@@ -30,7 +30,7 @@ export default async function CartPage() {
   if (lines.length === 0) {
     return (
       <div className="nxt-container flex flex-col items-center justify-center py-32 text-center">
-        <h1 className="font-display text-3xl font-black">Votre panier est vide</h1>
+        <h1 className="nxt-display text-3xl">Votre panier est vide</h1>
         <p className="mt-2 text-muted">Découvrez la dernière collection NXT.</p>
         <ButtonLink href="/shop" className="mt-6">
           Continuer mes achats
@@ -43,7 +43,7 @@ export default async function CartPage() {
 
   return (
     <div className="nxt-container py-10 md:py-16">
-      <h1 className="mb-8 font-display text-4xl font-black tracking-tight">Panier</h1>
+      <h1 className="mb-8 nxt-display text-4xl">Panier</h1>
 
       <div className="grid gap-12 lg:grid-cols-[1fr_360px]">
         <div>
@@ -52,13 +52,13 @@ export default async function CartPage() {
           ))}
         </div>
 
-        <div className="h-fit rounded-2xl border border-line p-6">
+        <div className="h-fit border border-line p-6">
           {remainingForFreeShipping > 0 ? (
-            <p className="mb-4 rounded-lg bg-bone px-3 py-2 text-xs text-muted">
+            <p className="mb-4 bg-bone px-3 py-2 text-xs text-muted">
               Plus que <strong>{formatMoney(remainingForFreeShipping)}</strong> pour la livraison gratuite.
             </p>
           ) : (
-            <p className="mb-4 rounded-lg bg-volt/20 px-3 py-2 text-xs font-semibold text-volt-ink">Livraison gratuite débloquée 🎉</p>
+            <p className="mb-4 bg-ink px-3 py-2 text-xs font-semibold uppercase tracking-wide text-paper">Livraison gratuite débloquée</p>
           )}
 
           <div className="mb-4">
@@ -90,7 +90,7 @@ export default async function CartPage() {
             </div>
           </dl>
 
-          <ButtonLink href="/checkout" variant="volt" size="lg" className="mt-6 w-full">
+          <ButtonLink href="/checkout" variant="primary" size="lg" className="mt-6 w-full">
             Passer commande
           </ButtonLink>
           <Link href="/shop" className="mt-3 block text-center text-xs font-semibold uppercase tracking-wide text-muted hover:text-ink">

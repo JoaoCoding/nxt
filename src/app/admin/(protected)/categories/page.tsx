@@ -15,7 +15,7 @@ export default async function AdminCategoriesPage() {
       <AdminPageHeader title="Catégories" description={`${categories?.length ?? 0} catégories`} />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-        <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
+        <div className="overflow-x-auto border border-line bg-paper">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
@@ -60,8 +60,8 @@ export default async function AdminCategoriesPage() {
           </table>
         </div>
 
-        <form action={createCategoryAction} className="flex h-fit flex-col gap-3 rounded-2xl border border-line bg-paper p-6">
-          <h2 className="font-display text-lg font-bold uppercase tracking-tight">Nouvelle catégorie</h2>
+        <form action={createCategoryAction} className="flex h-fit flex-col gap-3 border border-line bg-paper p-6">
+          <h2 className="nxt-display text-lg">Nouvelle catégorie</h2>
           <div>
             <Label htmlFor="name">Nom</Label>
             <Input id="name" name="name" required />

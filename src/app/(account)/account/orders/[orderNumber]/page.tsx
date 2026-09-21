@@ -17,11 +17,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-black tracking-tight">{order.order_number}</h1>
+      <h1 className="nxt-display text-3xl">{order.order_number}</h1>
       <p className="mt-1 text-sm text-muted">Commandée le {new Date(order.created_at).toLocaleDateString("fr-FR")}</p>
 
       {order.tracking_number && (
-        <div className="mt-4 rounded-lg bg-bone px-4 py-3 text-sm">
+        <div className="mt-4 bg-bone px-4 py-3 text-sm">
           Suivi : <strong>{order.tracking_number}</strong> ({order.carrier})
           {order.tracking_url && (
             <a href={order.tracking_url} target="_blank" rel="noreferrer" className="ml-2 underline">
@@ -32,8 +32,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
       )}
 
       <div className="mt-6 grid gap-8 md:grid-cols-2">
-        <div className="rounded-2xl border border-line p-6">
-          <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Articles</h2>
+        <div className="border border-line p-6">
+          <h2 className="mb-4 nxt-display text-lg">Articles</h2>
           <div className="flex flex-col gap-3">
             {items.map((item) => (
               <div key={item.id} className="flex justify-between text-sm">
@@ -61,8 +61,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
         </div>
 
         {address && (
-          <div className="rounded-2xl border border-line p-6">
-            <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Adresse de livraison</h2>
+          <div className="border border-line p-6">
+            <h2 className="mb-4 nxt-display text-lg">Adresse de livraison</h2>
             <p className="text-sm leading-relaxed">
               {address.fullName}
               <br />

@@ -10,7 +10,7 @@ export function ProductGallery({ images, name }: { images: { id: string; url: st
 
   return (
     <div>
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-bone">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-bone">
         {gallery[active]?.url ? (
           <Image
             src={gallery[active].url}
@@ -21,7 +21,7 @@ export function ProductGallery({ images, name }: { images: { id: string; url: st
             className="object-cover"
           />
         ) : (
-          <div className="flex h-full items-center justify-center font-display text-2xl text-muted">NXT</div>
+          <div className="flex h-full items-center justify-center nxt-display text-2xl text-muted">NXT</div>
         )}
       </div>
       {gallery.length > 1 && (
@@ -32,7 +32,7 @@ export function ProductGallery({ images, name }: { images: { id: string; url: st
               onClick={() => setActive(i)}
               aria-label={`Voir l'image ${i + 1}`}
               className={cn(
-                "relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-bone",
+                "relative h-20 w-16 shrink-0 overflow-hidden border-2 bg-bone",
                 active === i ? "border-ink" : "border-transparent"
               )}
             >

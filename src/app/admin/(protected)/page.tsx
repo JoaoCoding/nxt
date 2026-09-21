@@ -36,18 +36,18 @@ export default async function AdminDashboardPage() {
           <Link
             key={kpi.label}
             href={kpi.href ?? "#"}
-            className="rounded-xl border border-line bg-paper p-5 transition-shadow hover:shadow-sm"
+            className="border border-line bg-paper p-5 transition-shadow hover:shadow-sm"
           >
             <p className="text-xs font-semibold uppercase tracking-wide text-muted">{kpi.label}</p>
-            <p className="mt-2 font-display text-2xl font-black">{kpi.value}</p>
+            <p className="mt-2 nxt-display text-2xl">{kpi.value}</p>
           </Link>
         ))}
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
-        <div className="rounded-2xl border border-line bg-paper p-6">
+        <div className="border border-line bg-paper p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold uppercase tracking-tight">Commandes récentes</h2>
+            <h2 className="nxt-display text-lg">Commandes récentes</h2>
             <Link href="/admin/orders" className="text-xs font-semibold uppercase underline">
               Tout voir
             </Link>
@@ -72,8 +72,8 @@ export default async function AdminDashboardPage() {
           </table>
         </div>
 
-        <div className="rounded-2xl border border-line bg-paper p-6">
-          <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Précommandes actives</h2>
+        <div className="border border-line bg-paper p-6">
+          <h2 className="mb-4 nxt-display text-lg">Précommandes actives</h2>
           <div className="flex flex-col gap-4">
             {stats.activePreorders.length === 0 && <p className="text-sm text-muted">Aucune précommande active.</p>}
             {stats.activePreorders.map((p) => {
@@ -86,8 +86,8 @@ export default async function AdminDashboardPage() {
                       {p.reserved_units}/{p.goal_units}
                     </span>
                   </div>
-                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-mist">
-                    <div className="h-full rounded-full bg-volt" style={{ width: `${pct}%` }} />
+                  <div className="mt-1 h-1.5 w-full overflow-hidden bg-mist">
+                    <div className="h-full bg-ink" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );

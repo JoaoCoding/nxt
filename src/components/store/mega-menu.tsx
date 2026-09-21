@@ -31,7 +31,7 @@ export function MegaMenu({
             <ul className="flex flex-col gap-3">
               {clothingCategories.map((cat) => (
                 <li key={cat.id}>
-                  <Link href={`/shop/${cat.slug}`} className="text-sm font-medium text-ink hover:text-volt-ink">
+                  <Link href={`/shop/${cat.slug}`} className="text-sm font-medium text-ink hover:text-muted">
                     {cat.name}
                   </Link>
                 </li>
@@ -49,7 +49,7 @@ export function MegaMenu({
             <ul className="flex flex-col gap-3">
               {nutritionCategories.map((cat) => (
                 <li key={cat.id}>
-                  <Link href={`/shop/${cat.slug}`} className="text-sm font-medium text-ink hover:text-volt-ink">
+                  <Link href={`/shop/${cat.slug}`} className="text-sm font-medium text-ink hover:text-muted">
                     {cat.name}
                   </Link>
                 </li>
@@ -62,7 +62,7 @@ export function MegaMenu({
             </ul>
           </div>
 
-          <Link href="/collections/archive-001" className="group/tile relative overflow-hidden rounded-xl bg-ink">
+          <Link href="/collections/archive-001" className="group/tile relative overflow-hidden bg-ink">
             <div className="relative aspect-[16/9]">
               <Image
                 src="https://picsum.photos/seed/nxt-mega-menu/800/450"
@@ -72,8 +72,8 @@ export function MegaMenu({
               />
             </div>
             <div className="absolute inset-0 flex flex-col justify-end p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-volt">Nouveau drop</p>
-              <p className="font-display text-xl font-black text-paper">Archive 001</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-paper/70">Nouveau drop</p>
+              <p className="nxt-display text-xl text-paper">Archive 001</p>
             </div>
           </Link>
         </div>

@@ -18,7 +18,7 @@ export default async function NewArrivalsPage() {
       <BreadcrumbJsonLd items={[{ name: "Accueil", path: "/" }, { name: "New", path: "/new" }]} />
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">{total} produits</p>
-        <h1 className="font-display text-4xl font-black tracking-tight md:text-5xl">New Arrivals</h1>
+        <h1 className="nxt-display text-4xl md:text-5xl">New Arrivals</h1>
       </div>
       <ProductGrid products={products} />
     </div>

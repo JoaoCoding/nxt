@@ -12,7 +12,7 @@ export function DiscountForm({ appliedCode, error }: { appliedCode: string | nul
 
   if (appliedCode && !error) {
     return (
-      <div className="flex items-center justify-between rounded-lg border border-success/30 bg-success/5 px-4 py-3 text-sm">
+      <div className="flex items-center justify-between border border-success/30 bg-success/5 px-4 py-3 text-sm">
         <span>
           Code <strong>{appliedCode}</strong> appliqué
         </span>

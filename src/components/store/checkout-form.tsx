@@ -25,13 +25,13 @@ export function CheckoutForm({
       {discountCode && <input type="hidden" name="discountCode" value={discountCode} />}
 
       <section>
-        <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Contact</h2>
+        <h2 className="mb-4 nxt-display text-lg">Contact</h2>
         <Label htmlFor="email">Email</Label>
         <Input id="email" name="email" type="email" required placeholder="vous@exemple.com" />
       </section>
 
       <section>
-        <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Adresse de livraison</h2>
+        <h2 className="mb-4 nxt-display text-lg">Adresse de livraison</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Label htmlFor="fullName">Nom complet</Label>
@@ -70,16 +70,16 @@ export function CheckoutForm({
       </section>
 
       <section>
-        <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Livraison</h2>
+        <h2 className="mb-4 nxt-display text-lg">Livraison</h2>
         <div className="flex flex-col gap-3">
-          <label className="flex cursor-pointer items-center justify-between rounded-lg border border-line px-4 py-3 has-[:checked]:border-ink">
+          <label className="flex cursor-pointer items-center justify-between border border-line px-4 py-3 has-[:checked]:border-ink">
             <span className="flex items-center gap-3 text-sm font-medium">
               <input type="radio" name="shippingMethod" value="standard" defaultChecked className="accent-ink" />
               Standard (2-5 jours ouvrés)
             </span>
             <span className="text-sm font-semibold">{standardShippingCents === 0 ? "Gratuit" : formatMoney(standardShippingCents)}</span>
           </label>
-          <label className="flex cursor-pointer items-center justify-between rounded-lg border border-line px-4 py-3 has-[:checked]:border-ink">
+          <label className="flex cursor-pointer items-center justify-between border border-line px-4 py-3 has-[:checked]:border-ink">
             <span className="flex items-center gap-3 text-sm font-medium">
               <input type="radio" name="shippingMethod" value="express" className="accent-ink" />
               Express (1-2 jours ouvrés)
@@ -91,7 +91,7 @@ export function CheckoutForm({
 
       {state.error && <p className="text-sm text-danger">{state.error}</p>}
 
-      <Button type="submit" variant="volt" size="lg" disabled={pending} className="w-full">
+      <Button type="submit" variant="primary" size="lg" disabled={pending} className="w-full">
         {pending ? "Redirection vers le paiement…" : "Payer maintenant"}
       </Button>
       <p className="text-center text-xs text-muted">Paiement sécurisé par Stripe. Vos informations bancaires ne sont jamais stockées par NXT.</p>

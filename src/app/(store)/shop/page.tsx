@@ -45,7 +45,7 @@ export default async function ShopPage({
 
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">{total} produits</p>
-        <h1 className="font-display text-4xl font-black tracking-tight md:text-5xl">Shop</h1>
+        <h1 className="nxt-display text-4xl md:text-5xl">Shop</h1>
       </div>
 
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
@@ -58,7 +58,7 @@ export default async function ShopPage({
                 key={f.label}
                 href={href}
                 className={cn(
-                  "rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+                  "border px-5 py-2.5 text-xs font-semibold uppercase tracking-wide transition-colors",
                   isActive ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink"
                 )}
               >
@@ -77,7 +77,7 @@ export default async function ShopPage({
             id="sort"
             name="sort"
             defaultValue={sort}
-            className="nxt-focus h-10 rounded-lg border border-line bg-paper px-3 text-sm"
+            className="nxt-focus h-10 border border-line bg-paper px-3 text-sm"
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>

@@ -40,7 +40,7 @@ export function GoalsSection() {
       <SectionHeading eyebrow="Trouve ton objectif" title="Pourquoi tu progresses" className="mb-10" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         {GOALS.map((goal) => (
-          <Link key={goal.title} href={goal.href} className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-xl bg-ink">
+          <Link key={goal.title} href={goal.href} className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden bg-ink">
             <Image
               src={goal.image}
               alt=""
@@ -49,7 +49,7 @@ export function GoalsSection() {
               className="object-cover opacity-70 transition-transform duration-700 group-hover:scale-105 group-hover:opacity-55"
             />
             <div className="relative z-10 p-4">
-              <h3 className="font-display text-lg font-black leading-tight text-paper md:text-xl">{goal.title}</h3>
+              <h3 className="nxt-display text-lg text-paper md:text-xl">{goal.title}</h3>
               <p className="mt-1 hidden text-xs text-paper/70 md:block">{goal.description}</p>
             </div>
           </Link>

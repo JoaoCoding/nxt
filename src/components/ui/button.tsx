@@ -2,22 +2,28 @@ import { cva, type VariantProps } from "class-variance-authority";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
+/**
+ * Boutons rectangulaires en capitales, sans rayon — registre "classique"
+ * noir/blanc des références. `inverse` est la déclinaison à utiliser sur
+ * fond noir.
+ */
 export const buttonVariants = cva(
-  "nxt-focus inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium tracking-tight transition-all duration-200 disabled:pointer-events-none disabled:opacity-40",
+  "nxt-focus inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold uppercase tracking-[0.12em] transition-colors duration-150 disabled:pointer-events-none disabled:opacity-40",
   {
     variants: {
       variant: {
-        primary: "bg-ink text-paper hover:bg-ink-soft active:scale-[0.98]",
-        volt: "bg-volt text-volt-ink hover:brightness-95 active:scale-[0.98]",
-        outline: "border border-ink text-ink hover:bg-ink hover:text-paper active:scale-[0.98]",
-        ghost: "text-ink hover:bg-bone",
+        primary: "bg-ink text-paper hover:bg-ink-soft",
+        inverse: "bg-paper text-ink hover:bg-mist",
+        outline: "border border-ink text-ink hover:bg-ink hover:text-paper",
+        outlineInverse: "border border-paper/50 text-paper hover:bg-paper hover:text-ink",
+        ghost: "text-ink underline underline-offset-4 hover:text-muted",
         subtle: "bg-bone text-ink hover:bg-mist",
         danger: "bg-danger text-paper hover:brightness-110",
       },
       size: {
-        sm: "h-9 px-4 text-xs",
-        md: "h-11 px-6 text-sm",
-        lg: "h-14 px-8 text-sm",
+        sm: "h-9 px-4 text-[11px]",
+        md: "h-11 px-6 text-xs",
+        lg: "h-14 px-10 text-xs",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

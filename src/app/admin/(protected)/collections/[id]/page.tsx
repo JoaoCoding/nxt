@@ -37,13 +37,13 @@ export default async function EditCollectionPage({ params }: { params: Promise<{
           }}
         />
 
-        <aside className="rounded-2xl border border-line bg-paper p-6">
-          <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Produits</h2>
+        <aside className="border border-line bg-paper p-6">
+          <h2 className="mb-4 nxt-display text-lg">Produits</h2>
           <div className="mb-4 flex flex-col gap-2">
             {(links ?? []).map((link) => {
               const product = Array.isArray(link.products) ? link.products[0] : link.products;
               return (
-                <div key={link.product_id} className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-sm">
+                <div key={link.product_id} className="flex items-center justify-between border border-line px-3 py-2 text-sm">
                   <span>{product?.name}</span>
                   <form action={removeProductFromCollectionAction}>
                     <input type="hidden" name="collectionId" value={id} />

@@ -24,7 +24,7 @@ export default async function OrdersPage() {
 
   return (
     <div>
-      <h1 className="mb-8 font-display text-3xl font-black tracking-tight">Mes commandes</h1>
+      <h1 className="mb-8 nxt-display text-3xl">Mes commandes</h1>
       {orders.length === 0 ? (
         <p className="text-sm text-muted">Aucune commande pour le moment.</p>
       ) : (
@@ -33,7 +33,7 @@ export default async function OrdersPage() {
             <Link
               key={order.id}
               href={`/account/orders/${order.order_number}`}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-5 py-4 hover:border-ink"
+              className="flex flex-wrap items-center justify-between gap-2 border border-line px-5 py-4 hover:border-ink"
             >
               <div>
                 <p className="font-semibold">{order.order_number}</p>

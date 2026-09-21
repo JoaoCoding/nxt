@@ -23,8 +23,8 @@ export default function AboutPage() {
 
       <section className="bg-ink py-24 text-paper md:py-32">
         <div className="nxt-container">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-volt">NXT</p>
-          <h1 className="max-w-3xl font-display text-4xl font-black leading-[0.95] tracking-tight md:text-6xl">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-paper/70">NXT</p>
+          <h1 className="max-w-3xl nxt-display text-4xl md:text-6xl">
             Une marque pour les personnes qui veulent progresser.
           </h1>
         </div>
@@ -39,8 +39,8 @@ export default function AboutPage() {
 
         <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {pillars.map((pillar) => (
-            <div key={pillar.title} className="rounded-2xl border border-line p-6">
-              <h2 className="font-display text-xl font-black">{pillar.title}</h2>
+            <div key={pillar.title} className="border border-line p-6">
+              <h2 className="nxt-display text-xl">{pillar.title}</h2>
               <p className="mt-2 text-sm text-muted">{pillar.copy}</p>
             </div>
           ))}

@@ -44,7 +44,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         </Button>
       </form>
 
-      <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
+      <div className="overflow-x-auto border border-line bg-paper">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">

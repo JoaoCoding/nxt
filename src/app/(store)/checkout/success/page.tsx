@@ -29,15 +29,15 @@ export default async function CheckoutSuccessPage({
   return (
     <div className="nxt-container flex flex-col items-center py-16 md:py-24">
       <div className="w-full max-w-xl text-center">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-volt-ink">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
           {isConfirmed ? "Commande confirmée" : "Paiement en cours de confirmation"}
         </p>
-        <h1 className="font-display text-3xl font-black md:text-4xl">Merci pour votre commande !</h1>
+        <h1 className="nxt-display text-3xl md:text-4xl">Merci pour votre commande !</h1>
         <p className="mt-2 text-muted">
           Commande <strong>{order.order_number}</strong> — un email de confirmation a été envoyé à {order.email}.
         </p>
 
-        <div className="mt-10 rounded-2xl border border-line p-6 text-left">
+        <div className="mt-10 border border-line p-6 text-left">
           {items.map((item) => (
             <div key={item.id} className="flex justify-between border-b border-line py-3 text-sm last:border-0">
               <span>

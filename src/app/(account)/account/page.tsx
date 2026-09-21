@@ -15,14 +15,14 @@ export default async function AccountDashboardPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-black tracking-tight">
+      <h1 className="nxt-display text-3xl normal-case tracking-tight">
         Bonjour {customer?.first_name ?? ""}
       </h1>
       <p className="mt-1 text-sm text-muted">{customer?.email}</p>
 
-      <div className="mt-8 rounded-2xl border border-line p-6">
+      <div className="mt-8 border border-line p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold uppercase tracking-tight">Commandes récentes</h2>
+          <h2 className="nxt-display text-lg">Commandes récentes</h2>
           <Link href="/account/orders" className="text-xs font-semibold uppercase underline">
             Tout voir
           </Link>
@@ -35,7 +35,7 @@ export default async function AccountDashboardPage() {
               <Link
                 key={order.id}
                 href={`/account/orders/${order.order_number}`}
-                className="flex items-center justify-between rounded-lg border border-line px-4 py-3 text-sm hover:border-ink"
+                className="flex items-center justify-between border border-line px-4 py-3 text-sm hover:border-ink"
               >
                 <span className="font-semibold">{order.order_number}</span>
                 <span className="text-muted">{new Date(order.created_at).toLocaleDateString("fr-FR")}</span>

@@ -19,7 +19,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
       <form method="get" className="mb-6 flex gap-3">
         <Input name="q" placeholder="Rechercher par email…" defaultValue={q} className="max-w-xs" />
       </form>
-      <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
+      <div className="overflow-x-auto border border-line bg-paper">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">

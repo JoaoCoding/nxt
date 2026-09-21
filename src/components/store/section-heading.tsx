@@ -17,14 +17,14 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-end justify-between gap-4", className)}>
+    <div className={cn("flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5", className)}>
       <div>
-        {eyebrow && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted">{eyebrow}</p>}
-        <h2 className="font-display text-3xl font-black tracking-tight md:text-4xl">{title}</h2>
+        {eyebrow && <p className="nxt-label mb-2 text-muted">{eyebrow}</p>}
+        <h2 className="nxt-display text-2xl md:text-4xl">{title}</h2>
         {description && <p className="mt-2 max-w-md text-sm text-muted">{description}</p>}
       </div>
       {href && (
-        <Link href={href} className="text-sm font-semibold uppercase tracking-wide underline underline-offset-4 hover:text-volt-ink">
+        <Link href={href} className="nxt-label underline underline-offset-4 hover:text-muted">
           {hrefLabel ?? "Voir tout"}
         </Link>
       )}

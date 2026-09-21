@@ -29,8 +29,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-6">
-          <section className="rounded-2xl border border-line bg-paper p-6">
-            <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Articles</h2>
+          <section className="border border-line bg-paper p-6">
+            <h2 className="mb-4 nxt-display text-lg">Articles</h2>
             {items.map((item) => (
               <div key={item.id} className="flex justify-between border-b border-line py-2 text-sm last:border-0">
                 <span>
@@ -59,8 +59,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-line bg-paper p-6">
-            <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Mettre à jour le statut</h2>
+          <section className="border border-line bg-paper p-6">
+            <h2 className="mb-4 nxt-display text-lg">Mettre à jour le statut</h2>
             <form action={updateOrderStatusAction} className="flex flex-col gap-3">
               <input type="hidden" name="orderId" value={order.id} />
               <Select name="status" defaultValue={order.status}>
@@ -83,8 +83,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             </form>
           </section>
 
-          <section className="rounded-2xl border border-line bg-paper p-6">
-            <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Remboursement</h2>
+          <section className="border border-line bg-paper p-6">
+            <h2 className="mb-4 nxt-display text-lg">Remboursement</h2>
             {refunds.length > 0 && (
               <div className="mb-3 flex flex-col gap-1 text-sm text-muted">
                 {refunds.map((r) => (
@@ -108,8 +108,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             )}
           </section>
 
-          <section className="rounded-2xl border border-line bg-paper p-6">
-            <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Historique</h2>
+          <section className="border border-line bg-paper p-6">
+            <h2 className="mb-4 nxt-display text-lg">Historique</h2>
             <div className="flex flex-col gap-2 text-sm">
               {history.map((h) => (
                 <div key={h.id} className="flex justify-between border-b border-line pb-2 last:border-0">
@@ -124,8 +124,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         </div>
 
         {address && (
-          <aside className="h-fit rounded-2xl border border-line bg-paper p-6">
-            <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Livraison</h2>
+          <aside className="h-fit border border-line bg-paper p-6">
+            <h2 className="mb-4 nxt-display text-lg">Livraison</h2>
             <p className="text-sm leading-relaxed">
               {address.fullName}
               <br />

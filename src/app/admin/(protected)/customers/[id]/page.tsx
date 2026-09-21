@@ -26,29 +26,29 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
       <AdminPageHeader title={`${customer.first_name ?? ""} ${customer.last_name ?? ""}`} description={customer.email} />
 
       <div className="mb-8 grid grid-cols-3 gap-4">
-        <div className="rounded-xl border border-line bg-paper p-5">
+        <div className="border border-line bg-paper p-5">
           <p className="text-xs uppercase text-muted">Valeur totale</p>
-          <p className="mt-1 font-display text-xl font-black">{formatMoney(lifetimeValue)}</p>
+          <p className="mt-1 nxt-display text-xl">{formatMoney(lifetimeValue)}</p>
         </div>
-        <div className="rounded-xl border border-line bg-paper p-5">
+        <div className="border border-line bg-paper p-5">
           <p className="text-xs uppercase text-muted">Commandes</p>
-          <p className="mt-1 font-display text-xl font-black">{orders?.length ?? 0}</p>
+          <p className="mt-1 nxt-display text-xl">{orders?.length ?? 0}</p>
         </div>
-        <div className="rounded-xl border border-line bg-paper p-5">
+        <div className="border border-line bg-paper p-5">
           <p className="text-xs uppercase text-muted">Client depuis</p>
-          <p className="mt-1 font-display text-xl font-black">{new Date(customer.created_at).toLocaleDateString("fr-FR")}</p>
+          <p className="mt-1 nxt-display text-xl">{new Date(customer.created_at).toLocaleDateString("fr-FR")}</p>
         </div>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-        <section className="rounded-2xl border border-line bg-paper p-6">
-          <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Commandes</h2>
+        <section className="border border-line bg-paper p-6">
+          <h2 className="mb-4 nxt-display text-lg">Commandes</h2>
           <div className="flex flex-col gap-2">
             {(orders ?? []).map((order) => (
               <Link
                 key={order.id}
                 href={`/admin/orders/${order.id}`}
-                className="flex items-center justify-between rounded-lg border border-line px-4 py-2 text-sm hover:border-ink"
+                className="flex items-center justify-between border border-line px-4 py-2 text-sm hover:border-ink"
               >
                 <span className="font-semibold">{order.order_number}</span>
                 <Badge variant="outline">{order.status}</Badge>
@@ -59,11 +59,11 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
           </div>
         </section>
 
-        <aside className="rounded-2xl border border-line bg-paper p-6">
-          <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Adresses</h2>
+        <aside className="border border-line bg-paper p-6">
+          <h2 className="mb-4 nxt-display text-lg">Adresses</h2>
           <div className="flex flex-col gap-3 text-sm">
             {(addresses ?? []).map((address) => (
-              <div key={address.id} className="rounded-lg border border-line p-3">
+              <div key={address.id} className="border border-line p-3">
                 {address.full_name}
                 <br />
                 {address.line1}, {address.postal_code} {address.city}

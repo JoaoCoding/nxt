@@ -26,7 +26,7 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper">
       <div className="nxt-container flex h-16 items-center justify-between md:h-20">
-        <Link href="/" className="font-display text-2xl font-black tracking-tight md:text-3xl">
+        <Link href="/" className="nxt-display text-2xl md:text-3xl">
           {SITE_NAME}
         </Link>
 

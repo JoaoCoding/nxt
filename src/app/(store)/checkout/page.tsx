@@ -35,18 +35,18 @@ export default async function CheckoutPage() {
   return (
     <div className="nxt-container grid gap-12 py-10 md:py-16 lg:grid-cols-[1fr_420px]">
       <div>
-        <h1 className="mb-8 font-display text-3xl font-black tracking-tight">Checkout</h1>
+        <h1 className="mb-8 nxt-display text-3xl">Checkout</h1>
         <CheckoutForm standardShippingCents={standardShipping} expressShippingCents={expressShipping} discountCode={totals.discountCode} />
       </div>
 
-      <div className="h-fit rounded-2xl border border-line p-6">
-        <h2 className="mb-4 font-display text-lg font-bold uppercase tracking-tight">Résumé</h2>
+      <div className="h-fit border border-line p-6">
+        <h2 className="mb-4 nxt-display text-lg">Résumé</h2>
         <div className="flex flex-col gap-4">
           {lines.map((line) => (
             <div key={line.itemId} className="flex items-center gap-3">
-              <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-lg bg-bone">
+              <div className="relative h-14 w-12 shrink-0 overflow-hidden bg-bone">
                 {line.imageUrl && <Image src={line.imageUrl} alt={line.productName} fill className="object-cover" />}
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-paper">
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center bg-ink text-[10px] font-bold text-paper">
                   {line.quantity}
                 </span>
               </div>

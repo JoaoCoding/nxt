@@ -30,10 +30,10 @@ export default async function AdminPreordersPage() {
           const product = Array.isArray(p.products) ? p.products[0] : p.products;
           const pct = Math.min(100, Math.round((p.reserved_units / p.goal_units) * 100));
           return (
-            <div key={p.id} className="rounded-2xl border border-line bg-paper p-6">
+            <div key={p.id} className="border border-line bg-paper p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-display text-lg font-bold">{p.name}</p>
+                  <p className="nxt-display text-lg">{p.name}</p>
                   <p className="text-sm text-muted">{product?.name}</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -67,8 +67,8 @@ export default async function AdminPreordersPage() {
                   </span>
                   <span className="capitalize text-muted">{p.status}</span>
                 </div>
-                <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-mist">
-                  <div className="h-full rounded-full bg-volt" style={{ width: `${pct}%` }} />
+                <div className="mt-1 h-2 w-full overflow-hidden bg-mist">
+                  <div className="h-full bg-ink" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             </div>

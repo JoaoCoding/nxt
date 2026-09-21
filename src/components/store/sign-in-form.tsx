@@ -13,7 +13,7 @@ export function SignInForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <h1 className="font-display text-2xl font-black">Connexion</h1>
+      <h1 className="nxt-display text-2xl">Connexion</h1>
       <div>
         <Label htmlFor="email">Email</Label>
         <Input id="email" name="email" type="email" required />
@@ -23,7 +23,7 @@ export function SignInForm() {
         <Input id="password" name="password" type="password" required minLength={8} />
       </div>
       {state.error && <p className="text-sm text-danger">{state.error}</p>}
-      <Button type="submit" variant="volt" disabled={pending} className="mt-2 w-full">
+      <Button type="submit" variant="primary" disabled={pending} className="mt-2 w-full">
         {pending ? "Connexion…" : "Se connecter"}
       </Button>
       <p className="text-center text-sm text-muted">

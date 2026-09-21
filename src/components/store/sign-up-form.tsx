@@ -13,7 +13,7 @@ export function SignUpForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <h1 className="font-display text-2xl font-black">Créer un compte</h1>
+      <h1 className="nxt-display text-2xl">Créer un compte</h1>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <Label htmlFor="firstName">Prénom</Label>
@@ -33,7 +33,7 @@ export function SignUpForm() {
         <Input id="password" name="password" type="password" required minLength={8} />
       </div>
       {state.error && <p className="text-sm text-danger">{state.error}</p>}
-      <Button type="submit" variant="volt" disabled={pending} className="mt-2 w-full">
+      <Button type="submit" variant="primary" disabled={pending} className="mt-2 w-full">
         {pending ? "Création…" : "Créer mon compte"}
       </Button>
       <p className="text-center text-sm text-muted">
