@@ -30,7 +30,7 @@ export default async function PerformancePage() {
       </section>
 
       <section className="nxt-container py-16 md:py-24">
-        <SectionHeading eyebrow="Gamme" title="Nutrition NXT" className="mb-10" />
+        <SectionHeading title="Nutrition NXT" description="Toute la gamme performance" className="mb-6" />
         <ProductGrid products={products} />
       </section>
     </div>

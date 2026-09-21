@@ -84,20 +84,33 @@ body {
   font-family: var(--font-display);
 }
 
-/* Titres de section : capitales serrées, très gras — la signature typo NXT. */
+/**
+ * Deux registres typographiques, comme sur les références :
+ * - .nxt-campaign : capitales très grasses, réservé aux visuels de campagne
+ *   (hero, tuiles promo) posés sur une photo.
+ * - .nxt-display : titres de section, en casse normale et taille modérée
+ *   (ESN : « Nos meilleures ventes »), surmontés d'une ligne de sous-titre.
+ */
+.nxt-campaign {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 0.95;
+}
+
 .nxt-display {
   font-family: var(--font-display);
-  font-weight: 900;
-  text-transform: uppercase;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 0.92;
+  line-height: 1.1;
 }
 
 .nxt-label {
   font-size: 0.6875rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
 }
 
 .nxt-container {

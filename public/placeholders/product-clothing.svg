@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0.6" y2="1">
+    <stop offset="0%" stop-color="#e4e4e4"/><stop offset="100%" stop-color="#c2c2c2"/>
+  </linearGradient></defs>
+  <rect width="800" height="800" fill="url(#g)"/>
+  <rect x="250" y="190" width="300" height="420" rx="24" fill="#000000" fill-opacity="0.10"/>
+  <text x="400" y="425" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif"
+        font-size="96" font-weight="800" letter-spacing="6" fill="#000000" fill-opacity="0.45">NXT</text>
+</svg>

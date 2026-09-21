@@ -125,9 +125,9 @@ begin
   insert into product_variant_options (variant_id, option_value_id) values (v_variant_id, v_size_l), (v_variant_id, v_color_white);
 
   insert into product_images (product_id, url, alt, position) values
-    (v_product_id, 'https://picsum.photos/seed/nxt-otee-black-1/1200/1500', 'NXT Oversized Tee noir, vue de face', 0),
-    (v_product_id, 'https://picsum.photos/seed/nxt-otee-black-2/1200/1500', 'NXT Oversized Tee noir, vue de dos', 1),
-    (v_product_id, 'https://picsum.photos/seed/nxt-otee-white-1/1200/1500', 'NXT Oversized Tee blanc, vue de face', 2);
+    (v_product_id, '/placeholders/product-clothing.svg', 'NXT Oversized Tee noir, vue de face', 0),
+    (v_product_id, '/placeholders/product-clothing.svg', 'NXT Oversized Tee noir, vue de dos', 1),
+    (v_product_id, '/placeholders/product-clothing.svg', 'NXT Oversized Tee blanc, vue de face', 2);
 
   select id into v_collection_id from collections where slug = 'archive-001';
   insert into collection_products (collection_id, product_id, position) values (v_collection_id, v_product_id, 0);
@@ -192,8 +192,8 @@ begin
   insert into product_variant_options (variant_id, option_value_id) values (v_variant_id, v_flavor_choc), (v_variant_id, v_weight_2kg);
 
   insert into product_images (product_id, url, alt, position) values
-    (v_product_id, 'https://picsum.photos/seed/nxt-whey-choc-1/1200/1500', 'NXT Whey Chocolate', 0),
-    (v_product_id, 'https://picsum.photos/seed/nxt-whey-van-1/1200/1500', 'NXT Whey Vanilla', 1);
+    (v_product_id, '/placeholders/product-nutrition.svg', 'NXT Whey Chocolate', 0),
+    (v_product_id, '/placeholders/product-nutrition.svg', 'NXT Whey Vanilla', 1);
 
   select id into v_collection_id from collections where slug = 'performance';
   insert into collection_products (collection_id, product_id, position) values (v_collection_id, v_product_id, 0);

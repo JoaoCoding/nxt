@@ -19,7 +19,7 @@ export function MegaMenu({
     <div className="group static">
       <Link
         href="/shop"
-        className="flex items-center text-sm font-semibold uppercase tracking-wide text-ink/80 transition-colors hover:text-ink"
+        className="flex items-center text-sm font-medium text-ink transition-opacity hover:opacity-60"
       >
         Shop
       </Link>
@@ -62,10 +62,10 @@ export function MegaMenu({
             </ul>
           </div>
 
-          <Link href="/collections/archive-001" className="group/tile relative overflow-hidden bg-ink">
+          <Link href="/collections/archive-001" className="group/tile relative overflow-hidden rounded-xl bg-ink">
             <div className="relative aspect-[16/9]">
               <Image
-                src="https://picsum.photos/seed/nxt-mega-menu/800/450"
+                src="/placeholders/menu-drop.svg"
                 alt="Archive 001"
                 fill
                 className="object-cover opacity-70 transition-transform duration-500 group-hover/tile:scale-105"
@@ -73,7 +73,7 @@ export function MegaMenu({
             </div>
             <div className="absolute inset-0 flex flex-col justify-end p-5">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-paper/70">Nouveau drop</p>
-              <p className="nxt-display text-xl text-paper">Archive 001</p>
+              <p className="nxt-campaign text-xl text-paper">Archive 001</p>
             </div>
           </Link>
         </div>

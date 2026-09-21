@@ -25,8 +25,19 @@ export function HeaderClient({
 
   return (
     <>
-      <div className="flex items-center gap-1">
-        <Link href="/shop" aria-label="Rechercher" className="nxt-focus hidden p-2.5 text-ink transition-opacity hover:opacity-60 sm:inline-flex">
+      {/* Barre de recherche proéminente au centre, comme chez ESN */}
+      <form action="/shop" method="get" className="relative hidden flex-1 md:block">
+        <Search size={18} strokeWidth={1.75} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+        <input
+          name="q"
+          type="search"
+          placeholder="Rechercher un produit, une catégorie…"
+          className="nxt-focus h-11 w-full rounded-full border border-line bg-bone pl-11 pr-4 text-sm text-ink placeholder:text-muted focus-visible:border-ink focus-visible:bg-paper"
+        />
+      </form>
+
+      <div className="ml-auto flex items-center gap-1">
+        <Link href="/shop" aria-label="Rechercher" className="nxt-focus p-2.5 text-ink transition-opacity hover:opacity-60 md:hidden">
           <Search size={20} strokeWidth={1.75} />
         </Link>
         <Link href="/account" aria-label="Mon compte" className="nxt-focus hidden p-2.5 text-ink transition-opacity hover:opacity-60 sm:inline-flex">
@@ -35,7 +46,7 @@ export function HeaderClient({
         <Link href="/cart" aria-label="Panier" className="nxt-focus relative p-2.5 text-ink transition-opacity hover:opacity-60">
           <ShoppingBag size={20} strokeWidth={1.75} />
           {cartCount > 0 && (
-            <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-ink px-1 text-[10px] font-bold text-paper">
+            <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[10px] font-bold text-paper">
               {cartCount}
             </span>
           )}

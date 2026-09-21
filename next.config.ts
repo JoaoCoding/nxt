@@ -4,10 +4,13 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
-      // Uniquement pour les images de démo du seed SQL — à retirer en production.
-      { protocol: "https", hostname: "picsum.photos" },
     ],
     formats: ["image/avif", "image/webp"],
+    // Nécessaire pour servir les visuels de remplacement SVG de /public/placeholders.
+    // Le CSP ci-dessous neutralise tout script embarqué dans un SVG.
+    dangerouslyAllowSVG: true,
+    contentDispositionType: "attachment",
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
   async headers() {
     return [

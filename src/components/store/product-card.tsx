@@ -10,20 +10,21 @@ export function ProductCard({ product }: { product: ProductCardType }) {
 
   return (
     <Link href={`/products/${product.slug}`} className="group block">
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-bone">
+      {/* Tuile gris clair à coins arrondis, le produit détouré au centre (registre ESN) */}
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-bone">
         {product.image ? (
           <Image
             src={product.image.url}
             alt={product.image.alt}
             fill
             sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="nxt-label flex h-full items-center justify-center text-muted">NXT</div>
+          <div className="flex h-full items-center justify-center text-sm font-semibold text-muted">NXT</div>
         )}
 
-        <div className="absolute left-0 top-0 flex flex-col items-start gap-px">
+        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
           {onSale && <Badge variant="ink">Promo</Badge>}
           {product.hasPreorder && <Badge variant="ink">Précommande</Badge>}
           {outOfStock && <Badge variant="inverse">Épuisé</Badge>}
@@ -31,10 +32,12 @@ export function ProductCard({ product }: { product: ProductCardType }) {
       </div>
 
       <div className="mt-3">
-        <p className="nxt-label text-muted">{product.kind === "nutrition" ? "Nutrition" : "Clothing"}</p>
-        <h3 className="mt-1.5 text-sm font-semibold leading-snug text-ink">{product.name}</h3>
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-sm font-semibold">{formatMoney(product.priceFromCents)}</span>
+        <h3 className="text-sm font-semibold leading-snug text-ink group-hover:underline">{product.name}</h3>
+        <p className="mt-0.5 line-clamp-1 text-xs text-muted">
+          {product.kind === "nutrition" ? "Nutrition NXT" : "Clothing NXT"}
+        </p>
+        <div className="mt-2 flex items-baseline gap-2">
+          <span className="text-sm font-bold text-ink">{formatMoney(product.priceFromCents)}</span>
           {onSale && <span className="text-xs text-muted line-through">{formatMoney(product.compareAtPriceCents!)}</span>}
         </div>
       </div>
