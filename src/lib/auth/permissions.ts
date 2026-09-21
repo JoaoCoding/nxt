@@ -7,7 +7,7 @@ import type { AdminRole } from "@/types/database";
  */
 const ROLE_PERMISSIONS: Record<AdminRole, string[]> = {
   support: ["orders:read", "orders:update_status", "customers:read"],
-  editor: ["products:read", "products:write", "collections:read", "collections:write", "categories:write", "seo:write"],
+  editor: ["products:read", "products:write", "collections:read", "collections:write", "categories:write", "seo:write", "content:write"],
   manager: [
     "orders:read",
     "orders:update_status",
@@ -24,6 +24,7 @@ const ROLE_PERMISSIONS: Record<AdminRole, string[]> = {
     "preorders:read",
     "preorders:write",
     "seo:write",
+    "content:write",
   ],
   admin: ["*"],
   owner: ["*"],

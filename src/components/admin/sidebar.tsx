@@ -14,6 +14,7 @@ import {
   Clock,
   Search,
   Truck,
+  LayoutTemplate,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { adminSignOutAction } from "@/modules/admin/auth";
@@ -30,6 +31,7 @@ const NAV = [
   { href: "/admin/inventory", label: "Stock", icon: Boxes, permission: "inventory:read" },
   { href: "/admin/promotions", label: "Promotions", icon: Tag, permission: "promotions:read" },
   { href: "/admin/preorders", label: "Précommandes", icon: Clock, permission: "preorders:read" },
+  { href: "/admin/content", label: "Contenus", icon: LayoutTemplate, permission: "content:write" },
   { href: "/admin/seo", label: "SEO", icon: Search, permission: "seo:write" },
   { href: "/admin/settings", label: "Paramètres", icon: Truck, permission: "settings:write" },
 ] as const;

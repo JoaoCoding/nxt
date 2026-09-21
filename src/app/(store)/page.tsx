@@ -5,8 +5,9 @@ import { ButtonLink } from "@/components/ui/button";
 import { ProductCard } from "@/components/store/product-card";
 import { SectionHeading } from "@/components/store/section-heading";
 import { GoalsSection } from "@/components/store/goals-section";
-import { Countdown } from "@/components/store/countdown";
+import { HeroCarousel } from "@/components/store/hero-carousel";
 import { listProducts, listCollections, getNextEndingPreorder } from "@/modules/catalog/queries";
+import { getHeroSlides } from "@/modules/content/settings";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
@@ -16,49 +17,20 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function HomePage() {
-  const [{ products: featured }, { products: newest }, collections, nextPreorder] = await Promise.all([
+  const [{ products: featured }, { products: newest }, collections, nextPreorder, heroSlides] = await Promise.all([
     listProducts({ featuredOnly: true, limit: 4 }),
     listProducts({ sort: "newest", limit: 4 }),
     listCollections(),
     getNextEndingPreorder(),
+    getHeroSlides(),
   ]);
 
   return (
     <>
-      {/* HERO — bandeau de campagne, volontairement court : les produits doivent
-          apparaître dès le premier écran, comme sur les deux références. */}
-      <section className="relative isolate flex min-h-[420px] items-center overflow-hidden bg-ink text-paper md:min-h-[520px]">
-        <Image
-          src="/placeholders/hero.svg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="-z-10 object-cover opacity-90"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/85 via-ink/50 to-transparent" />
-
-        <div className="nxt-container w-full py-12">
-          <p className="nxt-label mb-4 text-paper/70">Nouveau drop — Archive 001</p>
-          <h1 className="nxt-campaign max-w-xl text-4xl md:text-6xl">More than clothes.</h1>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-paper/75">
-            Apparel technique et nutrition de performance, pensés pour ceux qui progressent.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <ButtonLink href="/shop/clothing" variant="inverse" size="lg">
-              Acheter
-            </ButtonLink>
-            <ButtonLink href="/performance" variant="outlineInverse" size="lg">
-              Nutrition
-            </ButtonLink>
-          </div>
-          {nextPreorder && (
-            <div className="mt-8">
-              <Countdown target={nextPreorder.endsAt} label={`${nextPreorder.name} — fin dans`} />
-            </div>
-          )}
-        </div>
-      </section>
+      <HeroCarousel
+        slides={heroSlides}
+        countdown={nextPreorder ? { target: nextPreorder.endsAt, label: `${nextPreorder.name} — fin dans` } : null}
+      />
 
       {/* MEILLEURES VENTES — directement sous le hero */}
       {featured.length > 0 && (
