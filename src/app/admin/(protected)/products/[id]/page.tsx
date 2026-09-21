@@ -164,7 +164,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
               </div>
             ))}
           </div>
-          <form action={uploadProductImageAction} className="flex flex-col gap-2" encType="multipart/form-data">
+          <form action={uploadProductImageAction} className="flex flex-col gap-2">
             <input type="hidden" name="productId" value={id} />
             <Input type="file" name="file" accept="image/*" required />
             <Input name="alt" placeholder="Texte alternatif (SEO/accessibilité)" />

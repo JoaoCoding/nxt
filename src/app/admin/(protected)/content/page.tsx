@@ -180,7 +180,7 @@ export default async function AdminContentPage({
                     <Image src={slide.imageUrl || "/placeholders/hero.svg"} alt="" fill sizes="240px" className="object-cover" />
                   </div>
 
-                  <form action={uploadHeroImageAction} className="mt-2 flex flex-col gap-2" encType="multipart/form-data">
+                  <form action={uploadHeroImageAction} className="mt-2 flex flex-col gap-2">
                     <input type="hidden" name="id" value={slide.id} />
                     <Input type="file" name="file" accept="image/*" required className="h-auto py-2 text-xs" />
                     <Button type="submit" size="sm" variant="subtle">
