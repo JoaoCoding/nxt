@@ -22,8 +22,8 @@ const GOALS = [
   },
   {
     title: "Discipline",
-    description: "Les indispensables NXT du quotidien.",
-    href: "/collections/best-sellers",
+    description: "Les essentiels du drop, portés au quotidien.",
+    href: "/shop",
     image: "/placeholders/goal-discipline.svg",
   },
   {

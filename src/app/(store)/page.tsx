@@ -12,18 +12,21 @@ import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
   title: "NXT — More than clothes.",
-  description: "NXT réunit apparel premium et nutrition sportive dans une seule marque de performance. Découvrez les derniers drops et la nutrition NXT.",
+  description:
+    "NXT lance son premier drop : apparel technique et nutrition de performance, dans une seule marque pensée pour ceux qui progressent.",
   path: "/",
 });
 
 export default async function HomePage() {
-  const [{ products: featured }, { products: newest }, collections, nextPreorder, heroSlides] = await Promise.all([
-    listProducts({ featuredOnly: true, limit: 4 }),
-    listProducts({ sort: "newest", limit: 4 }),
-    listCollections(),
-    getNextEndingPreorder(),
-    getHeroSlides(),
-  ]);
+  const [{ products: drop }, { products: clothing }, { products: nutrition }, collections, nextPreorder, heroSlides] =
+    await Promise.all([
+      listProducts({ sort: "newest", limit: 8 }),
+      listProducts({ kind: "clothing", limit: 4 }),
+      listProducts({ kind: "nutrition", limit: 4 }),
+      listCollections(),
+      getNextEndingPreorder(),
+      getHeroSlides(),
+    ]);
   const countdownEvents = await getCountdowns();
 
   const countdowns: Record<string, { target: string; label: string; expiredText?: string }> = {};
@@ -34,41 +37,63 @@ export default async function HomePage() {
     if (event.enabled) countdowns[event.id] = { target: event.target, label: event.label, expiredText: event.expiredText };
   }
 
+  const hasProducts = drop.length > 0;
+
   return (
     <>
       <HeroCarousel slides={heroSlides} countdowns={countdowns} />
 
-      {/* MEILLEURES VENTES — directement sous le hero */}
-      {featured.length > 0 && (
+      {/* LE DROP — tout le catalogue de lancement, Clothing et Nutrition mêlés.
+          Au premier drop il n'y a ni best-seller ni « nouveauté » : tout est neuf. */}
+      {hasProducts ? (
         <section className="nxt-container py-12 md:py-16">
           <SectionHeading
-            title="Nos meilleures ventes"
-            description="Particulièrement appréciés"
+            title="Le premier drop"
+            description="Clothing et Nutrition, lancés ensemble"
             href="/shop"
+            hrefLabel="Tout voir"
             className="mb-6"
           />
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {featured.map((product) => (
+            {drop.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </section>
+      ) : (
+        /* Catalogue encore vide : on l'annonce au lieu de laisser un trou. */
+        <section className="nxt-container py-16 md:py-24">
+          <div className="border border-dashed border-line px-6 py-16 text-center">
+            <p className="nxt-label text-muted">Drop 001</p>
+            <h2 className="nxt-display mt-3 text-2xl md:text-3xl">Le premier drop arrive</h2>
+            <p className="mx-auto mt-3 max-w-md text-sm text-muted">
+              Clothing et Nutrition sortent ensemble. Créez un compte pour être prévenu en premier et accéder à la
+              précommande.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <ButtonLink href="/register" variant="primary" size="lg">
+                Être prévenu
+              </ButtonLink>
+              <ButtonLink href="/about" variant="outline" size="lg">
+                Découvrir NXT
+              </ButtonLink>
+            </div>
+          </div>
+        </section>
       )}
 
-      {/* CLOTHING / NUTRITION */}
+      {/* LES DEUX UNIVERS */}
       <section className="nxt-container pb-12 md:pb-16">
         <div className="grid gap-4 md:grid-cols-2">
           {[
             {
               href: "/shop/clothing",
-              label: "Clothing",
               title: "NXT Clothing",
               copy: "Oversized, activewear, seamless.",
               image: "/placeholders/tile-clothing.svg",
             },
             {
               href: "/performance",
-              label: "Nutrition",
               title: "NXT Nutrition",
               copy: "Whey, créatine, pre-workout.",
               image: "/placeholders/tile-nutrition.svg",
@@ -91,7 +116,7 @@ export default async function HomePage() {
                 <h3 className="nxt-campaign text-2xl md:text-3xl">{tile.title}</h3>
                 <p className="mt-1.5 text-sm text-paper/75">{tile.copy}</p>
                 <span className="mt-4 inline-flex rounded-full bg-paper px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
-                  Acheter
+                  Découvrir
                 </span>
               </div>
             </Link>
@@ -99,16 +124,38 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* NOUVEAUTÉS */}
-      {newest.length > 0 && (
+      {/* CLOTHING DU DROP */}
+      {clothing.length > 0 && (
         <section className="border-y border-line bg-bone py-12 md:py-16">
           <div className="nxt-container">
-            <SectionHeading title="Nos nouveautés" description="Les derniers arrivages NXT" href="/new" className="mb-6" />
+            <SectionHeading
+              title="Clothing"
+              description="Les pièces du drop"
+              href="/shop/clothing"
+              className="mb-6"
+            />
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-              {newest.map((product) => (
+              {clothing.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* NUTRITION DU DROP */}
+      {nutrition.length > 0 && (
+        <section className="nxt-container py-12 md:py-16">
+          <SectionHeading
+            title="Nutrition"
+            description="La gamme de lancement"
+            href="/performance"
+            className="mb-6"
+          />
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {nutrition.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
           </div>
         </section>
       )}
