@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Minus, Plus, X } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
@@ -76,17 +77,20 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
   const remaining = data?.remainingForFreeShippingCents ?? 0;
   const progress = threshold > 0 ? Math.min(100, Math.round(((threshold - remaining) / threshold) * 100)) : 100;
 
-  return (
-    <CartUIContext.Provider value={value}>
-      {children}
-
-      <AnimatePresence>
+  /**
+   * Monté par portail sur <body> : posé dans l'arbre de la page, le panneau
+   * subirait tout ancêtre créant un contexte d'empilement ou un bloc conteneur
+   * (`transform`, `filter`, `contain`…), ce qui le fait passer sous l'en-tête
+   * ou se positionner de travers malgré `position: fixed`.
+   */
+  const panel = (
+    <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80]"
+            className="fixed inset-0 z-[100]"
           >
             {/* Voile en couche distincte : le porter sur le conteneur le
                 rendrait aria-hidden, et le panneau lui-même deviendrait
@@ -242,7 +246,15 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
             </motion.aside>
           </motion.div>
         )}
-      </AnimatePresence>
+    </AnimatePresence>
+  );
+
+  return (
+    <CartUIContext.Provider value={value}>
+      {children}
+      {/* Rien à porter côté serveur ; fermé, le portail ne rend aucun nœud,
+          donc l'hydratation reste identique des deux côtés. */}
+      {typeof document === "undefined" ? null : createPortal(panel, document.body)}
     </CartUIContext.Provider>
   );
 }
