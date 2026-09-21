@@ -25,18 +25,18 @@ export function HeaderClient({
 
   return (
     <>
-      {/* Barre de recherche proéminente au centre, comme chez ESN */}
-      <form action="/shop" method="get" className="relative hidden flex-1 md:block">
-        <Search size={18} strokeWidth={1.75} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+      {/* Recherche — compacte, alignée à droite */}
+      <form action="/shop" method="get" className="relative ml-auto hidden w-56 md:block lg:w-72">
+        <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
         <input
           name="q"
           type="search"
-          placeholder="Rechercher un produit, une catégorie…"
-          className="nxt-focus h-11 w-full rounded-full border border-line bg-bone pl-11 pr-4 text-sm text-ink placeholder:text-muted focus-visible:border-ink focus-visible:bg-paper"
+          placeholder="Rechercher…"
+          className="nxt-focus h-10 w-full rounded-full border border-line bg-bone pl-9 pr-4 text-[13px] text-ink placeholder:text-muted focus-visible:border-ink focus-visible:bg-paper"
         />
       </form>
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex items-center gap-1 md:ml-3">
         <Link href="/shop" aria-label="Rechercher" className="nxt-focus p-2.5 text-ink transition-opacity hover:opacity-60 md:hidden">
           <Search size={20} strokeWidth={1.75} />
         </Link>
