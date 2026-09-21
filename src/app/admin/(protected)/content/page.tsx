@@ -86,27 +86,25 @@ export default async function AdminContentPage({
               </Button>
               <button
                 type="submit"
-                formAction={moveAnnouncementMessageAction}
-                name="direction"
-                value="up"
+                formAction={moveAnnouncementMessageAction.bind(null, message.id, "up")}
                 disabled={index === 0}
+                aria-label={`Monter le message ${index + 1}`}
                 className="pb-3 text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
               >
                 ↑
               </button>
               <button
                 type="submit"
-                formAction={moveAnnouncementMessageAction}
-                name="direction"
-                value="down"
+                formAction={moveAnnouncementMessageAction.bind(null, message.id, "down")}
                 disabled={index === announcement.messages.length - 1}
+                aria-label={`Descendre le message ${index + 1}`}
                 className="pb-3 text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
               >
                 ↓
               </button>
               <button
                 type="submit"
-                formAction={deleteAnnouncementMessageAction}
+                formAction={deleteAnnouncementMessageAction.bind(null, message.id)}
                 disabled={announcement.messages.length <= 1}
                 className="pb-3 text-xs font-semibold text-muted hover:text-danger disabled:opacity-30"
               >

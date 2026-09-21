@@ -80,21 +80,24 @@ export async function updateAnnouncementMessageAction(formData: FormData) {
   });
 }
 
-export async function deleteAnnouncementMessageAction(formData: FormData) {
+export async function deleteAnnouncementMessageAction(id: string) {
   await requirePermission("content:write");
-  const id = String(formData.get("id") ?? "");
   const current = await getAnnouncement();
   await saveAnnouncement({ ...current, messages: current.messages.filter((m) => m.id !== id) });
 }
 
-export async function moveAnnouncementMessageAction(formData: FormData) {
+/**
+ * L'id et la direction sont passés via `.bind()` : React interdit un `name`
+ * sur un bouton qui porte un `formAction` (il s'en sert pour encoder l'action),
+ * donc on ne peut pas les faire transiter par le formulaire.
+ */
+export async function moveAnnouncementMessageAction(id: string, direction: "up" | "down") {
   await requirePermission("content:write");
-  const id = String(formData.get("id") ?? "");
-  const direction = formData.get("direction") === "up" ? -1 : 1;
+  const step = direction === "up" ? -1 : 1;
 
   const current = await getAnnouncement();
   const index = current.messages.findIndex((m) => m.id === id);
-  const target = index + direction;
+  const target = index + step;
   if (index === -1 || target < 0 || target >= current.messages.length) return;
 
   const messages: AnnouncementMessage[] = [...current.messages];
