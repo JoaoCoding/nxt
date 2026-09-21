@@ -3,6 +3,7 @@ import { SITE_NAME } from "@/lib/constants";
 import { getCurrentCart, getCartItemCount } from "@/modules/cart/service";
 import { listCategories } from "@/modules/catalog/queries";
 import { getAnnouncement } from "@/modules/content/settings";
+import { AnnouncementBar } from "./announcement-bar";
 import { HeaderClient } from "./header-client";
 import { MegaMenu } from "./mega-menu";
 
@@ -28,16 +29,8 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-50 bg-paper">
       {/* Bandeau d'annonce — éditable depuis Admin → Contenus */}
-      {announcement.enabled && announcement.text && (
-        <div className="bg-ink py-2 text-center">
-          {announcement.href ? (
-            <Link href={announcement.href} className="text-[11px] font-medium text-paper underline-offset-2 hover:underline">
-              {announcement.text}
-            </Link>
-          ) : (
-            <p className="text-[11px] font-medium text-paper">{announcement.text}</p>
-          )}
-        </div>
+      {announcement.enabled && announcement.messages.length > 0 && (
+        <AnnouncementBar messages={announcement.messages} rotateSeconds={announcement.rotateSeconds} />
       )}
 
       <div className="border-b border-line">

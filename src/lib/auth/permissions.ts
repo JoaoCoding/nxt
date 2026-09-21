@@ -25,6 +25,7 @@ const ROLE_PERMISSIONS: Record<AdminRole, string[]> = {
     "preorders:write",
     "seo:write",
     "content:write",
+    "shipping:write",
   ],
   admin: ["*"],
   owner: ["*"],

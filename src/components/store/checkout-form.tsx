@@ -11,10 +11,16 @@ const initialState: CheckoutActionState = { error: null };
 export function CheckoutForm({
   standardShippingCents,
   expressShippingCents,
+  standardDelay,
+  expressDelay,
+  expressEnabled,
   discountCode,
 }: {
   standardShippingCents: number;
   expressShippingCents: number;
+  standardDelay: string;
+  expressDelay: string;
+  expressEnabled: boolean;
   discountCode: string | null;
 }) {
   const [state, formAction, pending] = useActionState(createCheckoutSessionAction, initialState);
@@ -75,17 +81,19 @@ export function CheckoutForm({
           <label className="flex cursor-pointer items-center justify-between border border-line px-4 py-3 has-[:checked]:border-ink">
             <span className="flex items-center gap-3 text-sm font-medium">
               <input type="radio" name="shippingMethod" value="standard" defaultChecked className="accent-ink" />
-              Standard (2-5 jours ouvrés)
+              {`Standard (${standardDelay})`}
             </span>
             <span className="text-sm font-semibold">{standardShippingCents === 0 ? "Gratuit" : formatMoney(standardShippingCents)}</span>
           </label>
-          <label className="flex cursor-pointer items-center justify-between border border-line px-4 py-3 has-[:checked]:border-ink">
-            <span className="flex items-center gap-3 text-sm font-medium">
-              <input type="radio" name="shippingMethod" value="express" className="accent-ink" />
-              Express (1-2 jours ouvrés)
-            </span>
-            <span className="text-sm font-semibold">{formatMoney(expressShippingCents)}</span>
-          </label>
+          {expressEnabled && (
+            <label className="flex cursor-pointer items-center justify-between border border-line px-4 py-3 has-[:checked]:border-ink">
+              <span className="flex items-center gap-3 text-sm font-medium">
+                <input type="radio" name="shippingMethod" value="express" className="accent-ink" />
+                {`Express (${expressDelay})`}
+              </span>
+              <span className="text-sm font-semibold">{formatMoney(expressShippingCents)}</span>
+            </label>
+          )}
         </div>
       </section>
 

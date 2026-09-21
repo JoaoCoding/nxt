@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createServiceClient } from "@/lib/supabase/server";
+import { getShippingSettings } from "@/modules/content/settings";
 
 export type PricedLine = {
   cartItemId: string;
@@ -38,9 +39,8 @@ export async function computeCartTotals(
 ): Promise<CartTotals> {
   const db = createServiceClient();
 
-  const { data: settingsRow } = await db.from("settings").select("value").eq("key", "store").maybeSingle();
+  const shipping = await getShippingSettings();
   if (!cartId) {
-    const emptySettings = (settingsRow?.value ?? {}) as Record<string, number>;
     return {
       lines: [],
       subtotalCents: 0,
@@ -51,7 +51,7 @@ export async function computeCartTotals(
       discountCode: null,
       discountId: null,
       discountError: null,
-      freeShippingThresholdCents: emptySettings.free_shipping_threshold_cents ?? 7000,
+      freeShippingThresholdCents: shipping.freeThresholdCents,
     };
   }
 
@@ -69,10 +69,9 @@ export async function computeCartTotals(
       }[]
     | null;
 
-  const settings = (settingsRow?.value ?? {}) as Record<string, number>;
-  const standardShipping = settings.standard_shipping_cents ?? 490;
-  const expressShipping = settings.express_shipping_cents ?? 990;
-  const freeShippingThreshold = settings.free_shipping_threshold_cents ?? 7000;
+  const standardShipping = shipping.standardCents;
+  const expressShipping = shipping.expressCents;
+  const freeShippingThreshold = shipping.freeThresholdCents;
 
   const lines: PricedLine[] = (items ?? [])
     .filter((item) => item.product_variants && item.product_variants.is_active)

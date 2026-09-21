@@ -9,6 +9,7 @@ import { computeCartTotals } from "@/modules/cart/pricing";
 import { getCartLines } from "@/modules/cart/queries";
 import { getCurrentCart } from "@/modules/cart/service";
 import { DISCOUNT_COOKIE } from "@/lib/constants";
+import { getShippingSettings } from "@/modules/content/settings";
 
 export const metadata: Metadata = buildMetadata({
   title: "Checkout",
@@ -29,14 +30,23 @@ export default async function CheckoutPage() {
 
   if (lines.length === 0) redirect("/cart");
 
-  const standardShipping = totals.freeShippingThresholdCents <= totals.subtotalCents ? 0 : 490;
-  const expressShipping = 990;
+  const shipping = await getShippingSettings();
+  const freeShipping = totals.freeShippingThresholdCents <= totals.subtotalCents;
+  const standardShipping = freeShipping ? 0 : shipping.standardCents;
+  const expressShipping = shipping.expressCents;
 
   return (
     <div className="nxt-container grid gap-12 py-10 md:py-16 lg:grid-cols-[1fr_420px]">
       <div>
         <h1 className="mb-8 nxt-display text-3xl">Checkout</h1>
-        <CheckoutForm standardShippingCents={standardShipping} expressShippingCents={expressShipping} discountCode={totals.discountCode} />
+        <CheckoutForm
+          standardShippingCents={standardShipping}
+          expressShippingCents={expressShipping}
+          standardDelay={shipping.standardDelay}
+          expressDelay={shipping.expressDelay}
+          expressEnabled={shipping.expressEnabled}
+          discountCode={totals.discountCode}
+        />
       </div>
 
       <div className="h-fit border border-line p-6">

@@ -1,49 +1,124 @@
 import Image from "next/image";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Textarea } from "@/components/ui/input";
+import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { requirePermission } from "@/lib/auth/rbac";
 import { getAnnouncement, getHeroSlides } from "@/modules/content/settings";
 import {
+  addAnnouncementMessageAction,
   addHeroSlideAction,
+  deleteAnnouncementMessageAction,
   deleteHeroSlideAction,
+  moveAnnouncementMessageAction,
   moveHeroSlideAction,
-  updateAnnouncementAction,
+  resetHeroImageAction,
+  updateAnnouncementMessageAction,
+  updateAnnouncementSettingsAction,
   updateHeroSlideAction,
   uploadHeroImageAction,
 } from "@/modules/admin/content/actions";
 
-export default async function AdminContentPage() {
+const BUILTIN_IMAGES = [
+  { label: "Hero noir", value: "/placeholders/hero.svg" },
+  { label: "Clothing", value: "/placeholders/tile-clothing.svg" },
+  { label: "Nutrition", value: "/placeholders/tile-nutrition.svg" },
+];
+
+export default async function AdminContentPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
   await requirePermission("content:write");
-  const [announcement, slides] = await Promise.all([getAnnouncement(), getHeroSlides()]);
+  const [{ status }, announcement, slides] = await Promise.all([searchParams, getAnnouncement(), getHeroSlides()]);
 
   return (
     <div>
-      <AdminPageHeader
-        title="Contenus"
-        description="Bandeau d'annonce et slides de la page d'accueil."
-      />
+      <AdminPageHeader title="Contenus" description="Bandeau d'annonce et slides de la page d'accueil." />
+
+      {status && (
+        <div
+          className={
+            status === "ok"
+              ? "mb-6 max-w-3xl rounded-lg border border-success/30 bg-success/5 px-4 py-3 text-sm text-success"
+              : "mb-6 max-w-3xl rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
+          }
+        >
+          {status === "ok" ? "Image mise à jour." : status}
+        </div>
+      )}
 
       {/* BANDEAU D'ANNONCE */}
       <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
         <h2 className="nxt-display mb-1 text-lg">Bandeau du haut</h2>
-        <p className="mb-5 text-sm text-muted">La bande noire affichée tout en haut du site.</p>
+        <p className="mb-5 text-sm text-muted">
+          La bande noire tout en haut du site. Plusieurs messages défilent automatiquement.
+        </p>
 
-        <form action={updateAnnouncementAction} className="flex flex-col gap-4">
+        <form action={updateAnnouncementSettingsAction} className="mb-6 flex flex-wrap items-end gap-4 border-b border-line pb-6">
           <label className="flex items-center gap-2 text-sm font-medium">
             <input type="checkbox" name="enabled" defaultChecked={announcement.enabled} className="accent-ink" />
             Afficher le bandeau
           </label>
-          <div>
-            <Label htmlFor="text">Texte</Label>
-            <Input id="text" name="text" defaultValue={announcement.text} maxLength={160} />
+          <div className="w-44">
+            <Label htmlFor="rotateSeconds">Défilement (secondes)</Label>
+            <Input id="rotateSeconds" name="rotateSeconds" type="number" min={2} max={60} defaultValue={announcement.rotateSeconds} />
           </div>
-          <div>
-            <Label htmlFor="href">Lien (optionnel)</Label>
-            <Input id="href" name="href" defaultValue={announcement.href} placeholder="/collections/archive-001" />
-          </div>
-          <Button type="submit" className="w-fit">
-            Enregistrer
+          <Button type="submit" variant="subtle">
+            Appliquer
+          </Button>
+        </form>
+
+        <div className="mb-4 flex flex-col gap-3">
+          {announcement.messages.map((message, index) => (
+            <form key={message.id} action={updateAnnouncementMessageAction} className="flex flex-wrap items-end gap-2">
+              <input type="hidden" name="id" value={message.id} />
+              <div className="min-w-[240px] flex-1">
+                <Label htmlFor={`text-${message.id}`}>Message {index + 1}</Label>
+                <Input id={`text-${message.id}`} name="text" defaultValue={message.text} maxLength={160} required />
+              </div>
+              <div className="w-48">
+                <Label htmlFor={`href-${message.id}`}>Lien (optionnel)</Label>
+                <Input id={`href-${message.id}`} name="href" defaultValue={message.href} placeholder="/collections/..." />
+              </div>
+              <Button type="submit" size="sm" variant="subtle">
+                Enregistrer
+              </Button>
+              <button
+                type="submit"
+                formAction={moveAnnouncementMessageAction}
+                name="direction"
+                value="up"
+                disabled={index === 0}
+                className="pb-3 text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+              >
+                ↑
+              </button>
+              <button
+                type="submit"
+                formAction={moveAnnouncementMessageAction}
+                name="direction"
+                value="down"
+                disabled={index === announcement.messages.length - 1}
+                className="pb-3 text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+              >
+                ↓
+              </button>
+              <button
+                type="submit"
+                formAction={deleteAnnouncementMessageAction}
+                disabled={announcement.messages.length <= 1}
+                className="pb-3 text-xs font-semibold text-muted hover:text-danger disabled:opacity-30"
+              >
+                Supprimer
+              </button>
+            </form>
+          ))}
+        </div>
+
+        <form action={addAnnouncementMessageAction}>
+          <Button type="submit" variant="outline" size="sm">
+            Ajouter un message
           </Button>
         </form>
       </section>
@@ -54,7 +129,7 @@ export default async function AdminContentPage() {
           <div>
             <h2 className="nxt-display text-lg">Hero de l&apos;accueil</h2>
             <p className="text-sm text-muted">
-              {slides.length} slide{slides.length > 1 ? "s" : ""} — ils défilent automatiquement toutes les 6 secondes.
+              {slides.length} slide{slides.length > 1 ? "s" : ""} — défilement automatique toutes les 6 secondes.
             </p>
           </div>
           <form action={addHeroSlideAction}>
@@ -69,7 +144,7 @@ export default async function AdminContentPage() {
             <div key={slide.id} className="rounded-xl border border-line bg-paper p-6">
               <div className="mb-4 flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-muted">Slide {index + 1}</span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <form action={moveHeroSlideAction}>
                     <input type="hidden" name="id" value={slide.id} />
                     <input type="hidden" name="direction" value="up" />
@@ -90,7 +165,11 @@ export default async function AdminContentPage() {
                   </form>
                   <form action={deleteHeroSlideAction}>
                     <input type="hidden" name="id" value={slide.id} />
-                    <button type="submit" disabled={slides.length <= 1} className="text-xs font-semibold text-muted hover:text-danger disabled:opacity-30">
+                    <button
+                      type="submit"
+                      disabled={slides.length <= 1}
+                      className="text-xs font-semibold text-muted hover:text-danger disabled:opacity-30"
+                    >
                       Supprimer
                     </button>
                   </form>
@@ -98,21 +177,34 @@ export default async function AdminContentPage() {
               </div>
 
               <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-                {/* Visuel */}
                 <div>
                   <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-bone">
                     <Image src={slide.imageUrl || "/placeholders/hero.svg"} alt="" fill sizes="240px" className="object-cover" />
                   </div>
+
                   <form action={uploadHeroImageAction} className="mt-2 flex flex-col gap-2" encType="multipart/form-data">
                     <input type="hidden" name="id" value={slide.id} />
-                    <Input type="file" name="file" accept="image/*" required className="text-xs" />
+                    <Input type="file" name="file" accept="image/*" required className="h-auto py-2 text-xs" />
                     <Button type="submit" size="sm" variant="subtle">
-                      Remplacer l&apos;image
+                      Uploader une image
+                    </Button>
+                  </form>
+
+                  <form action={resetHeroImageAction} className="mt-2 flex gap-2">
+                    <input type="hidden" name="id" value={slide.id} />
+                    <Select name="imageUrl" defaultValue={slide.imageUrl} className="h-9 text-xs">
+                      {BUILTIN_IMAGES.map((img) => (
+                        <option key={img.value} value={img.value}>
+                          {img.label}
+                        </option>
+                      ))}
+                    </Select>
+                    <Button type="submit" size="sm" variant="ghost">
+                      Utiliser
                     </Button>
                   </form>
                 </div>
 
-                {/* Contenu */}
                 <form action={updateHeroSlideAction} className="flex flex-col gap-4">
                   <input type="hidden" name="id" value={slide.id} />
 

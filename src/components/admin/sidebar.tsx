@@ -15,6 +15,7 @@ import {
   Search,
   Truck,
   LayoutTemplate,
+  Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { adminSignOutAction } from "@/modules/admin/auth";
@@ -31,9 +32,10 @@ const NAV = [
   { href: "/admin/inventory", label: "Stock", icon: Boxes, permission: "inventory:read" },
   { href: "/admin/promotions", label: "Promotions", icon: Tag, permission: "promotions:read" },
   { href: "/admin/preorders", label: "Précommandes", icon: Clock, permission: "preorders:read" },
+  { href: "/admin/shipping", label: "Livraison", icon: Truck, permission: "shipping:write" },
   { href: "/admin/content", label: "Contenus", icon: LayoutTemplate, permission: "content:write" },
   { href: "/admin/seo", label: "SEO", icon: Search, permission: "seo:write" },
-  { href: "/admin/settings", label: "Paramètres", icon: Truck, permission: "settings:write" },
+  { href: "/admin/settings", label: "Paramètres", icon: Settings, permission: "settings:write" },
 ] as const;
 
 export function AdminSidebar({

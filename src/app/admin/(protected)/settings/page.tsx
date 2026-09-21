@@ -14,7 +14,7 @@ export default async function AdminSettingsPage() {
 
   return (
     <div>
-      <AdminPageHeader title="Paramètres" description="Configuration générale de la boutique." />
+      <AdminPageHeader title="Paramètres" description="Identité de la boutique. Les tarifs et délais de livraison se règlent dans Livraison." />
 
       <form action={updateStoreSettingsAction} className="max-w-2xl border border-line bg-paper p-6">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -29,36 +29,6 @@ export default async function AdminSettingsPage() {
           <div>
             <Label htmlFor="supportEmail">Email support</Label>
             <Input id="supportEmail" name="supportEmail" type="email" defaultValue={(settings.support_email as string) ?? ""} />
-          </div>
-          <div>
-            <Label htmlFor="freeShippingThreshold">Seuil livraison gratuite (€)</Label>
-            <Input
-              id="freeShippingThreshold"
-              name="freeShippingThreshold"
-              type="number"
-              step="0.01"
-              defaultValue={((settings.free_shipping_threshold_cents as number) ?? 7000) / 100}
-            />
-          </div>
-          <div>
-            <Label htmlFor="standardShipping">Livraison standard (€)</Label>
-            <Input
-              id="standardShipping"
-              name="standardShipping"
-              type="number"
-              step="0.01"
-              defaultValue={((settings.standard_shipping_cents as number) ?? 490) / 100}
-            />
-          </div>
-          <div>
-            <Label htmlFor="expressShipping">Livraison express (€)</Label>
-            <Input
-              id="expressShipping"
-              name="expressShipping"
-              type="number"
-              step="0.01"
-              defaultValue={((settings.express_shipping_cents as number) ?? 990) / 100}
-            />
           </div>
           <div>
             <Label htmlFor="instagram">Instagram</Label>
