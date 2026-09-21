@@ -33,10 +33,27 @@ const FRENCH_VAT_RATE = 0.2; // Prix TTC (taxe incluse) — cf. ARCHITECTURE.md 
  * shipping/total — même si un payload manipulé les contient, ils sont ignorés.
  */
 export async function computeCartTotals(
-  cartId: string,
+  cartId: string | null,
   opts: { discountCode?: string | null; shippingMethod?: "standard" | "express"; customerId?: string | null } = {}
 ): Promise<CartTotals> {
   const db = createServiceClient();
+
+  const { data: settingsRow } = await db.from("settings").select("value").eq("key", "store").maybeSingle();
+  if (!cartId) {
+    const emptySettings = (settingsRow?.value ?? {}) as Record<string, number>;
+    return {
+      lines: [],
+      subtotalCents: 0,
+      discountCents: 0,
+      shippingCents: 0,
+      taxCents: 0,
+      totalCents: 0,
+      discountCode: null,
+      discountId: null,
+      discountError: null,
+      freeShippingThresholdCents: emptySettings.free_shipping_threshold_cents ?? 7000,
+    };
+  }
 
   const { data: itemsRaw } = await db
     .from("cart_items")
@@ -52,7 +69,6 @@ export async function computeCartTotals(
       }[]
     | null;
 
-  const { data: settingsRow } = await db.from("settings").select("value").eq("key", "store").maybeSingle();
   const settings = (settingsRow?.value ?? {}) as Record<string, number>;
   const standardShipping = settings.standard_shipping_cents ?? 490;
   const expressShipping = settings.express_shipping_cents ?? 990;

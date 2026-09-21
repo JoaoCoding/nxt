@@ -8,7 +8,7 @@ import { formatMoney } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { computeCartTotals } from "@/modules/cart/pricing";
 import { getCartLines } from "@/modules/cart/queries";
-import { getOrCreateCart } from "@/modules/cart/service";
+import { getCurrentCart } from "@/modules/cart/service";
 import { DISCOUNT_COOKIE } from "@/lib/constants";
 
 export const metadata: Metadata = buildMetadata({
@@ -18,7 +18,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function CartPage() {
-  const { cartId, customerId } = await getOrCreateCart();
+  const { cartId, customerId } = await getCurrentCart();
   const cookieStore = await cookies();
   const discountCode = cookieStore.get(DISCOUNT_COOKIE)?.value ?? null;
 

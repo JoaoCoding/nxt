@@ -16,9 +16,47 @@ async function getAuthenticatedCustomerId(): Promise<string | null> {
 }
 
 /**
- * Récupère le panier actif de l'utilisateur (connecté ou invité via cookie),
- * ou en crée un. Le cookie ne stocke qu'un token opaque, jamais l'ID direct,
- * pour limiter l'énumération.
+ * Version lecture seule, pour les Server Components (Header, page panier,
+ * page checkout). Next.js interdit d'écrire un cookie pendant le rendu d'un
+ * Server Component (uniquement autorisé depuis un Server Action / Route
+ * Handler) — cette fonction ne crée donc jamais de panier ni de cookie,
+ * elle se contente de lire ce qui existe déjà. Tant qu'un visiteur n'a rien
+ * ajouté au panier, `cartId` est `null` et l'UI affiche un panier vide.
+ */
+export async function getCurrentCart(): Promise<{ cartId: string | null; customerId: string | null }> {
+  const db = createServiceClient();
+  const customerId = await getAuthenticatedCustomerId();
+  const cookieStore = await cookies();
+
+  if (customerId) {
+    const { data: existing } = await db
+      .from("carts")
+      .select("id")
+      .eq("customer_id", customerId)
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return { cartId: existing?.id ?? null, customerId };
+  }
+
+  const guestToken = cookieStore.get(CART_COOKIE)?.value;
+  if (!guestToken) return { cartId: null, customerId: null };
+
+  const { data: existing } = await db
+    .from("carts")
+    .select("id")
+    .eq("session_token", guestToken)
+    .eq("status", "active")
+    .maybeSingle();
+  return { cartId: existing?.id ?? null, customerId: null };
+}
+
+/**
+ * Version lecture + écriture, réservée aux Server Actions (ajout au panier,
+ * checkout) : crée le panier (et le cookie invité) s'il n'existe pas encore.
+ * Le cookie ne stocke qu'un token opaque, jamais l'ID direct, pour limiter
+ * l'énumération.
  */
 export async function getOrCreateCart(): Promise<{ cartId: string; customerId: string | null }> {
   const db = createServiceClient();
@@ -149,7 +187,8 @@ export async function removeCartItem(cartId: string, itemId: string) {
   await db.from("cart_items").delete().eq("id", itemId).eq("cart_id", cartId);
 }
 
-export async function getCartItemCount(cartId: string) {
+export async function getCartItemCount(cartId: string | null) {
+  if (!cartId) return 0;
   const db = createServiceClient();
   const { data } = await db.from("cart_items").select("quantity").eq("cart_id", cartId);
   return (data ?? []).reduce((sum, i) => sum + i.quantity, 0);

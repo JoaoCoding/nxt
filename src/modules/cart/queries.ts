@@ -14,7 +14,8 @@ export type CartLineDisplay = {
   availableStock: number;
 };
 
-export async function getCartLines(cartId: string): Promise<CartLineDisplay[]> {
+export async function getCartLines(cartId: string | null): Promise<CartLineDisplay[]> {
+  if (!cartId) return [];
   const db = createServiceClient();
   const { data: rawData } = await db
     .from("cart_items")

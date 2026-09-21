@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { NAV_LINKS, SITE_NAME } from "@/lib/constants";
-import { getOrCreateCart, getCartItemCount } from "@/modules/cart/service";
+import { getCurrentCart, getCartItemCount } from "@/modules/cart/service";
 import { HeaderClient } from "./header-client";
 
 export async function Header() {
-  const { cartId } = await getOrCreateCart();
+  const { cartId } = await getCurrentCart();
   const count = await getCartItemCount(cartId);
 
   return (
