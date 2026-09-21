@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState, useActionState } from "react";
+import { useEffect, useMemo, useState, useActionState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { addToCartAction, type CartActionState } from "@/modules/cart/actions";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { useCartUI } from "./cart-ui";
 import type { ProductDetail } from "@/modules/catalog/types";
 
 const initialState: CartActionState = { error: null };
@@ -23,6 +24,15 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
   });
   const [quantity, setQuantity] = useState(1);
   const [state, formAction, pending] = useActionState(addToCartAction, initialState);
+  const cartUI = useCartUI();
+
+  // Ouvre le panneau dès que l'ajout a réussi : c'est le moment où le client
+  // est le plus réceptif à une suggestion ou au seuil de livraison offerte.
+  // On dépend de l'objet d'état, pas du booléen : deux ajouts successifs
+  // renvoient tous deux success=true, et le panneau doit se rouvrir à chaque fois.
+  useEffect(() => {
+    if (state.success) cartUI.open();
+  }, [state, cartUI]);
 
   const selectedVariant = useMemo(() => {
     const selectedIds = Object.values(selection);
@@ -109,7 +119,6 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
       </Button>
 
       {state.error && <p className="text-sm text-danger">{state.error}</p>}
-      {state.success && <p className="text-sm text-success">Ajouté au panier.</p>}
     </form>
   );
 }

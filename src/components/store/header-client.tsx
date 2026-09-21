@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCartUI } from "./cart-ui";
 import type { CategorySummary } from "@/modules/catalog/types";
 
 type SecondaryLink = { label: string; href: string };
@@ -23,6 +24,7 @@ export function HeaderClient({
   const [open, setOpen] = useState(false);
   const [shopExpanded, setShopExpanded] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const cartUI = useCartUI();
 
   return (
     <>
@@ -39,7 +41,16 @@ export function HeaderClient({
         <Link href="/account" aria-label="Mon compte" className="nxt-focus hidden p-2.5 text-ink transition-opacity hover:opacity-60 sm:inline-flex">
           <User size={20} strokeWidth={1.75} />
         </Link>
-        <Link href="/cart" aria-label="Panier" className="nxt-focus relative p-2.5 text-ink transition-opacity hover:opacity-60">
+        <Link
+          href="/cart"
+          aria-label="Panier"
+          onClick={(e) => {
+            // Panneau latéral si JS est actif ; sinon le lien vers /cart reste valable.
+            e.preventDefault();
+            cartUI.open();
+          }}
+          className="nxt-focus relative p-2.5 text-ink transition-opacity hover:opacity-60"
+        >
           <ShoppingBag size={20} strokeWidth={1.75} />
           {cartCount > 0 && (
             <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[10px] font-bold text-paper">
