@@ -11,6 +11,14 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    // Pas encore configuré (voir README.md §2) : on laisse passer la requête
+    // plutôt que de faire planter CHAQUE page avec une erreur bas niveau du
+    // SDK Supabase. Les pages elles-mêmes échoueront proprement si elles
+    // ont besoin de données réelles.
+    return response;
+  }
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

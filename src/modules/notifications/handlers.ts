@@ -1,7 +1,7 @@
 import "server-only";
 
 import { on } from "@/lib/events";
-import { resend, EMAIL_FROM } from "@/lib/email/resend";
+import { getResendClient, EMAIL_FROM } from "@/lib/email/resend";
 import { createServiceClient } from "@/lib/supabase/server";
 import { formatMoney } from "@/lib/money";
 import { OrderConfirmationEmail } from "./templates/order-confirmation";
@@ -13,6 +13,9 @@ import { OrderConfirmationEmail } from "./templates/order-confirmation";
  */
 export function registerNotificationHandlers() {
   on("order.paid", async ({ orderId }) => {
+    const resend = getResendClient();
+    if (!resend) return;
+
     const db = createServiceClient();
     const { data: order } = await db.from("orders").select("order_number, email, total_cents").eq("id", orderId).maybeSingle();
     if (!order) return;
@@ -32,6 +35,9 @@ export function registerNotificationHandlers() {
   });
 
   on("order.shipped", async ({ orderId }) => {
+    const resend = getResendClient();
+    if (!resend) return;
+
     const db = createServiceClient();
     const { data: order } = await db.from("orders").select("order_number, email, tracking_number, tracking_url").eq("id", orderId).maybeSingle();
     if (!order) return;
@@ -47,6 +53,9 @@ export function registerNotificationHandlers() {
   });
 
   on("order.refunded", async ({ orderId, amountCents }) => {
+    const resend = getResendClient();
+    if (!resend) return;
+
     const db = createServiceClient();
     const { data: order } = await db.from("orders").select("order_number, email").eq("id", orderId).maybeSingle();
     if (!order) return;
@@ -60,6 +69,9 @@ export function registerNotificationHandlers() {
   });
 
   on("customer.created", async ({ customerId }) => {
+    const resend = getResendClient();
+    if (!resend) return;
+
     const db = createServiceClient();
     const { data: customer } = await db.from("customers").select("email, first_name").eq("id", customerId).maybeSingle();
     if (!customer) return;
