@@ -2,6 +2,7 @@ import Image from "next/image";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
+import { ImageUploader } from "@/components/admin/image-uploader";
 import { requirePermission } from "@/lib/auth/rbac";
 import { getAnnouncement, getHeroSlides } from "@/modules/content/settings";
 import {
@@ -15,7 +16,6 @@ import {
   updateAnnouncementMessageAction,
   updateAnnouncementSettingsAction,
   updateHeroSlideAction,
-  uploadHeroImageAction,
 } from "@/modules/admin/content/actions";
 
 const BUILTIN_IMAGES = [
@@ -180,13 +180,13 @@ export default async function AdminContentPage({
                     <Image src={slide.imageUrl || "/placeholders/hero.svg"} alt="" fill sizes="240px" className="object-cover" />
                   </div>
 
-                  <form action={uploadHeroImageAction} className="mt-2 flex flex-col gap-2">
-                    <input type="hidden" name="id" value={slide.id} />
-                    <Input type="file" name="file" accept="image/*" required className="h-auto py-2 text-xs" />
-                    <Button type="submit" size="sm" variant="subtle">
-                      Uploader une image
-                    </Button>
-                  </form>
+                  <div className="mt-2">
+                    <ImageUploader
+                      folder="content/hero"
+                      hiddenFields={{ id: slide.id }}
+                      onUploaded={resetHeroImageAction}
+                    />
+                  </div>
 
                   <form action={resetHeroImageAction} className="mt-2 flex gap-2">
                     <input type="hidden" name="id" value={slide.id} />

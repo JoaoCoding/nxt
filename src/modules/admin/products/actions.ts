@@ -254,23 +254,23 @@ export async function deleteVariantAction(formData: FormData) {
 
 /** Images */
 
-export async function uploadProductImageAction(formData: FormData) {
+/**
+ * Enregistre une image déjà envoyée au bucket par le navigateur
+ * (cf. components/admin/image-uploader.tsx) : le fichier ne transite pas par
+ * la Server Action, donc aucune limite de taille de corps de requête.
+ */
+export async function addProductImageAction(formData: FormData) {
   await requirePermission("products:write");
   const productId = String(formData.get("productId") ?? "");
-  const file = formData.get("file") as File | null;
-  const alt = String(formData.get("alt") ?? "");
-  if (!productId || !file || file.size === 0) return;
+  const imageUrl = String(formData.get("imageUrl") ?? "");
+  if (!productId || !imageUrl) return;
 
   const db = createServiceClient();
-  const path = `products/${productId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "-")}`;
-  const { error: uploadError } = await db.storage.from("products").upload(path, file, { contentType: file.type });
-  if (uploadError) return;
-
-  const { data: pub } = db.storage.from("products").getPublicUrl(path);
   const { count } = await db.from("product_images").select("id", { count: "exact", head: true }).eq("product_id", productId);
+  await db.from("product_images").insert({ product_id: productId, url: imageUrl, alt: "", position: count ?? 0 });
 
-  await db.from("product_images").insert({ product_id: productId, url: pub.publicUrl, alt, position: count ?? 0 });
   revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/", "layout");
 }
 
 export async function deleteProductImageAction(formData: FormData) {

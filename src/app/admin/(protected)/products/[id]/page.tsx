@@ -4,6 +4,7 @@ import { AdminPageHeader } from "@/components/admin/page-header";
 import { ProductForm } from "@/components/admin/product-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ImageUploader } from "@/components/admin/image-uploader";
 import { requirePermission } from "@/lib/auth/rbac";
 import { getAdminProductById } from "@/modules/admin/products/queries";
 import {
@@ -14,7 +15,7 @@ import {
   generateVariantsAction,
   updateProductAction,
   updateVariantAction,
-  uploadProductImageAction,
+  addProductImageAction,
 } from "@/modules/admin/products/actions";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -164,14 +165,12 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
               </div>
             ))}
           </div>
-          <form action={uploadProductImageAction} className="flex flex-col gap-2">
-            <input type="hidden" name="productId" value={id} />
-            <Input type="file" name="file" accept="image/*" required />
-            <Input name="alt" placeholder="Texte alternatif (SEO/accessibilité)" />
-            <Button type="submit" variant="outline">
-              Uploader
-            </Button>
-          </form>
+          <ImageUploader
+            folder={`products/${id}`}
+            hiddenFields={{ productId: id }}
+            onUploaded={addProductImageAction}
+            label="Ajouter l'image"
+          />
         </aside>
       </div>
     </div>

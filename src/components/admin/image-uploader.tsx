@@ -1,0 +1,78 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
+import { createUploadUrlAction } from "@/modules/admin/uploads/actions";
+import { Button } from "@/components/ui/button";
+
+const MAX_BYTES = 10 * 1024 * 1024;
+
+/**
+ * Upload d'image en deux temps : on demande une URL signée au serveur, puis le
+ * navigateur envoie le fichier directement au bucket. Le fichier ne traverse
+ * jamais une Server Action, donc la limite de taille du corps de requête ne
+ * s'applique pas.
+ *
+ * `onUploaded` reçoit un FormData contenant `imageUrl` + les champs de
+ * `hiddenFields` : c'est l'action serveur qui enregistre l'URL obtenue.
+ */
+export function ImageUploader({
+  folder,
+  hiddenFields,
+  onUploaded,
+  label = "Uploader une image",
+}: {
+  folder: string;
+  hiddenFields: Record<string, string>;
+  onUploaded: (formData: FormData) => Promise<void>;
+  label?: string;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [status, setStatus] = useState<{ kind: "idle" | "busy" | "error" | "done"; message?: string }>({ kind: "idle" });
+
+  async function handleUpload() {
+    const file = inputRef.current?.files?.[0];
+    if (!file) return setStatus({ kind: "error", message: "Choisissez un fichier." });
+    if (!file.type.startsWith("image/")) return setStatus({ kind: "error", message: "Le fichier doit être une image." });
+    if (file.size > MAX_BYTES) {
+      return setStatus({ kind: "error", message: `Image trop lourde (${(file.size / 1024 / 1024).toFixed(1)} Mo, 10 Mo max).` });
+    }
+
+    setStatus({ kind: "busy", message: "Envoi en cours…" });
+
+    const signed = await createUploadUrlAction(folder, file.name);
+    if (!signed) return setStatus({ kind: "error", message: "Impossible de préparer l'upload." });
+
+    const supabase = createBrowserSupabaseClient();
+    const { error } = await supabase.storage.from("products").uploadToSignedUrl(signed.path, signed.token, file, {
+      contentType: file.type,
+    });
+    if (error) return setStatus({ kind: "error", message: `Envoi échoué : ${error.message}` });
+
+    const formData = new FormData();
+    formData.set("imageUrl", signed.publicUrl);
+    for (const [key, value] of Object.entries(hiddenFields)) formData.set(key, value);
+
+    await onUploaded(formData);
+    if (inputRef.current) inputRef.current.value = "";
+    setStatus({ kind: "done", message: "Image mise à jour." });
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        onChange={() => setStatus({ kind: "idle" })}
+        className="nxt-focus w-full rounded-lg border border-line bg-paper px-3 py-2 text-xs text-ink file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-3 file:py-1 file:text-[11px] file:font-semibold file:text-paper"
+      />
+      <Button type="button" size="sm" variant="subtle" onClick={handleUpload} disabled={status.kind === "busy"}>
+        {status.kind === "busy" ? "Envoi…" : label}
+      </Button>
+      {status.message && (
+        <p className={status.kind === "error" ? "text-xs text-danger" : "text-xs text-muted"}>{status.message}</p>
+      )}
+    </div>
+  );
+}

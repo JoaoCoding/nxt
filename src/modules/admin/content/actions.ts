@@ -174,39 +174,7 @@ export async function moveHeroSlideAction(formData: FormData) {
   await saveSlides(next);
 }
 
-/**
- * Upload de l'image d'un slide. Les erreurs sont renvoyées à l'écran :
- * un échec silencieux donnait l'impression que le bouton ne marchait pas.
- */
-export async function uploadHeroImageAction(formData: FormData) {
-  await requirePermission("content:write");
-  const id = String(formData.get("id") ?? "");
-  const file = formData.get("file") as File | null;
-
-  if (!id) back("Slide introuvable.");
-  if (!file || file.size === 0) back("Aucun fichier sélectionné.");
-  if (!file.type.startsWith("image/")) back("Le fichier doit être une image.");
-  if (file.size > 10 * 1024 * 1024) back("Image trop lourde (10 Mo maximum).");
-
-  const db = createServiceClient();
-  const path = `content/hero/${id}-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "-")}`;
-  const { error } = await db.storage.from("products").upload(path, file, { contentType: file.type });
-
-  if (error) {
-    back(
-      error.message.toLowerCase().includes("not found")
-        ? "Bucket de stockage « products » absent — exécutez la migration supabase/migrations/0005_storage.sql."
-        : `Upload impossible : ${error.message}`
-    );
-  }
-
-  const { data: pub } = db.storage.from("products").getPublicUrl(path);
-  const slides = await getHeroSlides();
-  await saveSlides(slides.map((s) => (s.id === id ? { ...s, imageUrl: pub.publicUrl } : s)));
-  back("ok");
-}
-
-/** Permet de revenir à un visuel intégré sans passer par un upload. */
+/** Enregistre l'URL d'une image (upload direct ou visuel intégré). */
 export async function resetHeroImageAction(formData: FormData) {
   await requirePermission("content:write");
   const id = String(formData.get("id") ?? "");
