@@ -318,3 +318,62 @@ export async function getActivePreordersForProduct(productId: string) {
     .maybeSingle();
   return data;
 }
+
+export type CrossSellItem = {
+  productId: string;
+  name: string;
+  slug: string;
+  kind: CategoryKind;
+  imageUrl: string | null;
+  priceCents: number;
+  variantId: string;
+  variantTitle: string | null;
+};
+
+/**
+ * « Souvent achetés ensemble » : on met en avant l'autre univers en priorité
+ * (un vêtement propose de la nutrition et inversement), puis le reste.
+ * Seules les variantes réellement vendables sont retenues (actives, en stock,
+ * avec un prix), pour que l'ajout en un clic ne puisse pas échouer.
+ */
+export async function getCrossSell(productId: string, kind: CategoryKind, limit = 3): Promise<CrossSellItem[]> {
+  const db = createServiceClient();
+  const { data } = await db
+    .from("products")
+    .select(
+      "id, name, slug, kind, product_variants(id, title, price_cents, available_stock, is_active, position), product_images(url, position)"
+    )
+    .eq("status", "active")
+    .neq("id", productId)
+    .limit(12);
+
+  const rows = (data ?? []) as unknown as {
+    id: string;
+    name: string;
+    slug: string;
+    kind: CategoryKind;
+    product_variants: { id: string; title: string | null; price_cents: number; available_stock: number; is_active: boolean; position: number }[];
+    product_images: { url: string; position: number }[];
+  }[];
+
+  const items: CrossSellItem[] = [];
+  for (const row of rows) {
+    const variant = (row.product_variants ?? [])
+      .filter((v) => v.is_active && v.available_stock > 0 && v.price_cents > 0)
+      .sort((a, b) => a.position - b.position)[0];
+    if (!variant) continue;
+    const image = [...(row.product_images ?? [])].sort((a, b) => a.position - b.position)[0];
+    items.push({
+      productId: row.id,
+      name: row.name,
+      slug: row.slug,
+      kind: row.kind,
+      imageUrl: image?.url ?? null,
+      priceCents: variant.price_cents,
+      variantId: variant.id,
+      variantTitle: variant.title,
+    });
+  }
+
+  return items.sort((a, b) => Number(a.kind === kind) - Number(b.kind === kind)).slice(0, limit);
+}

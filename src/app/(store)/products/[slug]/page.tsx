@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Check, ChevronRight, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { notFoundOrRedirect } from "@/lib/seo/redirects";
 import { AddToCartForm } from "@/components/store/add-to-cart-form";
+import { CrossSell } from "@/components/store/cross-sell";
+import { DeliveryEstimate } from "@/components/store/delivery-estimate";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { PreorderProgress } from "@/components/store/preorder-progress";
-import { Badge } from "@/components/ui/badge";
 import { BreadcrumbJsonLd, ProductJsonLd } from "@/lib/seo/json-ld";
 import { formatMoney } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { getActivePreordersForProduct, getProductBySlug } from "@/modules/catalog/queries";
+import { getActivePreordersForProduct, getCrossSell, getProductBySlug } from "@/modules/catalog/queries";
+import { getShippingSettings } from "@/modules/content/settings";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -24,6 +28,34 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
+/**
+ * Les lignes de la description qui commencent par « - », « • » ou « ✓ »
+ * deviennent les arguments cochés sous le titre ; le reste forme le texte
+ * de l'onglet Description. L'admin garde un seul champ à remplir.
+ */
+function splitDescription(description: string | null) {
+  const benefits: string[] = [];
+  const body: string[] = [];
+  for (const line of (description ?? "").split("\n")) {
+    const match = line.trim().match(/^[-•✓*]\s*(.+)$/);
+    if (match) benefits.push(match[1]);
+    else body.push(line);
+  }
+  return { benefits: benefits.slice(0, 4), body: body.join("\n").trim() };
+}
+
+function Accordion({ title, children, defaultOpen }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  return (
+    <details open={defaultOpen} className="group border-b border-line">
+      <summary className="nxt-focus flex cursor-pointer list-none items-center justify-between py-4 text-sm font-bold [&::-webkit-details-marker]:hidden">
+        {title}
+        <Plus size={18} className="transition-transform duration-200 group-open:rotate-45" />
+      </summary>
+      <div className="pb-5 text-sm leading-relaxed text-ink/80">{children}</div>
+    </details>
+  );
+}
+
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
@@ -32,11 +64,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     return null;
   }
 
-  const preorder = await getActivePreordersForProduct(product.id);
-  const onSale = product.compareAtPriceCents && product.compareAtPriceCents > product.priceFromCents;
+  const [preorder, shipping, crossSell] = await Promise.all([
+    getActivePreordersForProduct(product.id),
+    getShippingSettings(),
+    getCrossSell(product.id, product.kind),
+  ]);
+
+  const { benefits, body } = splitDescription(product.description);
+  const freeShipping = shipping.freeThresholdCents > 0 ? `Livraison offerte dès ${formatMoney(shipping.freeThresholdCents)}` : null;
+  const returnsDays = shipping.returnsPolicy.match(/(\d+)\s*jours/)?.[1];
+  const universe = product.kind === "nutrition" ? "Nutrition" : "Clothing";
 
   return (
-    <div className="nxt-container py-8 md:py-14">
+    <div className="nxt-container pb-20 pt-4 md:pt-6">
       <BreadcrumbJsonLd
         items={[
           { name: "Accueil", path: "/" },
@@ -61,49 +101,101 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         }))}
       />
 
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-        <ProductGallery images={product.images} name={product.name} />
+      <nav aria-label="Fil d'Ariane" className="mb-5 flex items-center gap-1 text-xs text-muted">
+        <Link href="/" className="hover:text-ink">Accueil</Link>
+        <ChevronRight size={12} />
+        <Link href="/shop" className="hover:text-ink">Shop</Link>
+        {product.categoryName && product.categorySlug && (
+          <>
+            <ChevronRight size={12} />
+            <Link href={`/shop/${product.categorySlug}`} className="hover:text-ink">{product.categoryName}</Link>
+          </>
+        )}
+        <ChevronRight size={12} />
+        <span className="truncate text-ink">{product.name}</span>
+      </nav>
 
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-14">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
-            {product.kind === "nutrition" ? "Nutrition" : "Clothing"} {product.categoryName ? `· ${product.categoryName}` : ""}
-          </p>
-          <h1 className="nxt-display text-3xl normal-case tracking-tight md:text-4xl">{product.name}</h1>
+          <ProductGallery images={product.images} name={product.name} />
+        </div>
 
-          <div className="mt-3 flex items-center gap-3">
-            {product.priceFromCents > 0 ? (
-              <>
-                <span className="text-xl font-semibold">{formatMoney(product.priceFromCents)}</span>
-                {onSale && <span className="text-base text-muted line-through">{formatMoney(product.compareAtPriceCents!)}</span>}
-                {onSale && <Badge variant="ink">Promo</Badge>}
-              </>
-            ) : (
-              <span className="text-xl font-semibold text-muted">Indisponible</span>
+        <div className="flex flex-col gap-7">
+          <header>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+              {universe}
+              {product.categoryName ? ` · ${product.categoryName}` : ""}
+            </p>
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">{product.name}</h1>
+
+            {benefits.length > 0 && (
+              <ul className="mt-5 flex flex-col gap-2">
+                {benefits.map((benefit) => (
+                  <li key={benefit} className="flex items-start gap-2.5 text-sm">
+                    <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-ink text-paper">
+                      <Check size={11} strokeWidth={3} />
+                    </span>
+                    {benefit}
+                  </li>
+                ))}
+              </ul>
             )}
-          </div>
+          </header>
 
-          {product.description && <p className="mt-5 text-sm leading-relaxed text-ink/80">{product.description}</p>}
-
-          <div className="mt-8">
-            <AddToCartForm product={product} />
-          </div>
+          <AddToCartForm product={product} shippingNote={freeShipping ?? `Livraison ${formatMoney(shipping.standardCents)}`} />
 
           {preorder && (
-            <div className="mt-6">
-              <PreorderProgress name={preorder.name} reservedUnits={preorder.reserved_units} goalUnits={preorder.goal_units} endsAt={preorder.ends_at} />
-            </div>
+            <PreorderProgress
+              name={preorder.name}
+              reservedUnits={preorder.reserved_units}
+              goalUnits={preorder.goal_units}
+              endsAt={preorder.ends_at}
+            />
           )}
 
-          <dl className="mt-10 grid grid-cols-2 gap-4 border-t border-line pt-6 text-sm">
-            <div>
-              <dt className="text-xs uppercase tracking-wide text-muted">Marque</dt>
-              <dd className="mt-1 font-medium">{product.brand}</dd>
-            </div>
-            <div>
-              <dt className="text-xs uppercase tracking-wide text-muted">Livraison</dt>
-              <dd className="mt-1 font-medium">Sous 2 à 5 jours ouvrés</dd>
-            </div>
-          </dl>
+          {/* Réassurance : tout provient d'Admin → Livraison, rien d'inventé. */}
+          <ul className="flex flex-col gap-3 rounded-2xl bg-bone p-5 text-sm">
+            <li className="flex items-start gap-3">
+              <Truck size={18} className="mt-0.5 shrink-0" />
+              <span>
+                <DeliveryEstimate delay={shipping.standardDelay} />
+                {freeShipping && <span className="block text-xs text-muted">{freeShipping}</span>}
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <RotateCcw size={18} className="mt-0.5 shrink-0" />
+              <span>{returnsDays ? `Retours acceptés sous ${returnsDays} jours` : "Retours acceptés"}</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <ShieldCheck size={18} className="mt-0.5 shrink-0" />
+              <span>Paiement 100 % sécurisé</span>
+            </li>
+          </ul>
+
+          <CrossSell items={crossSell} />
+
+          <div className="border-t border-line">
+            {body && (
+              <Accordion title="Description" defaultOpen>
+                <p className="whitespace-pre-line">{body}</p>
+              </Accordion>
+            )}
+            <Accordion title="Livraison & retours">
+              <ul className="flex flex-col gap-1.5">
+                <li>
+                  Standard — {shipping.standardDelay} · {formatMoney(shipping.standardCents)}
+                </li>
+                {shipping.expressEnabled && (
+                  <li>
+                    Express — {shipping.expressDelay} · {formatMoney(shipping.expressCents)}
+                  </li>
+                )}
+                {freeShipping && <li>{freeShipping} (livraison standard)</li>}
+                {shipping.carriers.length > 0 && <li>Transporteurs : {shipping.carriers.join(", ")}</li>}
+              </ul>
+              <p className="mt-3">{shipping.returnsPolicy}</p>
+            </Accordion>
+          </div>
         </div>
       </div>
     </div>

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, useActionState } from "react";
+import { useEffect, useMemo, useRef, useState, useActionState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import Image from "next/image";
 import { Minus, Plus } from "lucide-react";
 import { addToCartAction, type CartActionState } from "@/modules/cart/actions";
 import { Button } from "@/components/ui/button";
@@ -10,8 +12,11 @@ import { useCartUI } from "./cart-ui";
 import type { ProductDetail } from "@/modules/catalog/types";
 
 const initialState: CartActionState = { error: null };
+const FORM_ID = "pdp-add-to-cart";
+/** En dessous, on affiche le stock restant : une vraie information, pas un artifice. */
+const LOW_STOCK = 5;
 
-export function AddToCartForm({ product }: { product: ProductDetail }) {
+export function AddToCartForm({ product, shippingNote }: { product: ProductDetail; shippingNote: string }) {
   const [selection, setSelection] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
     for (const option of product.options) {
@@ -34,95 +39,229 @@ export function AddToCartForm({ product }: { product: ProductDetail }) {
     if (state.success) cartUI.open();
   }, [state, cartUI]);
 
-  const selectedVariant = useMemo(() => {
-    const selectedIds = Object.values(selection);
-    return product.variants.find((v) => selectedIds.every((id) => v.optionValueIds.includes(id)));
-  }, [selection, product.variants]);
+  // Barre d'achat collante : visible dès que le bouton principal sort de l'écran.
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const [ctaHidden, setCtaHidden] = useState(false);
+  useEffect(() => {
+    const node = ctaRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setCtaHidden(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const findVariant = (sel: Record<string, string>) => {
+    const ids = Object.values(sel);
+    return product.variants.find((v) => ids.every((id) => v.optionValueIds.includes(id)));
+  };
+  const selectedVariant = useMemo(() => findVariant(selection), [selection, product.variants]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isOutOfStock = !selectedVariant || (selectedVariant.availableStock <= 0 && !selectedVariant.allowPreorder);
   // Variante sans prix : fiche incomplète. Le serveur refuse déjà l'ajout —
   // autant ne pas proposer le bouton ni annoncer un montant.
   const isUnpriced = !selectedVariant || selectedVariant.priceCents <= 0;
   const canBuy = !isUnpriced && !isOutOfStock;
+  const isPreorder = canBuy && selectedVariant!.availableStock <= 0;
+
+  const price = selectedVariant?.priceCents ?? 0;
+  const compareAt = selectedVariant?.compareAtPriceCents ?? null;
+  const onSale = !isUnpriced && compareAt !== null && compareAt > price;
+  const savingPct = onSale ? Math.round(((compareAt! - price) / compareAt!) * 100) : 0;
+
+  // Les prix ne s'affichent sur les tuiles que s'ils diffèrent (ex. 300 g / 1 kg).
+  const pricesDiffer = new Set(product.variants.map((v) => v.priceCents)).size > 1;
+
+  const ctaLabel = pending
+    ? "Ajout en cours…"
+    : !canBuy
+      ? "Indisponible"
+      : isPreorder
+        ? "Précommander"
+        : "Ajouter au panier";
+
+  const stock = selectedVariant?.availableStock ?? 0;
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form id={FORM_ID} action={formAction} className="flex flex-col gap-6">
       <input type="hidden" name="variantId" value={selectedVariant?.id ?? ""} />
       <input type="hidden" name="quantity" value={quantity} />
 
+      {/* Prix de la variante choisie */}
+      <div>
+        {onSale && (
+          <span className="mb-3 inline-flex items-center rounded-full bg-ink px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-paper">
+            -{savingPct} % · {formatMoney(compareAt! - price)} d&apos;économie
+          </span>
+        )}
+        {isUnpriced ? (
+          <p className="text-2xl font-bold text-muted">Indisponible</p>
+        ) : (
+          <div className="flex items-baseline gap-3">
+            <span className="text-3xl font-bold tracking-tight">{formatMoney(price)}</span>
+            {onSale && <span className="text-lg text-muted line-through">{formatMoney(compareAt!)}</span>}
+          </div>
+        )}
+        {!isUnpriced && <p className="mt-1 text-xs text-muted">TVA incluse · {shippingNote}</p>}
+      </div>
+
       {product.options.map((option) => (
-        <div key={option.id}>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{option.name}</p>
+        <fieldset key={option.id}>
+          <legend className="mb-2.5 text-sm">
+            <span className="font-semibold">{option.name}</span>
+            <span className="text-muted"> : {option.values.find((v) => v.id === selection[option.id])?.value}</span>
+          </legend>
           <div className="flex flex-wrap gap-2">
             {option.values.map((value) => {
               const isSelected = selection[option.id] === value.id;
-              const wouldMatchVariant = product.variants.some(
-                (v) =>
-                  v.optionValueIds.includes(value.id) &&
-                  Object.entries(selection).every(([optId, valId]) => optId === option.id || v.optionValueIds.includes(valId))
-              );
+              const variant = findVariant({ ...selection, [option.id]: value.id });
+              const soldOut = !variant || (variant.availableStock <= 0 && !variant.allowPreorder) || variant.priceCents <= 0;
               return (
                 <button
                   key={value.id}
                   type="button"
-                  disabled={!wouldMatchVariant}
+                  disabled={!variant}
                   onClick={() => setSelection((prev) => ({ ...prev, [option.id]: value.id }))}
                   className={cn(
-                    "nxt-focus min-w-12 border px-4 py-3 text-sm font-semibold transition-colors",
-                    isSelected ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink",
-                    !wouldMatchVariant && "cursor-not-allowed opacity-30"
+                    "nxt-focus relative min-w-14 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition",
+                    isSelected ? "border-ink bg-paper ring-1 ring-ink" : "border-line hover:border-ink",
+                    soldOut && "text-muted line-through decoration-muted/60",
+                    !variant && "cursor-not-allowed opacity-30"
                   )}
                 >
-                  {value.value}
+                  <span className="block">{value.value}</span>
+                  {pricesDiffer && variant && variant.priceCents > 0 && (
+                    <span className="mt-0.5 block text-xs font-normal text-muted no-underline">
+                      {formatMoney(variant.priceCents)}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
-        </div>
+        </fieldset>
       ))}
 
-      <div className={canBuy ? "flex items-center gap-4" : "hidden"}>
-        <div className="flex items-center border border-line">
-          <button
-            type="button"
-            aria-label="Diminuer la quantité"
-            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="nxt-focus flex h-11 w-11 items-center justify-center hover:bg-bone"
-          >
-            <Minus size={16} />
-          </button>
-          <span className="w-8 text-center text-sm font-semibold">{quantity}</span>
-          <button
-            type="button"
-            aria-label="Augmenter la quantité"
-            onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-            className="nxt-focus flex h-11 w-11 items-center justify-center hover:bg-bone"
-          >
-            <Plus size={16} />
-          </button>
-        </div>
-        {selectedVariant && !isUnpriced && (
-          <span className="text-sm text-muted">
-            {selectedVariant.availableStock > 0
-              ? `${selectedVariant.availableStock} en stock`
-              : selectedVariant.allowPreorder
+      {/* Disponibilité */}
+      {!isUnpriced && selectedVariant && (
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <span
+            className={cn(
+              "h-2 w-2 rounded-full",
+              stock > LOW_STOCK ? "bg-ink" : stock > 0 ? "animate-pulse bg-ink" : isPreorder ? "bg-ink" : "bg-muted"
+            )}
+          />
+          {stock > LOW_STOCK
+            ? "En stock"
+            : stock > 0
+              ? `Plus que ${stock} en stock`
+              : isPreorder
                 ? "Disponible en précommande"
                 : "Épuisé"}
-          </span>
+        </p>
+      )}
+
+      <div ref={ctaRef} className="flex gap-3">
+        {canBuy && (
+          <div className="flex h-13 shrink-0 items-center rounded-full border border-line">
+            <button
+              type="button"
+              aria-label="Diminuer la quantité"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              className="nxt-focus flex h-full w-11 items-center justify-center rounded-l-full hover:bg-bone"
+            >
+              <Minus size={15} />
+            </button>
+            <span className="w-7 text-center text-sm font-semibold tabular-nums">{quantity}</span>
+            <button
+              type="button"
+              aria-label="Augmenter la quantité"
+              onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+              className="nxt-focus flex h-full w-11 items-center justify-center rounded-r-full hover:bg-bone"
+            >
+              <Plus size={15} />
+            </button>
+          </div>
         )}
+        <Button
+          type="submit"
+          size="lg"
+          variant={canBuy ? "primary" : "subtle"}
+          disabled={!canBuy || pending}
+          className="flex-1 text-[13px]"
+        >
+          {ctaLabel}
+        </Button>
       </div>
 
-      <Button type="submit" size="lg" variant={canBuy ? "primary" : "subtle"} disabled={!canBuy || pending} className="w-full">
-        {pending
-          ? "Ajout en cours…"
-          : !canBuy
-            ? "Indisponible"
-            : selectedVariant!.availableStock <= 0
-              ? `Précommander — ${formatMoney(selectedVariant!.priceCents)}`
-              : `Ajouter au panier — ${formatMoney(selectedVariant!.priceCents)}`}
-      </Button>
+      {state.error && <p className="-mt-3 text-sm text-danger">{state.error}</p>}
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      {canBuy && (
+        <StickyBar
+          visible={ctaHidden}
+          name={product.name}
+          imageUrl={product.images[0]?.url}
+          variantLabel={selectedVariant?.title ?? null}
+          price={price}
+          label={ctaLabel}
+          pending={pending}
+        />
+      )}
     </form>
+  );
+}
+
+const noopSubscribe = () => () => {};
+
+function StickyBar({
+  visible,
+  name,
+  imageUrl,
+  variantLabel,
+  price,
+  label,
+  pending,
+}: {
+  visible: boolean;
+  name: string;
+  imageUrl?: string;
+  variantLabel: string | null;
+  price: number;
+  label: string;
+  pending: boolean;
+}) {
+  // Rendu dans <body> : un ancêtre transformé ou collant ne doit pas
+  // capturer le `position: fixed`. Le bouton reste rattaché au formulaire via
+  // l'attribut `form`.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  if (!mounted) return null;
+  return createPortal(
+    <div
+      aria-hidden={!visible}
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 backdrop-blur transition-transform duration-300",
+        visible ? "translate-y-0" : "pointer-events-none translate-y-full"
+      )}
+    >
+      <div className="nxt-container flex items-center gap-4 py-3">
+        {imageUrl && (
+          <div className="relative hidden h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-bone sm:block">
+            <Image src={imageUrl} alt="" fill sizes="48px" className="object-cover" />
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{name}</p>
+          <p className="truncate text-xs text-muted">
+            {variantLabel ? `${variantLabel} · ` : ""}
+            <span className="font-semibold text-ink">{formatMoney(price)}</span>
+          </p>
+        </div>
+        <Button type="submit" form={FORM_ID} disabled={pending} tabIndex={visible ? 0 : -1} className="shrink-0">
+          {label}
+        </Button>
+      </div>
+    </div>,
+    document.body
   );
 }
