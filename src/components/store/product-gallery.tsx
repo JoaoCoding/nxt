@@ -10,10 +10,8 @@ type GalleryImage = { id: string; url: string; alt: string };
 
 /**
  * Galerie produit façon Gymshark.
- * - Desktop : les photos défilent avec la page, en motif 2 petites / 1 grande,
- *   pendant que la colonne d'achat reste collée à droite. Un fil vertical
- *   indique la progression dans la galerie.
- * - Mobile : carrousel bord à bord glissable au doigt (scroll-snap natif).
+ * - Desktop : grille de vignettes dans sa propre colonne défilante (cf. SplitPanes).
+ * - Mobile : carrousel glissable au doigt (scroll-snap natif).
  * Un clic ouvre la visionneuse plein écran.
  */
 export function ProductGallery({ images, name }: { images: GalleryImage[]; name: string }) {
@@ -37,69 +35,47 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
 }
 
 /**
- * Motif 2 petites / 1 grande ; une petite restée seule en fin de liste prend
- * toute la largeur. Avec une ou deux photos, on les empile en grand : deux
- * petites vignettes laisseraient un vide sous elles.
+ * Grille de 2 colonnes à vignettes carrées. Avec un nombre impair de photos,
+ * la première prend toute la largeur (en paysage) pour ne pas laisser de trou.
  */
-function isFull(index: number, total: number) {
-  if (total <= 2 || index % 3 === 2) return true;
-  return index % 3 === 0 && index === total - 1;
+function isWide(index: number, total: number) {
+  return index === 0 && total % 2 === 1;
 }
 
+/**
+ * Le produit est affiché en entier (`object-contain` + marge) plutôt que
+ * recadré, et `mix-blend-multiply` fond le fond blanc des photos dans le gris
+ * de la vignette.
+ */
+const PHOTO = "object-contain p-[9%] mix-blend-multiply";
+
 function DesktopGrid({ images, name, onZoom }: { images: GalleryImage[]; name: string; onZoom: (i: number) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || images.length < 2) return;
-    const update = () => {
-      const rect = node.getBoundingClientRect();
-      const scrollable = rect.height - window.innerHeight;
-      setProgress(scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [images.length]);
-
   return (
-    <div ref={ref} className="relative hidden lg:block">
-      <div className="grid grid-cols-2 gap-1">
-        {images.map((img, i) => {
-          const full = isFull(i, images.length);
-          return (
-            <button
-              key={img.id}
-              type="button"
-              onClick={() => onZoom(i)}
-              aria-label={`Agrandir l'image ${i + 1}`}
-              className={cn("relative block cursor-zoom-in overflow-hidden bg-bone", full ? "col-span-2 aspect-[4/5]" : "aspect-[4/5]")}
-            >
-              <Image
-                src={img.url}
-                alt={img.alt || name}
-                fill
-                priority={i < 2}
-                sizes={full ? "50vw" : "25vw"}
-                className="object-cover"
-              />
-            </button>
-          );
-        })}
-      </div>
-
-      {images.length > 1 && (
-        <div className="pointer-events-none absolute inset-y-0 left-5">
-          <div className="sticky top-1/2 h-28 w-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-ink/15">
-            <div className="w-full rounded-full bg-ink" style={{ height: `${Math.max(12, progress * 100)}%` }} />
-          </div>
-        </div>
-      )}
+    <div className="hidden grid-cols-2 gap-3 lg:grid">
+      {images.map((img, i) => {
+        const wide = isWide(i, images.length);
+        return (
+          <button
+            key={img.id}
+            type="button"
+            onClick={() => onZoom(i)}
+            aria-label={`Agrandir l'image ${i + 1}`}
+            className={cn(
+              "nxt-focus relative block cursor-zoom-in overflow-hidden rounded-xl bg-bone",
+              wide ? "col-span-2 aspect-[4/3]" : "aspect-square"
+            )}
+          >
+            <Image
+              src={img.url}
+              alt={img.alt || name}
+              fill
+              priority={i < 2}
+              sizes={wide ? "50vw" : "25vw"}
+              className={cn(PHOTO, "transition-transform duration-500 hover:scale-[1.03]")}
+            />
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -116,11 +92,11 @@ function MobileCarousel({ images, name, onZoom }: { images: GalleryImage[]; name
   }
 
   return (
-    <div className="relative -mx-4 md:-mx-6 lg:hidden">
+    <div className="relative lg:hidden">
       <div
         ref={trackRef}
         onScroll={onScroll}
-        className="flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto bg-bone [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex aspect-square snap-x rounded-xl snap-mandatory overflow-x-auto bg-bone [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {images.map((img, i) => (
           <button
@@ -130,7 +106,7 @@ function MobileCarousel({ images, name, onZoom }: { images: GalleryImage[]; name
             aria-label={`Agrandir l'image ${i + 1}`}
             className="relative h-full w-full shrink-0 snap-center"
           >
-            <Image src={img.url} alt={img.alt || name} fill priority={i === 0} sizes="100vw" className="object-cover" />
+            <Image src={img.url} alt={img.alt || name} fill priority={i === 0} sizes="100vw" className={PHOTO} />
           </button>
         ))}
       </div>
@@ -192,16 +168,16 @@ function Lightbox({
       >
         <X size={20} />
       </button>
-      <div className="mx-auto flex max-w-5xl flex-col gap-1">
+      <div className="mx-auto flex max-w-3xl flex-col gap-2 p-4">
         {images.map((img, i) => (
           <div
             key={img.id}
             ref={(node) => {
               refs.current[i] = node;
             }}
-            className="relative aspect-[4/5] w-full bg-bone"
+            className="relative aspect-square w-full bg-bone"
           >
-            <Image src={img.url} alt={img.alt || name} fill sizes="(max-width: 1024px) 100vw, 1024px" className="object-cover" />
+            <Image src={img.url} alt={img.alt || name} fill sizes="(max-width: 1024px) 100vw, 1024px" className="object-contain p-[6%] mix-blend-multiply" />
           </div>
         ))}
       </div>
