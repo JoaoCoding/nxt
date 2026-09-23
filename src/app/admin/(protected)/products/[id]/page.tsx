@@ -14,6 +14,7 @@ import {
   deleteVariantAction,
   generateVariantsAction,
   moveOptionValueAction,
+  moveProductOptionAction,
   moveVariantAction,
   updateProductAction,
   updateVariantAction,
@@ -55,21 +56,46 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           <section className="border border-line bg-paper p-6">
             <h2 className="mb-4 nxt-display text-lg">Options</h2>
             <p className="mb-4 text-xs text-muted">
-              L&apos;ordre des valeurs ci-dessous décide laquelle est présélectionnée sur la fiche produit — remontez
-              celle que vous voulez voir en premier.
+              L&apos;ordre des options décide leur ordre d&apos;affichage sur la fiche (ex. Format avant Goût) ;
+              l&apos;ordre des valeurs décide laquelle est présélectionnée — remontez celle que vous voulez voir en
+              premier.
             </p>
             <div className="mb-4 flex flex-col gap-3">
-              {options.map((option) => (
+              {options.map((option, optionIndex) => (
                 <div key={option.id} className="border border-line p-3 text-sm">
                   <div className="mb-2 flex items-center justify-between">
                     <strong>{option.name}</strong>
-                    <form action={deleteProductOptionAction}>
-                      <input type="hidden" name="optionId" value={option.id} />
-                      <input type="hidden" name="productId" value={id} />
-                      <button type="submit" className="text-xs font-semibold uppercase text-muted hover:text-danger">
-                        Supprimer l&apos;option
-                      </button>
-                    </form>
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-1">
+                        <form action={moveProductOptionAction.bind(null, option.id, "up")}>
+                          <button
+                            type="submit"
+                            disabled={optionIndex === 0}
+                            aria-label={`Monter l'option ${option.name}`}
+                            className="flex h-6 w-6 items-center justify-center text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+                          >
+                            ↑
+                          </button>
+                        </form>
+                        <form action={moveProductOptionAction.bind(null, option.id, "down")}>
+                          <button
+                            type="submit"
+                            disabled={optionIndex === options.length - 1}
+                            aria-label={`Descendre l'option ${option.name}`}
+                            className="flex h-6 w-6 items-center justify-center text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+                          >
+                            ↓
+                          </button>
+                        </form>
+                      </div>
+                      <form action={deleteProductOptionAction}>
+                        <input type="hidden" name="optionId" value={option.id} />
+                        <input type="hidden" name="productId" value={id} />
+                        <button type="submit" className="text-xs font-semibold uppercase text-muted hover:text-danger">
+                          Supprimer l&apos;option
+                        </button>
+                      </form>
+                    </div>
                   </div>
                   <ul className="flex flex-col gap-1">
                     {option.values.map((value, index) => (

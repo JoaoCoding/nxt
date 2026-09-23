@@ -340,3 +340,31 @@ export async function moveOptionValueAction(valueId: string, direction: "up" | "
   const { data: option } = await db.from("product_options").select("product_id").eq("id", value.option_id).maybeSingle();
   if (option) revalidatePath(`/admin/products/${option.product_id}`);
 }
+
+/**
+ * L'ordre des OPTIONS (Taille avant Goût, ou l'inverse) décide leur ordre
+ * d'affichage sur la fiche produit — c'est ce qui fait qu'une fiche « ne
+ * ressemble pas » à une autre alors que le code est identique.
+ */
+export async function moveProductOptionAction(optionId: string, direction: "up" | "down") {
+  await requirePermission("products:write");
+  const db = createServiceClient();
+  const { data: option } = await db.from("product_options").select("id, product_id, position").eq("id", optionId).maybeSingle();
+  if (!option) return;
+
+  const { data: siblings } = await db
+    .from("product_options")
+    .select("id, position")
+    .eq("product_id", option.product_id)
+    .order("position");
+  if (!siblings) return;
+
+  const index = siblings.findIndex((s) => s.id === optionId);
+  const targetIndex = index + (direction === "up" ? -1 : 1);
+  if (index === -1 || targetIndex < 0 || targetIndex >= siblings.length) return;
+  const target = siblings[targetIndex];
+
+  await db.from("product_options").update({ position: target.position }).eq("id", optionId);
+  await db.from("product_options").update({ position: siblings[index].position }).eq("id", target.id);
+  revalidatePath(`/admin/products/${option.product_id}`);
+}
