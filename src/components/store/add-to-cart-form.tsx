@@ -144,20 +144,37 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
         );
 
         if (collapsible) {
+          // Beaucoup de choix : une vraie liste déroulante et défilante
+          // (rendu natif du navigateur) plutôt qu'un mur de pastilles.
           return (
-            <details key={option.id} className="group rounded-xl border border-line">
-              <summary className="nxt-focus flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-                <span className="text-sm">
-                  <span className="font-semibold">{option.name}</span>
-                  <span className="text-muted"> : {selectedLabel}</span>
-                </span>
-                <span className="flex items-center gap-2 text-xs text-muted">
-                  {option.values.length} choix
-                  <ChevronDown size={16} className="transition-transform duration-200 group-open:rotate-180" />
-                </span>
-              </summary>
-              <div className="px-4 pb-4">{grid}</div>
-            </details>
+            <div key={option.id}>
+              <label className="mb-2.5 block text-sm" htmlFor={`option-${option.id}`}>
+                <span className="font-semibold">{option.name}</span>
+                <span className="text-muted"> : {selectedLabel}</span>
+              </label>
+              <div className="relative">
+                <select
+                  id={`option-${option.id}`}
+                  value={selection[option.id]}
+                  onChange={(e) => setSelection((prev) => ({ ...prev, [option.id]: e.target.value }))}
+                  className="nxt-focus w-full appearance-none rounded-xl border border-line bg-paper px-4 py-3.5 pr-10 text-sm font-semibold"
+                >
+                  {option.values.map((value) => {
+                    const variant = findVariant({ ...selection, [option.id]: value.id });
+                    const soldOut = !variant || (variant.availableStock <= 0 && !variant.allowPreorder) || variant.priceCents <= 0;
+                    const price = pricesDiffer && variant && variant.priceCents > 0 ? ` — ${formatMoney(variant.priceCents)}` : "";
+                    return (
+                      <option key={value.id} value={value.id} disabled={!variant}>
+                        {value.value}
+                        {price}
+                        {soldOut ? " (épuisé)" : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+                <ChevronDown size={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted" />
+              </div>
+            </div>
           );
         }
 
@@ -191,25 +208,25 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
         </p>
       )}
 
-      <div ref={ctaRef} className="flex gap-3">
+      <div ref={ctaRef} className="flex items-stretch gap-3">
         {canBuy && (
-          <div className="flex h-13 shrink-0 items-center rounded-full border border-line">
+          <div className="flex h-14 shrink-0 items-center rounded-full border border-line">
             <button
               type="button"
               aria-label="Diminuer la quantité"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="nxt-focus flex h-full w-11 items-center justify-center rounded-l-full hover:bg-bone"
+              className="nxt-focus flex h-full w-14 items-center justify-center rounded-l-full hover:bg-bone"
             >
-              <Minus size={15} />
+              <Minus size={19} />
             </button>
-            <span className="w-7 text-center text-sm font-semibold tabular-nums">{quantity}</span>
+            <span className="w-9 text-center text-base font-bold tabular-nums">{quantity}</span>
             <button
               type="button"
               aria-label="Augmenter la quantité"
               onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-              className="nxt-focus flex h-full w-11 items-center justify-center rounded-r-full hover:bg-bone"
+              className="nxt-focus flex h-full w-14 items-center justify-center rounded-r-full hover:bg-bone"
             >
-              <Plus size={15} />
+              <Plus size={19} />
             </button>
           </div>
         )}
@@ -218,7 +235,7 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
           size="lg"
           variant={canBuy ? "primary" : "subtle"}
           disabled={!canBuy || pending}
-          className="flex-1 text-[13px]"
+          className="h-14 flex-1 text-[13px]"
         >
           {ctaLabel}
         </Button>
