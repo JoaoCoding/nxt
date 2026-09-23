@@ -11,6 +11,7 @@ import { PreorderProgress } from "@/components/store/preorder-progress";
 import { ProductCard } from "@/components/store/product-card";
 import { ShareButton } from "@/components/store/share-button";
 import { SplitPanes } from "@/components/store/split-panes";
+import { VariantSelectionProvider } from "@/components/store/variant-selection";
 import { BreadcrumbJsonLd, ProductJsonLd } from "@/lib/seo/json-ld";
 import { formatMoney } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -187,6 +188,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             )}
           </nav>
 
+          <VariantSelectionProvider options={product.options} variants={product.variants}>
           <SplitPanes
             left={
               <div className="pb-8 lg:pb-6">
@@ -325,6 +327,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </div>
             }
           />
+          </VariantSelectionProvider>
         </div>
       </section>
 

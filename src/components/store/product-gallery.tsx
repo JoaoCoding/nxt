@@ -5,20 +5,41 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useVariantSelection } from "./variant-selection";
 
-type GalleryImage = { id: string; url: string; alt: string };
+type GalleryImage = { id: string; url: string; alt: string; variantId: string | null };
 
 /**
  * Galerie produit posée sur le fond noir de la fiche : un rail de vignettes
  * à gauche, une grande photo à droite qui change au clic (registre ESN).
  * Sur mobile, carrousel bord à bord glissable au doigt. Un clic sur la
  * grande photo ouvre la visionneuse plein écran.
+ *
+ * Une photo sans variante associée (`variantId` nul) est commune à toutes
+ * les variantes ; une photo liée à une variante précise (assignée depuis
+ * Admin → Produits) n'apparaît que quand cette variante est sélectionnée.
  */
 export function ProductGallery({ images, name }: { images: GalleryImage[]; name: string }) {
-  const gallery = images.filter((i) => i.url);
+  const { selectedVariant } = useVariantSelection();
+  const all = images.filter((i) => i.url);
+  // Repli sur toutes les photos si le filtre ne laisse plus rien (variante
+  // sans photo dédiée mais aussi sans photo commune, cas limite à l'admin).
+  const filtered = all.filter((i) => !i.variantId || i.variantId === selectedVariant?.id);
+  const gallery = filtered.length > 0 ? filtered : all;
+
   const [active, setActive] = useState(0);
   const [zoomAt, setZoomAt] = useState<number | null>(null);
   const closeZoom = useCallback(() => setZoomAt(null), []);
+
+  // La variante change : on revient à la première photo pertinente plutôt
+  // que de rester sur un index qui pointait vers une autre variante.
+  // Ajustement pendant le rendu (pas un effet) : React recommande ce
+  // pattern pour réinitialiser un état dérivé d'une prop qui change.
+  const [trackedVariantId, setTrackedVariantId] = useState(selectedVariant?.id);
+  if (selectedVariant?.id !== trackedVariantId) {
+    setTrackedVariantId(selectedVariant?.id);
+    setActive(0);
+  }
 
   if (gallery.length === 0) {
     return (
@@ -30,7 +51,7 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
 
   return (
     <>
-      <MobileCarousel images={gallery} name={name} onZoom={setZoomAt} />
+      <MobileCarousel key={selectedVariant?.id ?? "none"} images={gallery} name={name} onZoom={setZoomAt} />
       <DesktopHero images={gallery} name={name} active={active} onActive={setActive} onZoom={setZoomAt} />
       {zoomAt !== null && <Lightbox images={gallery} name={name} start={zoomAt} onClose={closeZoom} />}
     </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useActionState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useActionState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ChevronDown, Minus, Plus } from "lucide-react";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useCartUI } from "./cart-ui";
+import { useVariantSelection } from "./variant-selection";
 import type { ProductDetail } from "@/modules/catalog/types";
 
 const initialState: CartActionState = { error: null };
@@ -58,16 +59,9 @@ function computeSavings(pricesById: Record<string, number>, parsedById: Record<s
 }
 
 export function AddToCartForm({ product, shippingNote }: { product: ProductDetail; shippingNote: string }) {
-  const [selection, setSelection] = useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {};
-    for (const option of product.options) {
-      const firstAvailable = option.values.find((v) =>
-        product.variants.some((variant) => variant.optionValueIds.includes(v.id) && variant.availableStock > 0)
-      );
-      initial[option.id] = (firstAvailable ?? option.values[0])?.id;
-    }
-    return initial;
-  });
+  // Partagé avec la galerie (cf. VariantSelectionProvider) : changer de
+  // variante ici doit aussi changer les photos affichées à gauche.
+  const { selection, setSelection, selectedVariant } = useVariantSelection();
   const [quantity, setQuantity] = useState(1);
   const [state, formAction, pending] = useActionState(addToCartAction, initialState);
   const cartUI = useCartUI();
@@ -93,11 +87,12 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
     return () => observer.disconnect();
   }, []);
 
+  // Pour tester une valeur candidate (option pas encore choisie) sans
+  // toucher à la sélection validée, partagée avec la galerie.
   const findVariant = (sel: Record<string, string>) => {
     const ids = Object.values(sel);
     return product.variants.find((v) => ids.every((id) => v.optionValueIds.includes(id)));
   };
-  const selectedVariant = useMemo(() => findVariant(selection), [selection, product.variants]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isOutOfStock = !selectedVariant || (selectedVariant.availableStock <= 0 && !selectedVariant.allowPreorder);
   // Variante sans prix : fiche incomplète. Le serveur refuse déjà l'ajout —

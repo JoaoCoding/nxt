@@ -19,6 +19,7 @@ import {
   updateProductAction,
   updateVariantAction,
   addProductImageAction,
+  setProductImageVariantAction,
 } from "@/modules/admin/products/actions";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -235,15 +236,40 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         {/* IMAGES */}
         <aside className="border border-line bg-paper p-6">
           <h2 className="mb-4 nxt-display text-lg">Images</h2>
-          <div className="mb-4 grid grid-cols-3 gap-2">
+          <p className="mb-4 text-xs text-muted">
+            Une image « commune » apparaît pour toutes les variantes ; associée à une variante précise, elle ne
+            s&apos;affiche que quand le client la sélectionne (ex. une photo par parfum).
+          </p>
+          <div className="mb-4 flex flex-col gap-3">
             {images.map((image) => (
-              <div key={image.id} className="group relative aspect-square overflow-hidden bg-bone">
-                <Image src={image.url} alt={image.alt} fill className="object-cover" />
-                <form action={deleteProductImageAction} className="absolute right-1 top-1">
+              <div key={image.id} className="flex gap-3 border border-line p-2">
+                <div className="group relative h-16 w-16 shrink-0 overflow-hidden bg-bone">
+                  <Image src={image.url} alt={image.alt} fill className="object-cover" />
+                  <form action={deleteProductImageAction} className="absolute right-0.5 top-0.5">
+                    <input type="hidden" name="imageId" value={image.id} />
+                    <input type="hidden" name="productId" value={id} />
+                    <button type="submit" className="bg-ink/80 px-1 text-[10px] text-paper opacity-0 group-hover:opacity-100">
+                      ✕
+                    </button>
+                  </form>
+                </div>
+                <form action={setProductImageVariantAction} className="flex flex-1 items-center gap-2">
                   <input type="hidden" name="imageId" value={image.id} />
                   <input type="hidden" name="productId" value={id} />
-                  <button type="submit" className="bg-ink/80 px-2 py-0.5 text-[10px] text-paper opacity-0 group-hover:opacity-100">
-                    ✕
+                  <select
+                    name="variantId"
+                    defaultValue={image.variant_id ?? ""}
+                    className="nxt-focus w-full border border-line bg-paper px-2 py-1.5 text-xs"
+                  >
+                    <option value="">Commune à toutes les variantes</option>
+                    {variants.map((variant) => (
+                      <option key={variant.id} value={variant.id}>
+                        {variant.title ?? variant.sku}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="submit" className="shrink-0 text-xs font-semibold uppercase text-muted hover:text-ink">
+                    OK
                   </button>
                 </form>
               </div>

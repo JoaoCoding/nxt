@@ -368,3 +368,21 @@ export async function moveProductOptionAction(optionId: string, direction: "up" 
   await db.from("product_options").update({ position: siblings[index].position }).eq("id", target.id);
   revalidatePath(`/admin/products/${option.product_id}`);
 }
+
+/**
+ * Associe une image à une variante précise (elle n'apparaît alors que quand
+ * cette variante est sélectionnée) ou la rend commune à toutes (variantId
+ * vide) — cf. la galerie de la fiche produit, qui filtre sur ce champ.
+ */
+export async function setProductImageVariantAction(formData: FormData) {
+  await requirePermission("products:write");
+  const imageId = String(formData.get("imageId") ?? "");
+  const productId = String(formData.get("productId") ?? "");
+  const variantId = String(formData.get("variantId") ?? "").trim();
+  if (!imageId) return;
+
+  const db = createServiceClient();
+  await db.from("product_images").update({ variant_id: variantId || null }).eq("id", imageId);
+  revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/", "layout");
+}
