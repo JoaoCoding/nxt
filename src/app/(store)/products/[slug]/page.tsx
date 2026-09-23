@@ -195,7 +195,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             }
             right={
               <div className="flex flex-col gap-8 pb-8 lg:pb-6 lg:pl-8">
-                <div className="rounded-[28px] bg-paper p-6 text-ink shadow-xl md:p-8">
+                <div className="rounded-[28px] bg-paper p-6 text-ink shadow-[0_2px_0_0_rgba(255,255,255,0.35),0_35px_80px_-20px_rgba(255,255,255,0.2)] md:p-8">
                   <div className="mx-auto flex max-w-[480px] flex-col gap-7">
                     <header>
                       <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
