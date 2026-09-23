@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, ChevronRight, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { Check, ChevronRight, CreditCard, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { notFoundOrRedirect } from "@/lib/seo/redirects";
 import { AddToCartForm } from "@/components/store/add-to-cart-form";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +15,7 @@ import { BreadcrumbJsonLd, ProductJsonLd } from "@/lib/seo/json-ld";
 import { formatMoney } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getActivePreordersForProduct, getCrossSell, getProductBySlug, listProducts } from "@/modules/catalog/queries";
-import { getShippingSettings } from "@/modules/content/settings";
+import { getShippingSettings, getSizeGuides, parseGuideTable } from "@/modules/content/settings";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -34,18 +34,56 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 /**
  * Les lignes de la description qui commencent par « - », « • » ou « ✓ »
- * deviennent les arguments cochés sous le titre ; le reste forme le texte
- * de l'onglet Description. L'admin garde un seul champ à remplir.
+ * deviennent les arguments cochés sous le titre. Une ligne au format
+ * « Libellé : valeur » (courte, sans commencer par une puce) devient une
+ * ligne de la fiche technique. Le reste forme le texte de l'onglet
+ * Description. L'admin garde un seul champ à remplir.
  */
 function splitDescription(description: string | null) {
   const benefits: string[] = [];
+  const specs: { label: string; value: string }[] = [];
   const body: string[] = [];
-  for (const line of (description ?? "").split("\n")) {
-    const match = line.trim().match(/^[-•✓*]\s*(.+)$/);
-    if (match) benefits.push(match[1]);
-    else body.push(line);
+  for (const raw of (description ?? "").split("\n")) {
+    const line = raw.trim();
+    const bullet = line.match(/^[-•✓*]\s*(.+)$/);
+    // Une étiquette courte (2-3 mots maximum) suivie de « : » — pas une phrase
+    // qui contiendrait un deux-points par hasard.
+    const spec = line.match(/^([^:]{1,24}):\s+(.+)$/);
+    const specLabel = spec?.[1].trim();
+    if (bullet) benefits.push(bullet[1]);
+    else if (spec && specLabel && specLabel.split(/\s+/).length <= 3) specs.push({ label: specLabel, value: spec[2].trim() });
+    else body.push(raw);
   }
-  return { benefits: benefits.slice(0, 4), body: body.join("\n").trim() };
+  return { benefits: benefits.slice(0, 4), specs: specs.slice(0, 12), body: body.join("\n").trim() };
+}
+
+/** Rend un tableau texte (Admin → Contenus → Guides) : première ligne = en-tête. */
+function GuideTable({ rows }: { rows: string[][] }) {
+  const [header, ...body] = rows;
+  return (
+    <table className="w-full border-collapse text-left text-sm">
+      <thead>
+        <tr>
+          {header.map((cell) => (
+            <th key={cell} className="border-b border-line pb-2 pr-4 font-semibold">
+              {cell}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {body.map((row, i) => (
+          <tr key={i}>
+            {row.map((cell, j) => (
+              <td key={j} className="border-b border-line/60 py-2 pr-4 text-ink/80">
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 function Accordion({
@@ -78,11 +116,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     return null;
   }
 
-  const [preorder, shipping, crossSell, related] = await Promise.all([
+  const [preorder, shipping, crossSell, related, sizeGuides] = await Promise.all([
     getActivePreordersForProduct(product.id),
     getShippingSettings(),
     getCrossSell(product.id, product.kind),
     listProducts({ limit: 9 }),
+    getSizeGuides(),
   ]);
   // Même univers d'abord, puis le reste de la boutique.
   const alsoLike = related.products
@@ -90,13 +129,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     .sort((a, b) => Number(b.kind === product.kind) - Number(a.kind === product.kind))
     .slice(0, 8);
 
-  const { benefits, body } = splitDescription(product.description);
+  const { benefits, specs, body } = splitDescription(product.description);
   const freeShipping =
     shipping.freeThresholdCents > 0 ? `Livraison offerte dès ${formatMoney(shipping.freeThresholdCents)}` : null;
   const returnsDays = shipping.returnsPolicy.match(/(\d+)\s*jours/)?.[1];
   const universe = product.kind === "nutrition" ? "Nutrition" : "Clothing";
   // Vraie donnée produit, pas une promesse en l'air : y a-t-il au moins une variante en stock ?
   const shipsNow = product.variants.some((v) => v.availableStock > 0);
+
+  const guide = sizeGuides[product.kind === "nutrition" ? "nutrition" : "clothing"];
+  const guideRows = parseGuideTable(guide.rows);
 
   return (
     <div className="pb-20">
@@ -160,7 +202,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                         {universe}
                         {product.categoryName ? ` · ${product.categoryName}` : ""}
                       </p>
-                      <h1 className="text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">
+                      <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight md:text-5xl">
                         {product.name}
                       </h1>
                       {product.isFeatured && (
@@ -199,6 +241,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                       product={product}
                       shippingNote={freeShipping ?? `Livraison ${formatMoney(shipping.standardCents)}`}
                     />
+
+                    {/* Bandeau de confiance : rien que du réel — paiement Stripe, retours et transporteurs d'Admin → Livraison. */}
+                    <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-3 text-xs font-semibold text-ink/70">
+                      <li className="flex items-center gap-1.5">
+                        <CreditCard size={15} /> Paiement sécurisé
+                      </li>
+                      <li className="flex items-center gap-1.5">
+                        <Truck size={15} /> {shipping.carriers[0] ?? "Livraison"} suivie
+                      </li>
+                      <li className="flex items-center gap-1.5">
+                        <RotateCcw size={15} /> Retours {returnsDays ? `sous ${returnsDays} jours` : "acceptés"}
+                      </li>
+                    </ul>
 
                     {preorder && (
                       <PreorderProgress
@@ -241,6 +296,24 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                           <p className="whitespace-pre-line">{body}</p>
                         </Accordion>
                       )}
+                      {specs.length > 0 && (
+                        <Accordion title="Fiche technique">
+                          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+                            {specs.map((spec) => (
+                              <div key={spec.label} className="contents">
+                                <dt className="text-muted">{spec.label}</dt>
+                                <dd className="font-medium text-ink">{spec.value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </Accordion>
+                      )}
+                      {guideRows.length > 1 && (
+                        <Accordion title={guide.title}>
+                          {guide.intro && <p className="mb-3">{guide.intro}</p>}
+                          <GuideTable rows={guideRows} />
+                        </Accordion>
+                      )}
                       <Accordion title="Livraison & retours">
                         <ul className="flex flex-col gap-1.5">
                           <li>
@@ -267,6 +340,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           />
         </div>
       </section>
+
+      {/* Mise en avant des arguments produit, en plus grand — mêmes données que les puces cochées, présentation plus marketing. */}
+      {benefits.length > 0 && (
+        <section className="border-b border-line bg-bone py-14 md:py-20">
+          <div className="nxt-container grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {benefits.map((benefit) => (
+              <div key={benefit} className="flex items-start gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-paper">
+                  <Check size={20} strokeWidth={2.5} />
+                </span>
+                <p className="pt-1.5 text-lg font-semibold leading-snug">{benefit}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {alsoLike.length > 0 && (
         <section className="nxt-container mt-16">

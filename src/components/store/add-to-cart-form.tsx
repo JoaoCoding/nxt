@@ -96,10 +96,10 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
           </span>
         )}
         {isUnpriced ? (
-          <p className="text-2xl font-bold text-muted">Indisponible</p>
+          <p className="text-3xl font-bold text-muted">Indisponible</p>
         ) : (
           <div className="flex items-baseline gap-3">
-            <span className="text-3xl font-bold tracking-tight">{formatMoney(price)}</span>
+            <span className="text-4xl font-extrabold tracking-tight md:text-[2.75rem]">{formatMoney(price)}</span>
             {onSale && <span className="text-lg text-muted line-through">{formatMoney(compareAt!)}</span>}
           </div>
         )}

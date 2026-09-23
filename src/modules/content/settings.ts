@@ -356,3 +356,47 @@ export async function getHomepageSettings(): Promise<HomepageSettings> {
     membersCta: { ...DEFAULT_HOMEPAGE_SETTINGS.membersCta, ...value.membersCta },
   };
 }
+
+/**
+ * Guide des tailles (Clothing) ou des portions/dosage (Nutrition), affiché en
+ * accordéon sur la fiche produit. `rows` est un texte brut, une ligne par
+ * ligne du tableau, colonnes séparées par « | » ; la première ligne sert
+ * d'en-tête. Vide tant que l'admin ne l'a pas rempli — on n'invente aucune
+ * mesure.
+ */
+export type SizeGuide = {
+  title: string;
+  intro: string;
+  rows: string;
+};
+
+export type SizeGuides = {
+  clothing: SizeGuide;
+  nutrition: SizeGuide;
+};
+
+export const DEFAULT_SIZE_GUIDES: SizeGuides = {
+  clothing: { title: "Guide des tailles", intro: "", rows: "" },
+  nutrition: { title: "Guide des portions", intro: "", rows: "" },
+};
+
+export async function getSizeGuides(): Promise<SizeGuides> {
+  const db = createServiceClient();
+  const { data } = await db.from("settings").select("value").eq("key", "size_guides").maybeSingle();
+  const value = data?.value as Partial<SizeGuides> | null;
+  if (!value) return DEFAULT_SIZE_GUIDES;
+
+  return {
+    clothing: { ...DEFAULT_SIZE_GUIDES.clothing, ...value.clothing },
+    nutrition: { ...DEFAULT_SIZE_GUIDES.nutrition, ...value.nutrition },
+  };
+}
+
+/** Parse « rows » en tableau de cellules ; la première ligne est l'en-tête. */
+export function parseGuideTable(rows: string): string[][] {
+  return rows
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => line.split("|").map((cell) => cell.trim()));
+}

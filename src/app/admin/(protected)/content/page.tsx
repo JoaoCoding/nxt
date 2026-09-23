@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { ImageUploader } from "@/components/admin/image-uploader";
 import { requirePermission } from "@/lib/auth/rbac";
-import { getAnnouncement, getCountdowns, getHeroSlides, getHomepageSettings, getUniverseTiles } from "@/modules/content/settings";
+import { getAnnouncement, getCountdowns, getHeroSlides, getHomepageSettings, getSizeGuides, getUniverseTiles } from "@/modules/content/settings";
 import { listCategories, listCollections } from "@/modules/catalog/queries";
 import {
   addAnnouncementMessageAction,
@@ -31,6 +31,7 @@ import {
   updateHomepageSectionAction,
   updateHomepageEmptyStateAction,
   updateHomepageMembersCtaAction,
+  updateSizeGuideAction,
 } from "@/modules/admin/content/actions";
 
 const BUILTIN_IMAGES = [
@@ -45,12 +46,13 @@ export default async function AdminContentPage({
   searchParams: Promise<{ status?: string }>;
 }) {
   await requirePermission("content:write");
-  const [{ status }, announcement, slides, countdowns, homepage] = await Promise.all([
+  const [{ status }, announcement, slides, countdowns, homepage, sizeGuides] = await Promise.all([
     searchParams,
     getAnnouncement(),
     getHeroSlides(),
     getCountdowns(),
     getHomepageSettings(),
+    getSizeGuides(),
   ]);
   const tiles = await getUniverseTiles();
   const [categories, collections] = await Promise.all([listCategories(), listCollections()]);
@@ -241,6 +243,61 @@ export default async function AdminContentPage({
             Enregistrer
           </Button>
         </form>
+      </section>
+
+      {/* GUIDES DES TAILLES / DES PORTIONS */}
+      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
+        <h2 className="nxt-display mb-1 text-lg">Guides des tailles / des portions</h2>
+        <p className="mb-5 text-sm text-muted">
+          Affiché en accordéon sur les fiches produit, selon l&apos;univers (Clothing ou Nutrition). Laissez le tableau
+          vide pour ne rien afficher.
+        </p>
+
+        <div className="flex flex-col gap-6">
+          {(
+            [
+              { kind: "clothing" as const, label: "Clothing — guide des tailles" },
+              { kind: "nutrition" as const, label: "Nutrition — guide des portions" },
+            ]
+          ).map(({ kind, label }) => (
+            <form
+              key={kind}
+              action={updateSizeGuideAction.bind(null, kind)}
+              className="rounded-lg border border-line p-4"
+            >
+              <p className="mb-3 text-sm font-semibold">{label}</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor={`guide-title-${kind}`}>Titre</Label>
+                  <Input id={`guide-title-${kind}`} name="title" defaultValue={sizeGuides[kind].title} maxLength={80} />
+                </div>
+                <div>
+                  <Label htmlFor={`guide-intro-${kind}`}>Intro (optionnelle)</Label>
+                  <Input id={`guide-intro-${kind}`} name="intro" defaultValue={sizeGuides[kind].intro} maxLength={300} />
+                </div>
+              </div>
+              <div className="mt-3">
+                <Label htmlFor={`guide-rows-${kind}`}>Tableau — une ligne par ligne, colonnes séparées par « | »</Label>
+                <Textarea
+                  id={`guide-rows-${kind}`}
+                  name="rows"
+                  rows={5}
+                  defaultValue={sizeGuides[kind].rows}
+                  placeholder={
+                    kind === "clothing"
+                      ? "Taille | Poitrine | Longueur\nS | 48 cm | 70 cm\nM | 52 cm | 72 cm"
+                      : "Portion | Protéines | Calories\n30 g | 24 g | 120 kcal"
+                  }
+                  className="font-mono text-xs"
+                />
+                <p className="mt-1.5 text-xs text-muted">La première ligne sert d&apos;en-tête du tableau.</p>
+              </div>
+              <Button type="submit" size="sm" variant="subtle" className="mt-3">
+                Enregistrer
+              </Button>
+            </form>
+          ))}
+        </div>
       </section>
 
       {/* BLOC MEMBRES */}

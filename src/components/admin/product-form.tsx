@@ -44,7 +44,12 @@ export function ProductForm({
 
       <div>
         <Label htmlFor="description">Description</Label>
-        <Textarea id="description" name="description" rows={5} defaultValue={defaultValues?.description ?? ""} />
+        <Textarea id="description" name="description" rows={8} defaultValue={defaultValues?.description ?? ""} />
+        <p className="mt-1.5 text-xs text-muted">
+          Une ligne qui commence par <code>-</code> devient un argument coché sur la fiche. Une ligne au format{" "}
+          <code>Matière : 100% coton</code> devient une ligne de la fiche technique. Le reste forme le texte de
+          l&apos;onglet Description.
+        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

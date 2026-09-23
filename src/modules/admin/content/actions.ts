@@ -15,7 +15,7 @@ import type {
   HomepageSettings,
   UniverseTile,
 } from "@/modules/content/settings";
-import { getAnnouncement, getCountdowns, getHeroSlides, getHomepageSettings, getUniverseTiles } from "@/modules/content/settings";
+import { getAnnouncement, getCountdowns, getHeroSlides, getHomepageSettings, getSizeGuides, getUniverseTiles } from "@/modules/content/settings";
 
 const slideSchema = z.object({
   eyebrow: z.string().trim().max(80),
@@ -474,4 +474,27 @@ export async function updateHomepageMembersCtaAction(formData: FormData) {
       buttonHref: str("membersCtaButtonHref", current.membersCta.buttonHref, 300),
     },
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Guides des tailles / des portions                                    */
+/* ------------------------------------------------------------------ */
+
+export async function updateSizeGuideAction(kind: "clothing" | "nutrition", formData: FormData) {
+  await requirePermission("content:write");
+  const current = await getSizeGuides();
+
+  const db = createServiceClient();
+  await db.from("settings").upsert({
+    key: "size_guides",
+    value: {
+      ...current,
+      [kind]: {
+        title: sectionStr(formData, "title", current[kind].title, 80),
+        intro: sectionStr(formData, "intro", current[kind].intro, 300),
+        rows: sectionStr(formData, "rows", current[kind].rows, 4000),
+      },
+    },
+  });
+  revalidateStorefront();
 }
