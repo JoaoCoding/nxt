@@ -12,6 +12,8 @@ export type AnnouncementMessage = {
   id: string;
   text: string;
   href: string;
+  /** Code promo affiché en pastille cliquable-à-copier à la fin du message ; vide = aucun. */
+  code: string;
 };
 
 export type Announcement = {
@@ -69,7 +71,7 @@ export const DEFAULT_ANNOUNCEMENT: Announcement = {
   enabled: true,
   rotateSeconds: 5,
   messages: [
-    { id: "default-1", text: "Livraison offerte dès 70 € — retours sous 30 jours", href: "" },
+    { id: "default-1", text: "Livraison offerte dès 70 € — retours sous 30 jours", href: "", code: "" },
   ],
 };
 
@@ -131,12 +133,12 @@ export async function getAnnouncement(): Promise<Announcement> {
   // Migration transparente de l'ancien format vers la liste de messages.
   const messages =
     value.messages ??
-    (value.text ? [{ id: "legacy", text: value.text, href: value.href ?? "" }] : DEFAULT_ANNOUNCEMENT.messages);
+    (value.text ? [{ id: "legacy", text: value.text, href: value.href ?? "", code: "" }] : DEFAULT_ANNOUNCEMENT.messages);
 
   return {
     enabled: value.enabled ?? true,
     rotateSeconds: value.rotateSeconds ?? DEFAULT_ANNOUNCEMENT.rotateSeconds,
-    messages: messages.filter((m) => m.text.trim().length > 0),
+    messages: messages.filter((m) => m.text.trim().length > 0).map((m) => ({ ...m, code: m.code ?? "" })),
   };
 }
 

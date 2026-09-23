@@ -79,7 +79,7 @@ export async function addAnnouncementMessageAction() {
 
   await saveAnnouncement({
     ...current,
-    messages: [...current.messages, { id: crypto.randomUUID(), text: "Nouveau message", href: "" }],
+    messages: [...current.messages, { id: crypto.randomUUID(), text: "Nouveau message", href: "", code: "" }],
   });
 }
 
@@ -88,12 +88,14 @@ export async function updateAnnouncementMessageAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const text = String(formData.get("text") ?? "").trim().slice(0, 160);
   const href = String(formData.get("href") ?? "").trim().slice(0, 300);
+  // Espaces retirés et casse forcée en majuscules : un code promo se colle tel quel dans le panier.
+  const code = String(formData.get("code") ?? "").trim().slice(0, 40).toUpperCase();
   if (!id || !text) return;
 
   const current = await getAnnouncement();
   await saveAnnouncement({
     ...current,
-    messages: current.messages.map((m) => (m.id === id ? { ...m, text, href } : m)),
+    messages: current.messages.map((m) => (m.id === id ? { ...m, text, href, code } : m)),
   });
 }
 

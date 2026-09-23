@@ -280,7 +280,8 @@ export default async function AdminContentPage({
       <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
         <h2 className="nxt-display mb-1 text-lg">Bandeau du haut</h2>
         <p className="mb-5 text-sm text-muted">
-          La bande noire tout en haut du site. Plusieurs messages défilent automatiquement.
+          La bande noire tout en haut du site. Plusieurs messages défilent automatiquement. Un code promo saisi
+          s&apos;affiche en pastille que les clients peuvent copier d&apos;un clic.
         </p>
 
         <form action={updateAnnouncementSettingsAction} className="mb-6 flex flex-wrap items-end gap-4 border-b border-line pb-6">
@@ -305,9 +306,13 @@ export default async function AdminContentPage({
                 <Label htmlFor={`text-${message.id}`}>Message {index + 1}</Label>
                 <Input id={`text-${message.id}`} name="text" defaultValue={message.text} maxLength={160} required />
               </div>
-              <div className="w-48">
+              <div className="w-40">
                 <Label htmlFor={`href-${message.id}`}>Lien (optionnel)</Label>
                 <Input id={`href-${message.id}`} name="href" defaultValue={message.href} placeholder="/collections/..." />
+              </div>
+              <div className="w-36">
+                <Label htmlFor={`code-${message.id}`}>Code promo (optionnel)</Label>
+                <Input id={`code-${message.id}`} name="code" defaultValue={message.code} placeholder="WELCOME10" maxLength={40} />
               </div>
               <Button type="submit" size="sm" variant="subtle">
                 Enregistrer
