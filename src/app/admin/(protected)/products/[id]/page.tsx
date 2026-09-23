@@ -13,6 +13,8 @@ import {
   deleteProductOptionAction,
   deleteVariantAction,
   generateVariantsAction,
+  moveOptionValueAction,
+  moveVariantAction,
   updateProductAction,
   updateVariantAction,
   addProductImageAction,
@@ -52,19 +54,52 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           {/* OPTIONS */}
           <section className="border border-line bg-paper p-6">
             <h2 className="mb-4 nxt-display text-lg">Options</h2>
-            <div className="mb-4 flex flex-col gap-2">
+            <p className="mb-4 text-xs text-muted">
+              L&apos;ordre des valeurs ci-dessous décide laquelle est présélectionnée sur la fiche produit — remontez
+              celle que vous voulez voir en premier.
+            </p>
+            <div className="mb-4 flex flex-col gap-3">
               {options.map((option) => (
-                <div key={option.id} className="flex items-center justify-between border border-line px-4 py-2 text-sm">
-                  <span>
-                    <strong>{option.name}</strong> — {option.values.map((v) => v.value).join(", ")}
-                  </span>
-                  <form action={deleteProductOptionAction}>
-                    <input type="hidden" name="optionId" value={option.id} />
-                    <input type="hidden" name="productId" value={id} />
-                    <button type="submit" className="text-xs font-semibold uppercase text-muted hover:text-danger">
-                      Supprimer
-                    </button>
-                  </form>
+                <div key={option.id} className="border border-line p-3 text-sm">
+                  <div className="mb-2 flex items-center justify-between">
+                    <strong>{option.name}</strong>
+                    <form action={deleteProductOptionAction}>
+                      <input type="hidden" name="optionId" value={option.id} />
+                      <input type="hidden" name="productId" value={id} />
+                      <button type="submit" className="text-xs font-semibold uppercase text-muted hover:text-danger">
+                        Supprimer l&apos;option
+                      </button>
+                    </form>
+                  </div>
+                  <ul className="flex flex-col gap-1">
+                    {option.values.map((value, index) => (
+                      <li key={value.id} className="flex items-center justify-between gap-2 border-t border-line py-1.5 first:border-t-0">
+                        <span>{value.value}</span>
+                        <div className="flex items-center gap-1">
+                          <form action={moveOptionValueAction.bind(null, value.id, "up")}>
+                            <button
+                              type="submit"
+                              disabled={index === 0}
+                              aria-label={`Monter ${value.value}`}
+                              className="flex h-6 w-6 items-center justify-center text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+                            >
+                              ↑
+                            </button>
+                          </form>
+                          <form action={moveOptionValueAction.bind(null, value.id, "down")}>
+                            <button
+                              type="submit"
+                              disabled={index === option.values.length - 1}
+                              aria-label={`Descendre ${value.value}`}
+                              className="flex h-6 w-6 items-center justify-center text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+                            >
+                              ↓
+                            </button>
+                          </form>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
@@ -91,15 +126,38 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           {/* VARIANTS */}
           <section className="border border-line bg-paper p-6">
             <h2 className="mb-4 nxt-display text-lg">Variantes ({variants.length})</h2>
+            <p className="mb-4 text-xs text-muted">
+              L&apos;ordre ici décide notamment quelle variante ressort en priorité dans « souvent achetés ensemble ».
+            </p>
             <div className="flex flex-col gap-3">
-              {variants.map((variant) => (
+              {variants.map((variant, index) => (
                 <form
                   key={variant.id}
                   action={updateVariantAction}
-                  className="grid grid-cols-2 items-end gap-2 border border-line p-3 sm:grid-cols-6"
+                  className="grid grid-cols-2 items-end gap-2 border border-line p-3 sm:grid-cols-7"
                 >
                   <input type="hidden" name="variantId" value={variant.id} />
                   <input type="hidden" name="productId" value={id} />
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="submit"
+                      formAction={moveVariantAction.bind(null, variant.id, "up")}
+                      disabled={index === 0}
+                      aria-label={`Monter ${variant.title ?? "la variante"}`}
+                      className="flex h-7 w-7 items-center justify-center border border-line text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="submit"
+                      formAction={moveVariantAction.bind(null, variant.id, "down")}
+                      disabled={index === variants.length - 1}
+                      aria-label={`Descendre ${variant.title ?? "la variante"}`}
+                      className="flex h-7 w-7 items-center justify-center border border-line text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+                    >
+                      ↓
+                    </button>
+                  </div>
                   <div className="col-span-2 sm:col-span-1">
                     <label className="text-xs text-muted">{variant.title ?? "Variante"}</label>
                     <Input name="sku" defaultValue={variant.sku} placeholder="SKU" />

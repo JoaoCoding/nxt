@@ -282,3 +282,61 @@ export async function deleteProductImageAction(formData: FormData) {
   await db.from("product_images").delete().eq("id", imageId);
   revalidatePath(`/admin/products/${productId}`);
 }
+
+/**
+ * L'ordre des variantes (position) pilote quelle offre apparaît en tête
+ * dans les usages qui prennent « la première » (souvent achetés ensemble,
+ * flux JSON-LD…) et l'ordre d'affichage dans cet écran.
+ */
+export async function moveVariantAction(variantId: string, direction: "up" | "down") {
+  await requirePermission("products:write");
+  const db = createServiceClient();
+  const { data: variant } = await db.from("product_variants").select("id, product_id, position").eq("id", variantId).maybeSingle();
+  if (!variant) return;
+
+  const { data: siblings } = await db
+    .from("product_variants")
+    .select("id, position")
+    .eq("product_id", variant.product_id)
+    .order("position");
+  if (!siblings) return;
+
+  const index = siblings.findIndex((s) => s.id === variantId);
+  const targetIndex = index + (direction === "up" ? -1 : 1);
+  if (index === -1 || targetIndex < 0 || targetIndex >= siblings.length) return;
+  const target = siblings[targetIndex];
+
+  await db.from("product_variants").update({ position: target.position }).eq("id", variantId);
+  await db.from("product_variants").update({ position: siblings[index].position }).eq("id", target.id);
+  revalidatePath(`/admin/products/${variant.product_id}`);
+}
+
+/**
+ * L'ordre des valeurs d'une option pilote quel choix est présélectionné sur
+ * la fiche produit (la première valeur disponible de chaque option) : c'est
+ * le vrai levier pour décider « ce qui s'affiche en premier ».
+ */
+export async function moveOptionValueAction(valueId: string, direction: "up" | "down") {
+  await requirePermission("products:write");
+  const db = createServiceClient();
+  const { data: value } = await db.from("product_option_values").select("id, option_id, position").eq("id", valueId).maybeSingle();
+  if (!value) return;
+
+  const { data: siblings } = await db
+    .from("product_option_values")
+    .select("id, position")
+    .eq("option_id", value.option_id)
+    .order("position");
+  if (!siblings) return;
+
+  const index = siblings.findIndex((s) => s.id === valueId);
+  const targetIndex = index + (direction === "up" ? -1 : 1);
+  if (index === -1 || targetIndex < 0 || targetIndex >= siblings.length) return;
+  const target = siblings[targetIndex];
+
+  await db.from("product_option_values").update({ position: target.position }).eq("id", valueId);
+  await db.from("product_option_values").update({ position: siblings[index].position }).eq("id", target.id);
+
+  const { data: option } = await db.from("product_options").select("product_id").eq("id", value.option_id).maybeSingle();
+  if (option) revalidatePath(`/admin/products/${option.product_id}`);
+}
