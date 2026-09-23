@@ -78,9 +78,9 @@ function DesktopHero({
   const many = images.length > 1;
 
   return (
-    <div className="hidden max-w-[460px] gap-3 lg:flex">
+    <div className="mx-auto hidden max-w-[560px] gap-3 lg:flex">
       {many && (
-        <div className="flex max-h-[460px] w-14 shrink-0 flex-col gap-2.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex max-h-[560px] w-16 shrink-0 flex-col gap-2.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {images.map((img, i) => (
             <button
               key={img.id}
