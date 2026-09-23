@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, ChevronRight, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { Check, ChevronRight, Plus, RotateCcw, ShieldCheck } from "lucide-react";
 import { notFoundOrRedirect } from "@/lib/seo/redirects";
 import { AddToCartForm } from "@/components/store/add-to-cart-form";
+import { AvailabilityNote } from "@/components/store/availability-note";
 import { Badge } from "@/components/ui/badge";
 import { CrossSell } from "@/components/store/cross-sell";
 import { DeliveryEstimate } from "@/components/store/delivery-estimate";
@@ -135,8 +136,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     shipping.freeThresholdCents > 0 ? `Livraison offerte dès ${formatMoney(shipping.freeThresholdCents)}` : null;
   const returnsDays = shipping.returnsPolicy.match(/(\d+)\s*jours/)?.[1];
   const universe = product.kind === "nutrition" ? "Nutrition" : "Clothing";
-  // Vraie donnée produit, pas une promesse en l'air : y a-t-il au moins une variante en stock ?
-  const shipsNow = product.variants.some((v) => v.availableStock > 0);
 
   const guide = sizeGuides[product.kind === "nutrition" ? "nutrition" : "clothing"];
   const guideRows = parseGuideTable(guide.rows);
@@ -256,12 +255,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     {/* Réassurance : tout provient d'Admin → Livraison, rien d'inventé. */}
                     <div className="rounded-2xl bg-bone p-5 text-sm">
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="flex items-start gap-2.5">
-                          <Truck size={18} className="mt-0.5 shrink-0" />
-                          <span className="font-semibold">
-                            {shipsNow ? "Disponible immédiatement" : "Sur précommande"}
-                          </span>
-                        </div>
+                        <AvailabilityNote />
                         <div className="flex items-start gap-2.5">
                           <ShieldCheck size={18} className="mt-0.5 shrink-0" />
                           <span className="font-semibold">Paiement sécurisé</span>
