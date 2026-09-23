@@ -218,3 +218,79 @@ export async function getShippingSettings(): Promise<ShippingSettings> {
     freeThresholdCents: store.free_shipping_threshold_cents ?? DEFAULT_SHIPPING.freeThresholdCents,
   };
 }
+
+/**
+ * Textes des sections de la page d'accueil (titres, descriptions, nombre de
+ * produits affichés, et le bloc « Rejoins le mouvement »). Les cartes
+ * d'univers, le hero et le bandeau ont chacun leur propre clé ci-dessus ;
+ * celle-ci couvre le reste du texte de la page d'accueil.
+ */
+export type HomepageSection = {
+  enabled: boolean;
+  title: string;
+  description: string;
+  /** Nombre de produits affichés dans la grille de cette section. */
+  limit: number;
+};
+
+export type HomepageEmptyState = {
+  title: string;
+  description: string;
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+};
+
+export type HomepageMembersCta = {
+  enabled: boolean;
+  title: string;
+  description: string;
+  buttonLabel: string;
+  buttonHref: string;
+};
+
+export type HomepageSettings = {
+  drop: HomepageSection;
+  clothing: HomepageSection;
+  nutrition: HomepageSection;
+  emptyState: HomepageEmptyState;
+  membersCta: HomepageMembersCta;
+};
+
+export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
+  drop: { enabled: true, title: "Le premier drop", description: "Clothing et Nutrition, lancés ensemble", limit: 8 },
+  clothing: { enabled: true, title: "Clothing", description: "Les pièces du drop", limit: 4 },
+  nutrition: { enabled: true, title: "Nutrition", description: "La gamme de lancement", limit: 4 },
+  emptyState: {
+    title: "Le premier drop arrive",
+    description:
+      "Clothing et Nutrition sortent ensemble. Créez un compte pour être prévenu en premier et accéder à la précommande.",
+    primaryLabel: "Être prévenu",
+    primaryHref: "/register",
+    secondaryLabel: "Découvrir NXT",
+    secondaryHref: "/about",
+  },
+  membersCta: {
+    enabled: true,
+    title: "Rejoins le mouvement NXT",
+    description: "Accès prioritaire aux drops, offres membres et contenu performance.",
+    buttonLabel: "Créer un compte",
+    buttonHref: "/register",
+  },
+};
+
+export async function getHomepageSettings(): Promise<HomepageSettings> {
+  const db = createServiceClient();
+  const { data } = await db.from("settings").select("value").eq("key", "homepage_sections").maybeSingle();
+  const value = data?.value as Partial<HomepageSettings> | null;
+  if (!value) return DEFAULT_HOMEPAGE_SETTINGS;
+
+  return {
+    drop: { ...DEFAULT_HOMEPAGE_SETTINGS.drop, ...value.drop },
+    clothing: { ...DEFAULT_HOMEPAGE_SETTINGS.clothing, ...value.clothing },
+    nutrition: { ...DEFAULT_HOMEPAGE_SETTINGS.nutrition, ...value.nutrition },
+    emptyState: { ...DEFAULT_HOMEPAGE_SETTINGS.emptyState, ...value.emptyState },
+    membersCta: { ...DEFAULT_HOMEPAGE_SETTINGS.membersCta, ...value.membersCta },
+  };
+}

@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/store/product-card";
 import { SectionHeading } from "@/components/store/section-heading";
 import { HeroCarousel } from "@/components/store/hero-carousel";
 import { listProducts, getNextEndingPreorder } from "@/modules/catalog/queries";
-import { getCountdowns, getHeroSlides, getUniverseTiles } from "@/modules/content/settings";
+import { getCountdowns, getHeroSlides, getHomepageSettings, getUniverseTiles } from "@/modules/content/settings";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
@@ -17,15 +17,20 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function HomePage() {
-  const [{ products: drop }, { products: clothing }, { products: nutrition }, nextPreorder, heroSlides] =
+  const [homepage, nextPreorder, heroSlides] = await Promise.all([
+    getHomepageSettings(),
+    getNextEndingPreorder(),
+    getHeroSlides(),
+  ]);
+
+  const [{ products: drop }, { products: clothing }, { products: nutrition }, countdownEvents, universeTiles] =
     await Promise.all([
-      listProducts({ sort: "newest", limit: 8 }),
-      listProducts({ kind: "clothing", limit: 4 }),
-      listProducts({ kind: "nutrition", limit: 4 }),
-      getNextEndingPreorder(),
-      getHeroSlides(),
+      listProducts({ sort: "newest", limit: homepage.drop.limit }),
+      listProducts({ kind: "clothing", limit: homepage.clothing.limit }),
+      listProducts({ kind: "nutrition", limit: homepage.nutrition.limit }),
+      getCountdowns(),
+      getUniverseTiles(),
     ]);
-  const [countdownEvents, universeTiles] = await Promise.all([getCountdowns(), getUniverseTiles()]);
 
   const countdowns: Record<string, { target: string; label: string; expiredText?: string }> = {};
   if (nextPreorder) {
@@ -42,44 +47,42 @@ export default async function HomePage() {
     <>
       <HeroCarousel slides={heroSlides} countdowns={countdowns} />
 
-      {/* LE DROP — tout le catalogue de lancement, Clothing et Nutrition mêlés.
+      {/* LE DROP — éditable depuis Admin → Contenus → Page d'accueil.
           Au premier drop il n'y a ni best-seller ni « nouveauté » : tout est neuf. */}
-      {hasProducts ? (
-        <section className="nxt-container py-12 md:py-16">
-          <SectionHeading
-            title="Le premier drop"
-            description="Clothing et Nutrition, lancés ensemble"
-            href="/shop"
-            hrefLabel="Tout voir"
-            className="mb-6"
-          />
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {drop.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </section>
-      ) : (
-        /* Catalogue encore vide : on l'annonce au lieu de laisser un trou. */
-        <section className="nxt-container py-16 md:py-24">
-          <div className="border border-dashed border-line px-6 py-16 text-center">
-            <p className="nxt-label text-muted">Drop 001</p>
-            <h2 className="nxt-display mt-3 text-2xl md:text-3xl">Le premier drop arrive</h2>
-            <p className="mx-auto mt-3 max-w-md text-sm text-muted">
-              Clothing et Nutrition sortent ensemble. Créez un compte pour être prévenu en premier et accéder à la
-              précommande.
-            </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <ButtonLink href="/register" variant="primary" size="lg">
-                Être prévenu
-              </ButtonLink>
-              <ButtonLink href="/about" variant="outline" size="lg">
-                Découvrir NXT
-              </ButtonLink>
+      {homepage.drop.enabled &&
+        (hasProducts ? (
+          <section className="nxt-container py-12 md:py-16">
+            <SectionHeading
+              title={homepage.drop.title}
+              description={homepage.drop.description}
+              href="/shop"
+              hrefLabel="Tout voir"
+              className="mb-6"
+            />
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              {drop.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        ) : (
+          /* Catalogue encore vide : on l'annonce au lieu de laisser un trou. */
+          <section className="nxt-container py-16 md:py-24">
+            <div className="border border-dashed border-line px-6 py-16 text-center">
+              <p className="nxt-label text-muted">Drop 001</p>
+              <h2 className="nxt-display mt-3 text-2xl md:text-3xl">{homepage.emptyState.title}</h2>
+              <p className="mx-auto mt-3 max-w-md text-sm text-muted">{homepage.emptyState.description}</p>
+              <div className="mt-7 flex flex-wrap justify-center gap-3">
+                <ButtonLink href={homepage.emptyState.primaryHref} variant="primary" size="lg">
+                  {homepage.emptyState.primaryLabel}
+                </ButtonLink>
+                <ButtonLink href={homepage.emptyState.secondaryHref} variant="outline" size="lg">
+                  {homepage.emptyState.secondaryLabel}
+                </ButtonLink>
+              </div>
+            </div>
+          </section>
+        ))}
 
       {/* LES UNIVERS — cartes éditables depuis Admin → Contenus */}
       {visibleTiles.length > 0 && (
@@ -115,12 +118,12 @@ export default async function HomePage() {
       )}
 
       {/* CLOTHING DU DROP */}
-      {clothing.length > 0 && (
+      {homepage.clothing.enabled && clothing.length > 0 && (
         <section className="border-y border-line bg-bone py-12 md:py-16">
           <div className="nxt-container">
             <SectionHeading
-              title="Clothing"
-              description="Les pièces du drop"
+              title={homepage.clothing.title}
+              description={homepage.clothing.description}
               href="/shop/clothing"
               className="mb-6"
             />
@@ -134,11 +137,11 @@ export default async function HomePage() {
       )}
 
       {/* NUTRITION DU DROP */}
-      {nutrition.length > 0 && (
+      {homepage.nutrition.enabled && nutrition.length > 0 && (
         <section className="nxt-container py-12 md:py-16">
           <SectionHeading
-            title="Nutrition"
-            description="La gamme de lancement"
+            title={homepage.nutrition.title}
+            description={homepage.nutrition.description}
             href="/performance"
             className="mb-6"
           />
@@ -150,20 +153,20 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* CTA MEMBRES */}
-      <section className="border-t border-line bg-bone py-14">
-        <div className="nxt-container flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="nxt-display text-xl md:text-2xl">Rejoins le mouvement NXT</h2>
-            <p className="mt-1.5 max-w-md text-sm text-muted">
-              Accès prioritaire aux drops, offres membres et contenu performance.
-            </p>
+      {/* CTA MEMBRES — éditable depuis Admin → Contenus → Page d'accueil */}
+      {homepage.membersCta.enabled && (
+        <section className="border-t border-line bg-bone py-14">
+          <div className="nxt-container flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="nxt-display text-xl md:text-2xl">{homepage.membersCta.title}</h2>
+              <p className="mt-1.5 max-w-md text-sm text-muted">{homepage.membersCta.description}</p>
+            </div>
+            <ButtonLink href={homepage.membersCta.buttonHref} variant="primary" size="lg">
+              {homepage.membersCta.buttonLabel}
+            </ButtonLink>
           </div>
-          <ButtonLink href="/register" variant="primary" size="lg">
-            Créer un compte
-          </ButtonLink>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

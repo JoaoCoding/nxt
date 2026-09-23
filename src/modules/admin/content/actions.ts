@@ -6,7 +6,7 @@ import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/rbac";
 import type { Announcement, AnnouncementMessage, CountdownEvent, HeroSlide, UniverseTile } from "@/modules/content/settings";
-import { getAnnouncement, getCountdowns, getHeroSlides, getUniverseTiles } from "@/modules/content/settings";
+import { getAnnouncement, getCountdowns, getHeroSlides, getHomepageSettings, getUniverseTiles } from "@/modules/content/settings";
 
 const slideSchema = z.object({
   eyebrow: z.string().trim().max(80),
@@ -341,4 +341,61 @@ export async function moveUniverseTileAction(id: string, direction: "up" | "down
   const next = [...tiles];
   [next[index], next[target]] = [next[target], next[index]];
   await saveTiles(next);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sections de la page d'accueil                                        */
+/* ------------------------------------------------------------------ */
+
+export async function updateHomepageSectionsAction(formData: FormData) {
+  await requirePermission("content:write");
+  const current = await getHomepageSettings();
+
+  const str = (name: string, fallback: string, max: number) =>
+    String(formData.get(name) ?? fallback).slice(0, max);
+  const limit = (name: string, fallback: number) => {
+    const raw = Number(formData.get(name));
+    return Number.isFinite(raw) && raw > 0 ? Math.min(24, Math.round(raw)) : fallback;
+  };
+
+  const value = {
+    drop: {
+      enabled: formData.get("dropEnabled") === "on",
+      title: str("dropTitle", current.drop.title, 80),
+      description: str("dropDescription", current.drop.description, 160),
+      limit: limit("dropLimit", current.drop.limit),
+    },
+    clothing: {
+      enabled: formData.get("clothingEnabled") === "on",
+      title: str("clothingTitle", current.clothing.title, 80),
+      description: str("clothingDescription", current.clothing.description, 160),
+      limit: limit("clothingLimit", current.clothing.limit),
+    },
+    nutrition: {
+      enabled: formData.get("nutritionEnabled") === "on",
+      title: str("nutritionTitle", current.nutrition.title, 80),
+      description: str("nutritionDescription", current.nutrition.description, 160),
+      limit: limit("nutritionLimit", current.nutrition.limit),
+    },
+    emptyState: {
+      title: str("emptyTitle", current.emptyState.title, 80),
+      description: str("emptyDescription", current.emptyState.description, 300),
+      primaryLabel: str("emptyPrimaryLabel", current.emptyState.primaryLabel, 40),
+      primaryHref: str("emptyPrimaryHref", current.emptyState.primaryHref, 300),
+      secondaryLabel: str("emptySecondaryLabel", current.emptyState.secondaryLabel, 40),
+      secondaryHref: str("emptySecondaryHref", current.emptyState.secondaryHref, 300),
+    },
+    membersCta: {
+      enabled: formData.get("membersCtaEnabled") === "on",
+      title: str("membersCtaTitle", current.membersCta.title, 80),
+      description: str("membersCtaDescription", current.membersCta.description, 200),
+      buttonLabel: str("membersCtaButtonLabel", current.membersCta.buttonLabel, 40),
+      buttonHref: str("membersCtaButtonHref", current.membersCta.buttonHref, 300),
+    },
+  };
+
+  const db = createServiceClient();
+  await db.from("settings").upsert({ key: "homepage_sections", value });
+  revalidateStorefront();
+  back("ok");
 }

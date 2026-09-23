@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { ImageUploader } from "@/components/admin/image-uploader";
 import { requirePermission } from "@/lib/auth/rbac";
-import { getAnnouncement, getCountdowns, getHeroSlides, getUniverseTiles } from "@/modules/content/settings";
+import { getAnnouncement, getCountdowns, getHeroSlides, getHomepageSettings, getUniverseTiles } from "@/modules/content/settings";
 import {
   addAnnouncementMessageAction,
   addCountdownAction,
@@ -24,6 +24,7 @@ import {
   updateAnnouncementMessageAction,
   updateAnnouncementSettingsAction,
   updateHeroSlideAction,
+  updateHomepageSectionsAction,
 } from "@/modules/admin/content/actions";
 
 const BUILTIN_IMAGES = [
@@ -38,11 +39,12 @@ export default async function AdminContentPage({
   searchParams: Promise<{ status?: string }>;
 }) {
   await requirePermission("content:write");
-  const [{ status }, announcement, slides, countdowns] = await Promise.all([
+  const [{ status }, announcement, slides, countdowns, homepage] = await Promise.all([
     searchParams,
     getAnnouncement(),
     getHeroSlides(),
     getCountdowns(),
+    getHomepageSettings(),
   ]);
   const tiles = await getUniverseTiles();
 
@@ -69,6 +71,122 @@ export default async function AdminContentPage({
           {status === "ok" ? "Image mise à jour." : status}
         </div>
       )}
+
+      {/* SECTIONS DE LA PAGE D'ACCUEIL */}
+      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
+        <h2 className="nxt-display mb-1 text-lg">Page d&apos;accueil</h2>
+        <p className="mb-5 text-sm text-muted">
+          Titres, descriptions et nombre de produits affichés dans chaque section de l&apos;accueil.
+        </p>
+
+        <form action={updateHomepageSectionsAction} className="flex flex-col gap-8">
+          {(
+            [
+              { key: "drop", label: "« Le premier drop »", data: homepage.drop },
+              { key: "clothing", label: "Clothing", data: homepage.clothing },
+              { key: "nutrition", label: "Nutrition", data: homepage.nutrition },
+            ] as const
+          ).map((section) => (
+            <div key={section.key} className="border-b border-line pb-6 last:border-0 last:pb-0">
+              <label className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                <input
+                  type="checkbox"
+                  name={`${section.key}Enabled`}
+                  defaultChecked={section.data.enabled}
+                  className="accent-ink"
+                />
+                {section.label}
+              </label>
+              <div className="grid gap-3 sm:grid-cols-[2fr_2fr_1fr]">
+                <div>
+                  <Label htmlFor={`${section.key}Title`}>Titre</Label>
+                  <Input id={`${section.key}Title`} name={`${section.key}Title`} defaultValue={section.data.title} maxLength={80} />
+                </div>
+                <div>
+                  <Label htmlFor={`${section.key}Description`}>Description</Label>
+                  <Input
+                    id={`${section.key}Description`}
+                    name={`${section.key}Description`}
+                    defaultValue={section.data.description}
+                    maxLength={160}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor={`${section.key}Limit`}>Produits affichés</Label>
+                  <Input
+                    id={`${section.key}Limit`}
+                    name={`${section.key}Limit`}
+                    type="number"
+                    min={1}
+                    max={24}
+                    defaultValue={section.data.limit}
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <div className="border-b border-line pb-6">
+            <p className="mb-3 text-sm font-semibold">Catalogue encore vide</p>
+            <p className="mb-3 text-xs text-muted">Affiché à la place de « Le premier drop » tant qu&apos;aucun produit n&apos;est publié.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="emptyTitle">Titre</Label>
+                <Input id="emptyTitle" name="emptyTitle" defaultValue={homepage.emptyState.title} maxLength={80} />
+              </div>
+              <div className="sm:row-span-2">
+                <Label htmlFor="emptyDescription">Description</Label>
+                <Textarea id="emptyDescription" name="emptyDescription" defaultValue={homepage.emptyState.description} maxLength={300} rows={4} />
+              </div>
+              <div>
+                <Label htmlFor="emptyPrimaryLabel">Bouton principal</Label>
+                <Input id="emptyPrimaryLabel" name="emptyPrimaryLabel" defaultValue={homepage.emptyState.primaryLabel} maxLength={40} />
+              </div>
+              <div>
+                <Label htmlFor="emptyPrimaryHref">Lien du bouton principal</Label>
+                <Input id="emptyPrimaryHref" name="emptyPrimaryHref" defaultValue={homepage.emptyState.primaryHref} maxLength={300} />
+              </div>
+              <div>
+                <Label htmlFor="emptySecondaryLabel">Bouton secondaire</Label>
+                <Input id="emptySecondaryLabel" name="emptySecondaryLabel" defaultValue={homepage.emptyState.secondaryLabel} maxLength={40} />
+              </div>
+              <div>
+                <Label htmlFor="emptySecondaryHref">Lien du bouton secondaire</Label>
+                <Input id="emptySecondaryHref" name="emptySecondaryHref" defaultValue={homepage.emptyState.secondaryHref} maxLength={300} />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-3 flex items-center gap-2 text-sm font-semibold">
+              <input type="checkbox" name="membersCtaEnabled" defaultChecked={homepage.membersCta.enabled} className="accent-ink" />
+              Bloc « Rejoins le mouvement » (bas de page)
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="membersCtaTitle">Titre</Label>
+                <Input id="membersCtaTitle" name="membersCtaTitle" defaultValue={homepage.membersCta.title} maxLength={80} />
+              </div>
+              <div>
+                <Label htmlFor="membersCtaDescription">Description</Label>
+                <Input id="membersCtaDescription" name="membersCtaDescription" defaultValue={homepage.membersCta.description} maxLength={200} />
+              </div>
+              <div>
+                <Label htmlFor="membersCtaButtonLabel">Texte du bouton</Label>
+                <Input id="membersCtaButtonLabel" name="membersCtaButtonLabel" defaultValue={homepage.membersCta.buttonLabel} maxLength={40} />
+              </div>
+              <div>
+                <Label htmlFor="membersCtaButtonHref">Lien du bouton</Label>
+                <Input id="membersCtaButtonHref" name="membersCtaButtonHref" defaultValue={homepage.membersCta.buttonHref} maxLength={300} />
+              </div>
+            </div>
+          </div>
+
+          <Button type="submit" className="w-fit">
+            Enregistrer la page d&apos;accueil
+          </Button>
+        </form>
+      </section>
 
       {/* BANDEAU D'ANNONCE */}
       <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
