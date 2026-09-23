@@ -148,18 +148,19 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
       </div>
 
       {product.options.map((option) => {
+        // Un parfum/goût n'a pas de logique de prix ou d'économie à montrer,
+        // et reste toujours replié derrière un clic — même avec peu de choix,
+        // pas besoin de voir défiler toutes les saveurs sur la fiche.
+        const isFlavor = /parfum|go[uû]t|flavor|saveur/i.test(option.name);
         // Beaucoup de valeurs (parfums…) : une vraie liste déroulante native
         // plutôt qu'un mur de pastilles.
-        const collapsible = option.values.length > 6;
-        // Un parfum/goût n'a pas de logique de prix ou d'économie à montrer —
-        // et prend toute la largeur de la carte plutôt que des tuiles étroites.
-        const isFlavor = /parfum|go[uû]t|flavor|saveur/i.test(option.name);
+        const useDropdown = isFlavor || option.values.length > 6;
 
         // Économie au gramme/à l'unité (ex. 1 kg moins cher que 2×500 g),
         // affichée en badge sur les tuiles de quantité/format uniquement.
         const pricesById: Record<string, number> = {};
         const parsedById: Record<string, ParsedAmount> = {};
-        if (!collapsible) {
+        if (!useDropdown) {
           for (const value of option.values) {
             const variant = findVariant({ ...selection, [option.id]: value.id });
             if (variant && variant.priceCents > 0) {
@@ -171,7 +172,7 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
         }
         const savings = computeSavings(pricesById, parsedById);
 
-        if (collapsible) {
+        if (useDropdown) {
           return (
             <div key={option.id}>
               <label className="mb-2.5 block text-sm font-semibold" htmlFor={`option-${option.id}`}>
@@ -204,7 +205,7 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
         return (
           <fieldset key={option.id}>
             <legend className="sr-only">{option.name}</legend>
-            <div className={isFlavor ? "flex flex-col gap-3" : "flex flex-wrap gap-3"}>
+            <div className="flex flex-wrap gap-3">
               {option.values.map((value) => {
                 const isSelected = selection[option.id] === value.id;
                 const variant = findVariant({ ...selection, [option.id]: value.id });
@@ -216,20 +217,19 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
                     disabled={!variant}
                     onClick={() => setSelection((prev) => ({ ...prev, [option.id]: value.id }))}
                     className={cn(
-                      "nxt-focus relative rounded-2xl border px-6 py-5 text-left text-base font-bold transition",
-                      isFlavor ? "w-full" : "min-w-[104px]",
+                      "nxt-focus relative min-w-[104px] rounded-2xl border px-6 py-5 text-left text-base font-bold transition",
                       isSelected ? "border-ink bg-paper ring-1 ring-ink" : "border-line hover:border-ink",
                       soldOut && "text-muted line-through decoration-muted/60",
                       !variant && "cursor-not-allowed opacity-30"
                     )}
                   >
-                    {!isFlavor && savings[value.id] && (
+                    {savings[value.id] && (
                       <span className="absolute -top-2.5 right-3 rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-paper">
                         -{savings[value.id]}%
                       </span>
                     )}
                     <span className="block">{value.value}</span>
-                    {!isFlavor && pricesDiffer && variant && variant.priceCents > 0 && (
+                    {pricesDiffer && variant && variant.priceCents > 0 && (
                       <span className="mt-1 block text-sm font-normal text-muted no-underline">
                         {formatMoney(variant.priceCents)}
                       </span>
