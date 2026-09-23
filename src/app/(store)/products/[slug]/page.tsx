@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, ChevronRight, Plus, RotateCcw, ShieldCheck } from "lucide-react";
+import { Check, ChevronRight, Plus } from "lucide-react";
 import { notFoundOrRedirect } from "@/lib/seo/redirects";
 import { AddToCartForm } from "@/components/store/add-to-cart-form";
-import { AvailabilityNote } from "@/components/store/availability-note";
+import { AvailabilityBox } from "@/components/store/availability-box";
 import { Badge } from "@/components/ui/badge";
 import { CrossSell } from "@/components/store/cross-sell";
-import { DeliveryEstimate } from "@/components/store/delivery-estimate";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { PreorderProgress } from "@/components/store/preorder-progress";
 import { ProductCard } from "@/components/store/product-card";
@@ -253,25 +252,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     )}
 
                     {/* Réassurance : tout provient d'Admin → Livraison, rien d'inventé. */}
-                    <div className="rounded-2xl bg-bone p-5 text-sm">
-                      <div className="grid grid-cols-2 gap-4">
-                        <AvailabilityNote />
-                        <div className="flex items-start gap-2.5">
-                          <ShieldCheck size={18} className="mt-0.5 shrink-0" />
-                          <span className="font-semibold">Paiement sécurisé</span>
-                        </div>
-                      </div>
-                      <div className="mt-4 flex flex-col gap-1.5 border-t border-line pt-4 text-ink/80">
-                        <p>
-                          <DeliveryEstimate delay={shipping.standardDelay} />
-                          {freeShipping && <span className="block text-xs text-muted">{freeShipping}</span>}
-                        </p>
-                        <p className="flex items-center gap-2">
-                          <RotateCcw size={14} className="shrink-0" />
-                          {returnsDays ? `Retours acceptés sous ${returnsDays} jours` : "Retours acceptés"}
-                        </p>
-                      </div>
-                    </div>
+                    <AvailabilityBox
+                      standardDelay={shipping.standardDelay}
+                      freeShipping={freeShipping}
+                      returnsDays={returnsDays}
+                    />
 
                     <div className="border-t border-line">
                       {body && (

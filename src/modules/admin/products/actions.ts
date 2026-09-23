@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/rbac";
 import { productInput } from "@/lib/validation/schemas";
+import { notifyRestockSubscribers } from "@/modules/restock/service";
 import type { ProductStatus } from "@/types/database";
 
 export type FormState = { error: string | null };
@@ -227,19 +228,28 @@ export async function updateVariantAction(formData: FormData) {
   if (!variantId) return;
 
   const db = createServiceClient();
+  const { data: before } = await db.from("product_variants").select("available_stock").eq("id", variantId).maybeSingle();
+  const nextStock = Math.max(0, Number(formData.get("availableStock") ?? 0));
+
   await db
     .from("product_variants")
     .update({
       sku: String(formData.get("sku") ?? ""),
       price_cents: Math.max(0, Math.round(Number(formData.get("price")) * 100)),
       compare_at_price_cents: formData.get("compareAtPrice") ? Math.round(Number(formData.get("compareAtPrice")) * 100) : null,
-      available_stock: Math.max(0, Number(formData.get("availableStock") ?? 0)),
+      available_stock: nextStock,
       allow_preorder: formData.get("allowPreorder") === "on",
       is_active: formData.get("isActive") === "on",
     })
     .eq("id", variantId);
 
+  // Rupture → de nouveau en stock : prévient les inscrits « préviens-moi ».
+  if ((before?.available_stock ?? 0) <= 0 && nextStock > 0) {
+    await notifyRestockSubscribers(variantId);
+  }
+
   revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/", "layout");
 }
 
 export async function deleteVariantAction(formData: FormData) {
