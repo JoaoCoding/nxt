@@ -31,14 +31,14 @@ export function AnnouncementBar({
   if (messages.length === 0) return null;
 
   return (
-    <div className="relative bg-ink py-2">
-      <div className="nxt-container flex min-h-[18px] items-center justify-center">
+    <div className="relative bg-ink py-2.5">
+      <div className="nxt-container flex min-h-[20px] items-center justify-center">
         {messages.map((message, i) => (
           <div
             key={message.id}
             aria-hidden={i !== index}
             className={cn(
-              "text-center text-[11px] font-medium text-paper transition-opacity duration-500",
+              "text-center text-[13px] font-medium text-paper transition-opacity duration-500",
               i === index ? "opacity-100" : "pointer-events-none absolute opacity-0"
             )}
           >
