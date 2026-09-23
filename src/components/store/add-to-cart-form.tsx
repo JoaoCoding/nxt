@@ -151,6 +151,9 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
         // Beaucoup de valeurs (parfums…) : une vraie liste déroulante native
         // plutôt qu'un mur de pastilles.
         const collapsible = option.values.length > 6;
+        // Un parfum/goût n'a pas de logique de prix ou d'économie à montrer —
+        // et prend toute la largeur de la carte plutôt que des tuiles étroites.
+        const isFlavor = /parfum|go[uû]t|flavor|saveur/i.test(option.name);
 
         // Économie au gramme/à l'unité (ex. 1 kg moins cher que 2×500 g),
         // affichée en badge sur les tuiles de quantité/format uniquement.
@@ -201,7 +204,7 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
         return (
           <fieldset key={option.id}>
             <legend className="sr-only">{option.name}</legend>
-            <div className="flex flex-wrap gap-3">
+            <div className={isFlavor ? "flex flex-col gap-3" : "flex flex-wrap gap-3"}>
               {option.values.map((value) => {
                 const isSelected = selection[option.id] === value.id;
                 const variant = findVariant({ ...selection, [option.id]: value.id });
@@ -213,19 +216,20 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
                     disabled={!variant}
                     onClick={() => setSelection((prev) => ({ ...prev, [option.id]: value.id }))}
                     className={cn(
-                      "nxt-focus relative min-w-[104px] rounded-2xl border px-6 py-5 text-left text-base font-bold transition",
+                      "nxt-focus relative rounded-2xl border px-6 py-5 text-left text-base font-bold transition",
+                      isFlavor ? "w-full" : "min-w-[104px]",
                       isSelected ? "border-ink bg-paper ring-1 ring-ink" : "border-line hover:border-ink",
                       soldOut && "text-muted line-through decoration-muted/60",
                       !variant && "cursor-not-allowed opacity-30"
                     )}
                   >
-                    {savings[value.id] && (
+                    {!isFlavor && savings[value.id] && (
                       <span className="absolute -top-2.5 right-3 rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-paper">
                         -{savings[value.id]}%
                       </span>
                     )}
                     <span className="block">{value.value}</span>
-                    {pricesDiffer && variant && variant.priceCents > 0 && (
+                    {!isFlavor && pricesDiffer && variant && variant.priceCents > 0 && (
                       <span className="mt-1 block text-sm font-normal text-muted no-underline">
                         {formatMoney(variant.priceCents)}
                       </span>
