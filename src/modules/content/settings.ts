@@ -400,3 +400,17 @@ export function parseGuideTable(rows: string): string[][] {
     .filter(Boolean)
     .map((line) => line.split("|").map((cell) => cell.trim()));
 }
+
+/**
+ * Image de remplacement pour la vignette d'un produit dans les grilles
+ * (boutique, accueil, « tu aimeras aussi »…) — jamais utilisée sur la fiche
+ * produit elle-même. Stockée à part plutôt que dans `product_images` pour
+ * qu'aucun filtre de galerie n'ait jamais à l'exclure explicitement.
+ */
+export type ProductCardImages = Record<string, string>;
+
+export async function getProductCardImages(): Promise<ProductCardImages> {
+  const db = createServiceClient();
+  const { data } = await db.from("settings").select("value").eq("key", "product_card_images").maybeSingle();
+  return (data?.value as ProductCardImages | null) ?? {};
+}

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createServiceClient } from "@/lib/supabase/server";
+import { getProductCardImages } from "@/modules/content/settings";
 import type { CategoryKind } from "@/types/database";
 import type {
   CategorySummary,
@@ -11,15 +12,18 @@ import type {
   ProductVariant,
 } from "./types";
 
-function toProductCard(row: {
-  id: string;
-  name: string;
-  slug: string;
-  kind: CategoryKind;
-  is_featured: boolean;
-  product_variants: { price_cents: number; compare_at_price_cents: number | null; available_stock: number; allow_preorder: boolean }[];
-  product_images: { url: string; alt: string; position: number }[];
-}): ProductCard {
+function toProductCard(
+  row: {
+    id: string;
+    name: string;
+    slug: string;
+    kind: CategoryKind;
+    is_featured: boolean;
+    product_variants: { price_cents: number; compare_at_price_cents: number | null; available_stock: number; allow_preorder: boolean }[];
+    product_images: { url: string; alt: string; position: number }[];
+  },
+  cardImages: Record<string, string> = {}
+): ProductCard {
   const activeVariants = row.product_variants ?? [];
   const priceFromCents = activeVariants.length
     ? Math.min(...activeVariants.map((v) => v.price_cents))
@@ -30,6 +34,11 @@ function toProductCard(row: {
   const hasPreorder = activeVariants.some((v) => v.allow_preorder);
   const images = [...(row.product_images ?? [])].sort((a, b) => a.position - b.position);
 
+  // Image propre aux grilles (Admin → Produits → Vignette boutique), sinon
+  // la première photo de la fiche produit.
+  const cardImageUrl = cardImages[row.id];
+  const image = cardImageUrl ? { url: cardImageUrl, alt: row.name } : images[0] ? { url: images[0].url, alt: images[0].alt } : null;
+
   return {
     id: row.id,
     name: row.name,
@@ -39,7 +48,7 @@ function toProductCard(row: {
     priceFromCents,
     compareAtPriceCents: cheapestCompareAt,
     totalStock,
-    image: images[0] ? { url: images[0].url, alt: images[0].alt } : null,
+    image,
     hasPreorder,
   };
 }
@@ -94,13 +103,13 @@ export async function listProducts(opts: {
 
   if (opts.sort === "newest" || !opts.sort) query = query.order("published_at", { ascending: false });
 
-  const { data, count } = await query.range(offset, offset + limit - 1);
+  const [{ data, count }, cardImages] = await Promise.all([query.range(offset, offset + limit - 1), getProductCardImages()]);
 
   // Le parser de types de postgrest-js ne peut valider les relations imbriquées
   // qu'à partir des métadonnées générées par `supabase gen types` (absentes ici,
   // cf. src/types/database.ts). On force donc la forme connue du SELECT ci-dessus.
   const rows = (data ?? []) as unknown as Parameters<typeof toProductCard>[0][];
-  let products = rows.map(toProductCard);
+  let products = rows.map((row) => toProductCard(row, cardImages));
 
   if (opts.sort === "price_asc") products = products.sort((a, b) => a.priceFromCents - b.priceFromCents);
   if (opts.sort === "price_desc") products = products.sort((a, b) => b.priceFromCents - a.priceFromCents);

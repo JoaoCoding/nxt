@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { ImageUploader } from "@/components/admin/image-uploader";
 import { requirePermission } from "@/lib/auth/rbac";
 import { getAdminProductById } from "@/modules/admin/products/queries";
+import { getProductCardImages } from "@/modules/content/settings";
 import {
   addProductOptionAction,
   deleteProductImageAction,
@@ -20,13 +21,16 @@ import {
   updateVariantAction,
   addProductImageAction,
   setProductImageVariantAction,
+  setProductCardImageAction,
+  removeProductCardImageAction,
 } from "@/modules/admin/products/actions";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("products:write");
   const { id } = await params;
-  const data = await getAdminProductById(id);
+  const [data, cardImages] = await Promise.all([getAdminProductById(id), getProductCardImages()]);
   if (!data) notFound();
+  const cardImageUrl = cardImages[id];
 
   const { product, options, variants, images, categories } = data;
   const boundUpdate = updateProductAction.bind(null, id);
@@ -283,6 +287,34 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           />
         </aside>
       </div>
+
+      {/* VIGNETTE BOUTIQUE */}
+      <section className="mt-8 border border-line bg-paper p-6">
+        <h2 className="mb-1 nxt-display text-lg">Vignette boutique</h2>
+        <p className="mb-4 text-xs text-muted">
+          Une image réservée aux grilles (boutique, accueil, « tu aimeras aussi »…). Elle remplace la première photo
+          de la fiche produit uniquement sur ces vignettes — la fiche produit elle-même ne l&apos;affiche jamais.
+        </p>
+        {cardImageUrl && (
+          <div className="mb-4 flex items-center gap-3">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden bg-bone">
+              <Image src={cardImageUrl} alt="" fill className="object-cover" />
+            </div>
+            <form action={removeProductCardImageAction}>
+              <input type="hidden" name="productId" value={id} />
+              <button type="submit" className="text-xs font-semibold uppercase text-muted hover:text-danger">
+                Retirer — revenir à la première photo de la fiche
+              </button>
+            </form>
+          </div>
+        )}
+        <ImageUploader
+          folder={`products/${id}`}
+          hiddenFields={{ productId: id }}
+          onUploaded={setProductCardImageAction}
+          label={cardImageUrl ? "Remplacer la vignette" : "Définir une vignette"}
+        />
+      </section>
     </div>
   );
 }

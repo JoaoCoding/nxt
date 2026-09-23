@@ -386,3 +386,38 @@ export async function setProductImageVariantAction(formData: FormData) {
   revalidatePath(`/admin/products/${productId}`);
   revalidatePath("/", "layout");
 }
+
+/**
+ * Vignette dédiée aux grilles (boutique, accueil, « tu aimeras aussi »…),
+ * stockée à part de `product_images` : elle ne peut donc jamais se
+ * retrouver dans la galerie de la fiche produit.
+ */
+export async function setProductCardImageAction(formData: FormData) {
+  await requirePermission("products:write");
+  const productId = String(formData.get("productId") ?? "");
+  const imageUrl = String(formData.get("imageUrl") ?? "");
+  if (!productId || !imageUrl) return;
+
+  const db = createServiceClient();
+  const { data } = await db.from("settings").select("value").eq("key", "product_card_images").maybeSingle();
+  const current = (data?.value as Record<string, string> | null) ?? {};
+  await db.from("settings").upsert({ key: "product_card_images", value: { ...current, [productId]: imageUrl } });
+
+  revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/", "layout");
+}
+
+export async function removeProductCardImageAction(formData: FormData) {
+  await requirePermission("products:write");
+  const productId = String(formData.get("productId") ?? "");
+  if (!productId) return;
+
+  const db = createServiceClient();
+  const { data } = await db.from("settings").select("value").eq("key", "product_card_images").maybeSingle();
+  const current = { ...((data?.value as Record<string, string> | null) ?? {}) };
+  delete current[productId];
+  await db.from("settings").upsert({ key: "product_card_images", value: current });
+
+  revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/", "layout");
+}
