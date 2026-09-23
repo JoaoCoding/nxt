@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, ChevronRight, CreditCard, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { Check, ChevronRight, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { notFoundOrRedirect } from "@/lib/seo/redirects";
 import { AddToCartForm } from "@/components/store/add-to-cart-form";
 import { Badge } from "@/components/ui/badge";
@@ -241,19 +241,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                       product={product}
                       shippingNote={freeShipping ?? `Livraison ${formatMoney(shipping.standardCents)}`}
                     />
-
-                    {/* Bandeau de confiance : rien que du réel — paiement Stripe, retours et transporteurs d'Admin → Livraison. */}
-                    <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-3 text-xs font-semibold text-ink/70">
-                      <li className="flex items-center gap-1.5">
-                        <CreditCard size={15} /> Paiement sécurisé
-                      </li>
-                      <li className="flex items-center gap-1.5">
-                        <Truck size={15} /> {shipping.carriers[0] ?? "Livraison"} suivie
-                      </li>
-                      <li className="flex items-center gap-1.5">
-                        <RotateCcw size={15} /> Retours {returnsDays ? `sous ${returnsDays} jours` : "acceptés"}
-                      </li>
-                    </ul>
 
                     {preorder && (
                       <PreorderProgress
