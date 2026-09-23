@@ -220,17 +220,28 @@ export async function getShippingSettings(): Promise<ShippingSettings> {
 }
 
 /**
- * Textes des sections de la page d'accueil (titres, descriptions, nombre de
- * produits affichés, et le bloc « Rejoins le mouvement »). Les cartes
- * d'univers, le hero et le bandeau ont chacun leur propre clé ci-dessus ;
- * celle-ci couvre le reste du texte de la page d'accueil.
+ * Textes de la page d'accueil : la liste des sections de produits (ajoutables,
+ * supprimables, réordonnables), le message affiché quand le catalogue est
+ * encore vide, et le bloc « Rejoins le mouvement ». Les cartes d'univers, le
+ * hero et le bandeau ont chacun leur propre clé ci-dessus.
  */
-export type HomepageSection = {
+export type HomepageSectionSource = "all" | "clothing" | "nutrition" | "category" | "collection";
+
+/** Une grille de produits sur l'accueil (« Le premier drop », « Clothing »…). */
+export type HomepageProductSection = {
+  id: string;
   enabled: boolean;
   title: string;
   description: string;
-  /** Nombre de produits affichés dans la grille de cette section. */
+  /** Nombre de produits affichés dans la grille. */
   limit: number;
+  /** D'où viennent les produits de cette section. */
+  source: HomepageSectionSource;
+  /** Slug de la catégorie ou de la collection, utilisé seulement si `source` vaut "category" ou "collection". */
+  sourceSlug: string;
+  /** Lien et texte du « voir tout » de la section (libres, ex. /shop/clothing). */
+  href: string;
+  hrefLabel: string;
 };
 
 export type HomepageEmptyState = {
@@ -251,17 +262,49 @@ export type HomepageMembersCta = {
 };
 
 export type HomepageSettings = {
-  drop: HomepageSection;
-  clothing: HomepageSection;
-  nutrition: HomepageSection;
+  sections: HomepageProductSection[];
   emptyState: HomepageEmptyState;
   membersCta: HomepageMembersCta;
 };
 
+export const DEFAULT_HOMEPAGE_SECTIONS: HomepageProductSection[] = [
+  {
+    id: "drop",
+    enabled: true,
+    title: "Le premier drop",
+    description: "Clothing et Nutrition, lancés ensemble",
+    limit: 8,
+    source: "all",
+    sourceSlug: "",
+    href: "/shop",
+    hrefLabel: "Tout voir",
+  },
+  {
+    id: "clothing",
+    enabled: true,
+    title: "Clothing",
+    description: "Les pièces du drop",
+    limit: 4,
+    source: "clothing",
+    sourceSlug: "",
+    href: "/shop/clothing",
+    hrefLabel: "Voir tout",
+  },
+  {
+    id: "nutrition",
+    enabled: true,
+    title: "Nutrition",
+    description: "La gamme de lancement",
+    limit: 4,
+    source: "nutrition",
+    sourceSlug: "",
+    href: "/performance",
+    hrefLabel: "Voir tout",
+  },
+];
+
 export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
-  drop: { enabled: true, title: "Le premier drop", description: "Clothing et Nutrition, lancés ensemble", limit: 8 },
-  clothing: { enabled: true, title: "Clothing", description: "Les pièces du drop", limit: 4 },
-  nutrition: { enabled: true, title: "Nutrition", description: "La gamme de lancement", limit: 4 },
+  sections: DEFAULT_HOMEPAGE_SECTIONS,
   emptyState: {
     title: "Le premier drop arrive",
     description:
@@ -280,16 +323,33 @@ export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
   },
 };
 
+const SECTION_SOURCES = new Set<HomepageSectionSource>(["all", "clothing", "nutrition", "category", "collection"]);
+
 export async function getHomepageSettings(): Promise<HomepageSettings> {
   const db = createServiceClient();
   const { data } = await db.from("settings").select("value").eq("key", "homepage_sections").maybeSingle();
-  const value = data?.value as Partial<HomepageSettings> | null;
+  const value = data?.value as (Partial<HomepageSettings> & { sections?: Partial<HomepageProductSection>[] }) | null;
   if (!value) return DEFAULT_HOMEPAGE_SETTINGS;
 
+  // Absence de liste (ancien format à sections fixes, ou rien du tout) :
+  // on repart de la liste par défaut plutôt que de deviner une migration.
+  const sections =
+    Array.isArray(value.sections) && value.sections.length > 0
+      ? value.sections.map((s, i) => ({
+          id: s.id || `section-${i}`,
+          enabled: s.enabled ?? true,
+          title: s.title ?? "",
+          description: s.description ?? "",
+          limit: s.limit && s.limit > 0 ? s.limit : 8,
+          source: s.source && SECTION_SOURCES.has(s.source) ? s.source : "all",
+          sourceSlug: s.sourceSlug ?? "",
+          href: s.href ?? "",
+          hrefLabel: s.hrefLabel ?? "Voir tout",
+        }))
+      : DEFAULT_HOMEPAGE_SECTIONS;
+
   return {
-    drop: { ...DEFAULT_HOMEPAGE_SETTINGS.drop, ...value.drop },
-    clothing: { ...DEFAULT_HOMEPAGE_SETTINGS.clothing, ...value.clothing },
-    nutrition: { ...DEFAULT_HOMEPAGE_SETTINGS.nutrition, ...value.nutrition },
+    sections,
     emptyState: { ...DEFAULT_HOMEPAGE_SETTINGS.emptyState, ...value.emptyState },
     membersCta: { ...DEFAULT_HOMEPAGE_SETTINGS.membersCta, ...value.membersCta },
   };

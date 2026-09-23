@@ -5,7 +5,16 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/rbac";
-import type { Announcement, AnnouncementMessage, CountdownEvent, HeroSlide, UniverseTile } from "@/modules/content/settings";
+import type {
+  Announcement,
+  AnnouncementMessage,
+  CountdownEvent,
+  HeroSlide,
+  HomepageProductSection,
+  HomepageSectionSource,
+  HomepageSettings,
+  UniverseTile,
+} from "@/modules/content/settings";
 import { getAnnouncement, getCountdowns, getHeroSlides, getHomepageSettings, getUniverseTiles } from "@/modules/content/settings";
 
 const slideSchema = z.object({
@@ -344,39 +353,100 @@ export async function moveUniverseTileAction(id: string, direction: "up" | "down
 }
 
 /* ------------------------------------------------------------------ */
-/* Sections de la page d'accueil                                        */
+/* Sections de la page d'accueil — liste ajoutable/supprimable          */
 /* ------------------------------------------------------------------ */
 
-export async function updateHomepageSectionsAction(formData: FormData) {
+async function saveHomepage(patch: Partial<HomepageSettings>) {
+  const current = await getHomepageSettings();
+  const db = createServiceClient();
+  await db.from("settings").upsert({ key: "homepage_sections", value: { ...current, ...patch } });
+  revalidateStorefront();
+}
+
+const sectionStr = (formData: FormData, name: string, fallback: string, max: number) =>
+  String(formData.get(name) ?? fallback).slice(0, max);
+
+function sectionSource(formData: FormData, fallback: HomepageSectionSource): HomepageSectionSource {
+  const raw = String(formData.get("source") ?? fallback);
+  return raw === "all" || raw === "clothing" || raw === "nutrition" || raw === "category" || raw === "collection"
+    ? raw
+    : fallback;
+}
+
+export async function addHomepageSectionAction() {
   await requirePermission("content:write");
   const current = await getHomepageSettings();
-
-  const str = (name: string, fallback: string, max: number) =>
-    String(formData.get(name) ?? fallback).slice(0, max);
-  const limit = (name: string, fallback: number) => {
-    const raw = Number(formData.get(name));
-    return Number.isFinite(raw) && raw > 0 ? Math.min(24, Math.round(raw)) : fallback;
+  const section: HomepageProductSection = {
+    id: crypto.randomUUID(),
+    enabled: true,
+    title: "Nouvelle section",
+    description: "",
+    limit: 8,
+    source: "all",
+    sourceSlug: "",
+    href: "/shop",
+    hrefLabel: "Voir tout",
   };
+  await saveHomepage({ sections: [...current.sections, section] });
+}
 
-  const value = {
-    drop: {
-      enabled: formData.get("dropEnabled") === "on",
-      title: str("dropTitle", current.drop.title, 80),
-      description: str("dropDescription", current.drop.description, 160),
-      limit: limit("dropLimit", current.drop.limit),
-    },
-    clothing: {
-      enabled: formData.get("clothingEnabled") === "on",
-      title: str("clothingTitle", current.clothing.title, 80),
-      description: str("clothingDescription", current.clothing.description, 160),
-      limit: limit("clothingLimit", current.clothing.limit),
-    },
-    nutrition: {
-      enabled: formData.get("nutritionEnabled") === "on",
-      title: str("nutritionTitle", current.nutrition.title, 80),
-      description: str("nutritionDescription", current.nutrition.description, 160),
-      limit: limit("nutritionLimit", current.nutrition.limit),
-    },
+export async function updateHomepageSectionAction(formData: FormData) {
+  await requirePermission("content:write");
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  const current = await getHomepageSettings();
+
+  const raw = Number(formData.get("limit"));
+  const limit = Number.isFinite(raw) && raw > 0 ? Math.min(24, Math.round(raw)) : 8;
+
+  await saveHomepage({
+    sections: current.sections.map((section) =>
+      section.id === id
+        ? {
+            ...section,
+            enabled: formData.get("enabled") === "on",
+            title: sectionStr(formData, "title", section.title, 80),
+            description: sectionStr(formData, "description", section.description, 160),
+            limit,
+            source: sectionSource(formData, section.source),
+            sourceSlug: sectionStr(formData, "sourceSlug", section.sourceSlug, 120).trim(),
+            href: sectionStr(formData, "href", section.href, 300),
+            hrefLabel: sectionStr(formData, "hrefLabel", section.hrefLabel, 40),
+          }
+        : section
+    ),
+  });
+}
+
+export async function deleteHomepageSectionAction(id: string) {
+  await requirePermission("content:write");
+  const current = await getHomepageSettings();
+  await saveHomepage({ sections: current.sections.filter((section) => section.id !== id) });
+}
+
+export async function moveHomepageSectionAction(id: string, direction: "up" | "down") {
+  await requirePermission("content:write");
+  const current = await getHomepageSettings();
+  const step = direction === "up" ? -1 : 1;
+  const index = current.sections.findIndex((section) => section.id === id);
+  const target = index + step;
+  if (index === -1 || target < 0 || target >= current.sections.length) return;
+
+  const next = [...current.sections];
+  [next[index], next[target]] = [next[target], next[index]];
+  await saveHomepage({ sections: next });
+}
+
+/* ------------------------------------------------------------------ */
+/* Catalogue vide et bloc « Rejoins le mouvement »                      */
+/* ------------------------------------------------------------------ */
+
+export async function updateHomepageEmptyStateAction(formData: FormData) {
+  await requirePermission("content:write");
+  const current = await getHomepageSettings();
+  const str = (name: string, fallback: string, max: number) => sectionStr(formData, name, fallback, max);
+
+  await saveHomepage({
     emptyState: {
       title: str("emptyTitle", current.emptyState.title, 80),
       description: str("emptyDescription", current.emptyState.description, 300),
@@ -385,6 +455,15 @@ export async function updateHomepageSectionsAction(formData: FormData) {
       secondaryLabel: str("emptySecondaryLabel", current.emptyState.secondaryLabel, 40),
       secondaryHref: str("emptySecondaryHref", current.emptyState.secondaryHref, 300),
     },
+  });
+}
+
+export async function updateHomepageMembersCtaAction(formData: FormData) {
+  await requirePermission("content:write");
+  const current = await getHomepageSettings();
+  const str = (name: string, fallback: string, max: number) => sectionStr(formData, name, fallback, max);
+
+  await saveHomepage({
     membersCta: {
       enabled: formData.get("membersCtaEnabled") === "on",
       title: str("membersCtaTitle", current.membersCta.title, 80),
@@ -392,10 +471,5 @@ export async function updateHomepageSectionsAction(formData: FormData) {
       buttonLabel: str("membersCtaButtonLabel", current.membersCta.buttonLabel, 40),
       buttonHref: str("membersCtaButtonHref", current.membersCta.buttonHref, 300),
     },
-  };
-
-  const db = createServiceClient();
-  await db.from("settings").upsert({ key: "homepage_sections", value });
-  revalidateStorefront();
-  back("ok");
+  });
 }
