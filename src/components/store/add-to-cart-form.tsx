@@ -16,6 +16,47 @@ const FORM_ID = "pdp-add-to-cart";
 /** En dessous, on affiche le stock restant : une vraie information, pas un artifice. */
 const LOW_STOCK = 5;
 
+type ParsedAmount = { qty: number; unit: "g" | "ml" | "count" };
+
+/** Lit une quantité dans le texte d'une valeur d'option (« 500g », « 1Kg », « 30 gélules »…). */
+function parseAmount(text: string): ParsedAmount | null {
+  const match = text.trim().match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|l|ml|cl)?/i);
+  if (!match) return null;
+  const qty = parseFloat(match[1].replace(",", "."));
+  if (!Number.isFinite(qty) || qty <= 0) return null;
+  const unit = (match[2] ?? "").toLowerCase();
+  if (unit === "kg") return { qty: qty * 1000, unit: "g" };
+  if (unit === "g") return { qty, unit: "g" };
+  if (unit === "l") return { qty: qty * 1000, unit: "ml" };
+  if (unit === "ml") return { qty, unit: "ml" };
+  if (unit === "cl") return { qty: qty * 10, unit: "ml" };
+  return { qty, unit: "count" };
+}
+
+/**
+ * Économie au gramme/millilitre/unité d'une valeur par rapport à la plus
+ * petite quantité du même groupe (1 kg moins cher au gramme que 500 g, par
+ * exemple). Calculé depuis le texte de l'option et le prix réel des variantes
+ * — aucun badge si les valeurs ne s'y prêtent pas.
+ */
+function computeSavings(pricesById: Record<string, number>, parsedById: Record<string, ParsedAmount>) {
+  const ids = Object.keys(pricesById).filter((id) => parsedById[id]);
+  if (ids.length < 2) return {} as Record<string, number>;
+  const unit = parsedById[ids[0]].unit;
+  if (!ids.every((id) => parsedById[id].unit === unit)) return {} as Record<string, number>;
+
+  const unitPrices = ids.map((id) => ({ id, qty: parsedById[id].qty, unitPrice: pricesById[id] / parsedById[id].qty }));
+  const reference = unitPrices.reduce((min, cur) => (cur.qty < min.qty ? cur : min), unitPrices[0]);
+
+  const savings: Record<string, number> = {};
+  for (const entry of unitPrices) {
+    if (entry.id === reference.id) continue;
+    const pct = Math.round((1 - entry.unitPrice / reference.unitPrice) * 100);
+    if (pct > 0) savings[entry.id] = pct;
+  }
+  return savings;
+}
+
 export function AddToCartForm({ product, shippingNote }: { product: ProductDetail; shippingNote: string }) {
   const [selection, setSelection] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
@@ -107,72 +148,51 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
       </div>
 
       {product.options.map((option) => {
-        const selectedLabel = option.values.find((v) => v.id === selection[option.id])?.value;
-        // Beaucoup de valeurs (parfums…) : la liste se replie derrière la
-        // sélection courante plutôt que d'envahir la page d'un mur de pastilles.
+        // Beaucoup de valeurs (parfums…) : une vraie liste déroulante native
+        // plutôt qu'un mur de pastilles.
         const collapsible = option.values.length > 6;
 
-        const grid = (
-          <div className="flex flex-wrap gap-2">
-            {option.values.map((value) => {
-              const isSelected = selection[option.id] === value.id;
-              const variant = findVariant({ ...selection, [option.id]: value.id });
-              const soldOut = !variant || (variant.availableStock <= 0 && !variant.allowPreorder) || variant.priceCents <= 0;
-              return (
-                <button
-                  key={value.id}
-                  type="button"
-                  disabled={!variant}
-                  onClick={() => setSelection((prev) => ({ ...prev, [option.id]: value.id }))}
-                  className={cn(
-                    "nxt-focus relative min-w-14 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition",
-                    isSelected ? "border-ink bg-paper ring-1 ring-ink" : "border-line hover:border-ink",
-                    soldOut && "text-muted line-through decoration-muted/60",
-                    !variant && "cursor-not-allowed opacity-30"
-                  )}
-                >
-                  <span className="block">{value.value}</span>
-                  {pricesDiffer && variant && variant.priceCents > 0 && (
-                    <span className="mt-0.5 block text-xs font-normal text-muted no-underline">
-                      {formatMoney(variant.priceCents)}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        );
+        // Économie au gramme/à l'unité (ex. 1 kg moins cher que 2×500 g),
+        // affichée en badge sur les tuiles de quantité/format uniquement.
+        const pricesById: Record<string, number> = {};
+        const parsedById: Record<string, ParsedAmount> = {};
+        if (!collapsible) {
+          for (const value of option.values) {
+            const variant = findVariant({ ...selection, [option.id]: value.id });
+            if (variant && variant.priceCents > 0) {
+              pricesById[value.id] = variant.priceCents;
+              const parsed = parseAmount(value.value);
+              if (parsed) parsedById[value.id] = parsed;
+            }
+          }
+        }
+        const savings = computeSavings(pricesById, parsedById);
 
         if (collapsible) {
-          // Beaucoup de choix : une vraie liste déroulante et défilante
-          // (rendu natif du navigateur) plutôt qu'un mur de pastilles.
           return (
             <div key={option.id}>
-              <label className="mb-2.5 block text-sm" htmlFor={`option-${option.id}`}>
-                <span className="font-semibold">{option.name}</span>
-                <span className="text-muted"> : {selectedLabel}</span>
+              <label className="mb-2.5 block text-sm font-semibold" htmlFor={`option-${option.id}`}>
+                {option.name}
               </label>
               <div className="relative">
                 <select
                   id={`option-${option.id}`}
                   value={selection[option.id]}
                   onChange={(e) => setSelection((prev) => ({ ...prev, [option.id]: e.target.value }))}
-                  className="nxt-focus w-full appearance-none rounded-xl border border-line bg-paper px-4 py-3.5 pr-10 text-sm font-semibold"
+                  className="nxt-focus w-full appearance-none rounded-2xl border border-line bg-paper px-5 py-5 pr-12 text-base font-semibold"
                 >
                   {option.values.map((value) => {
                     const variant = findVariant({ ...selection, [option.id]: value.id });
                     const soldOut = !variant || (variant.availableStock <= 0 && !variant.allowPreorder) || variant.priceCents <= 0;
-                    const price = pricesDiffer && variant && variant.priceCents > 0 ? ` — ${formatMoney(variant.priceCents)}` : "";
                     return (
                       <option key={value.id} value={value.id} disabled={!variant}>
                         {value.value}
-                        {price}
                         {soldOut ? " (épuisé)" : ""}
                       </option>
                     );
                   })}
                 </select>
-                <ChevronDown size={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted" />
+                <ChevronDown size={20} className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-muted" />
               </div>
             </div>
           );
@@ -180,11 +200,40 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
 
         return (
           <fieldset key={option.id}>
-            <legend className="mb-2.5 text-sm">
-              <span className="font-semibold">{option.name}</span>
-              <span className="text-muted"> : {selectedLabel}</span>
-            </legend>
-            {grid}
+            <legend className="mb-2.5 text-sm font-semibold">{option.name}</legend>
+            <div className="flex flex-wrap gap-2">
+              {option.values.map((value) => {
+                const isSelected = selection[option.id] === value.id;
+                const variant = findVariant({ ...selection, [option.id]: value.id });
+                const soldOut = !variant || (variant.availableStock <= 0 && !variant.allowPreorder) || variant.priceCents <= 0;
+                return (
+                  <button
+                    key={value.id}
+                    type="button"
+                    disabled={!variant}
+                    onClick={() => setSelection((prev) => ({ ...prev, [option.id]: value.id }))}
+                    className={cn(
+                      "nxt-focus relative min-w-14 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition",
+                      isSelected ? "border-ink bg-paper ring-1 ring-ink" : "border-line hover:border-ink",
+                      soldOut && "text-muted line-through decoration-muted/60",
+                      !variant && "cursor-not-allowed opacity-30"
+                    )}
+                  >
+                    {savings[value.id] && (
+                      <span className="absolute -top-2.5 right-2 rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-paper">
+                        -{savings[value.id]}%
+                      </span>
+                    )}
+                    <span className="block">{value.value}</span>
+                    {pricesDiffer && variant && variant.priceCents > 0 && (
+                      <span className="mt-0.5 block text-xs font-normal text-muted no-underline">
+                        {formatMoney(variant.priceCents)}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </fieldset>
         );
       })}
