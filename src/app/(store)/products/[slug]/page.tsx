@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Check, ChevronRight, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { notFoundOrRedirect } from "@/lib/seo/redirects";
 import { AddToCartForm } from "@/components/store/add-to-cart-form";
+import { Badge } from "@/components/ui/badge";
 import { CrossSell } from "@/components/store/cross-sell";
 import { DeliveryEstimate } from "@/components/store/delivery-estimate";
 import { ProductGallery } from "@/components/store/product-gallery";
@@ -94,6 +95,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     shipping.freeThresholdCents > 0 ? `Livraison offerte dès ${formatMoney(shipping.freeThresholdCents)}` : null;
   const returnsDays = shipping.returnsPolicy.match(/(\d+)\s*jours/)?.[1];
   const universe = product.kind === "nutrition" ? "Nutrition" : "Clothing";
+  // Vraie donnée produit, pas une promesse en l'air : y a-t-il au moins une variante en stock ?
+  const shipsNow = product.variants.some((v) => v.availableStock > 0);
 
   return (
     <div className="pb-20">
@@ -121,131 +124,152 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         }))}
       />
 
-      <SplitPanes
-        left={
-          <div className="px-4 pt-4 md:px-6 lg:py-6 lg:pl-10 lg:pr-4">
-            <ProductGallery images={product.images} name={product.name} />
-          </div>
-        }
-        right={
-          <div className="px-4 pt-6 md:px-6 lg:px-12 lg:pb-12 lg:pt-8 xl:px-16">
-            <div className="mx-auto flex max-w-[480px] flex-col gap-7">
-              <nav aria-label="Fil d'Ariane" className="-mb-3 flex items-center gap-1 text-xs text-muted">
-                <Link href="/" className="hover:text-ink">
-                  Accueil
-                </Link>
+      {/* Vitrine sombre autour d'une carte blanche : registre ESN. */}
+      <section className="bg-ink pb-10 pt-5 text-paper md:pb-16 md:pt-7">
+        <div className="nxt-container">
+          <nav aria-label="Fil d'Ariane" className="mb-5 flex items-center gap-1 text-xs text-paper/55">
+            <Link href="/" className="hover:text-paper">
+              Accueil
+            </Link>
+            <ChevronRight size={12} />
+            <Link href="/shop" className="hover:text-paper">
+              Shop
+            </Link>
+            {product.categoryName && product.categorySlug && (
+              <>
                 <ChevronRight size={12} />
-                <Link href="/shop" className="hover:text-ink">
-                  Shop
+                <Link href={`/shop/${product.categorySlug}`} className="hover:text-paper">
+                  {product.categoryName}
                 </Link>
-                {product.categoryName && product.categorySlug && (
-                  <>
-                    <ChevronRight size={12} />
-                    <Link href={`/shop/${product.categorySlug}`} className="hover:text-ink">
-                      {product.categoryName}
-                    </Link>
-                  </>
-                )}
-              </nav>
+              </>
+            )}
+          </nav>
 
-              <header>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-                  {universe}
-                  {product.categoryName ? ` · ${product.categoryName}` : ""}
-                </p>
-                <h1 className="text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">{product.name}</h1>
-
-                {benefits.length > 0 && (
-                  <ul className="mt-5 flex flex-col gap-2">
-                    {benefits.map((benefit) => (
-                      <li key={benefit} className="flex items-start gap-2.5 text-sm">
-                        <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-ink text-paper">
-                          <Check size={11} strokeWidth={3} />
-                        </span>
-                        {benefit}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {benefits.length === 0 && body && (
-                  <p className="mt-4 text-sm leading-relaxed text-ink/75">
-                    <span className="line-clamp-3">{body}</span>
-                    <a
-                      href="#description"
-                      className="mt-1 inline-block font-semibold text-ink underline underline-offset-4"
-                    >
-                      Lire la suite
-                    </a>
-                  </p>
-                )}
-              </header>
-
-              <AddToCartForm
-                product={product}
-                shippingNote={freeShipping ?? `Livraison ${formatMoney(shipping.standardCents)}`}
-              />
-
-              {preorder && (
-                <PreorderProgress
-                  name={preorder.name}
-                  reservedUnits={preorder.reserved_units}
-                  goalUnits={preorder.goal_units}
-                  endsAt={preorder.ends_at}
-                />
-              )}
-
-              {/* Réassurance : tout provient d'Admin → Livraison, rien d'inventé. */}
-              <ul className="flex flex-col gap-3 rounded-2xl bg-bone p-5 text-sm">
-                <li className="flex items-start gap-3">
-                  <Truck size={18} className="mt-0.5 shrink-0" />
-                  <span>
-                    <DeliveryEstimate delay={shipping.standardDelay} />
-                    {freeShipping && <span className="block text-xs text-muted">{freeShipping}</span>}
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <RotateCcw size={18} className="mt-0.5 shrink-0" />
-                  <span>{returnsDays ? `Retours acceptés sous ${returnsDays} jours` : "Retours acceptés"}</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <ShieldCheck size={18} className="mt-0.5 shrink-0" />
-                  <span>Paiement 100 % sécurisé</span>
-                </li>
-              </ul>
-
-              <CrossSell items={crossSell} />
-
-              <div className="border-t border-line">
-                {body && (
-                  <Accordion id="description" title="Description" defaultOpen>
-                    <p className="whitespace-pre-line">{body}</p>
-                  </Accordion>
-                )}
-                <Accordion title="Livraison & retours">
-                  <ul className="flex flex-col gap-1.5">
-                    <li>
-                      Standard — {shipping.standardDelay} · {formatMoney(shipping.standardCents)}
-                    </li>
-                    {shipping.expressEnabled && (
-                      <li>
-                        Express — {shipping.expressDelay} · {formatMoney(shipping.expressCents)}
-                      </li>
-                    )}
-                    {freeShipping && <li>{freeShipping} (livraison standard)</li>}
-                    {shipping.carriers.length > 0 && <li>Transporteurs : {shipping.carriers.join(", ")}</li>}
-                  </ul>
-                  <p className="mt-3">{shipping.returnsPolicy}</p>
-                </Accordion>
-                <ShareButton title={product.name} />
+          <SplitPanes
+            left={
+              <div className="pb-8 lg:pb-6">
+                <ProductGallery images={product.images} name={product.name} />
               </div>
-            </div>
-          </div>
-        }
-      />
+            }
+            right={
+              <div className="flex flex-col gap-8 pb-8 lg:pb-6 lg:pl-8">
+                <div className="rounded-[28px] bg-paper p-6 text-ink shadow-xl md:p-8">
+                  <div className="mx-auto flex max-w-[480px] flex-col gap-7">
+                    <header>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+                        {universe}
+                        {product.categoryName ? ` · ${product.categoryName}` : ""}
+                      </p>
+                      <h1 className="text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">
+                        {product.name}
+                      </h1>
+                      {product.isFeatured && (
+                        <Badge variant="ink" className="mt-3">
+                          Meilleure vente
+                        </Badge>
+                      )}
+
+                      {benefits.length > 0 && (
+                        <ul className="mt-5 flex flex-col gap-2">
+                          {benefits.map((benefit) => (
+                            <li key={benefit} className="flex items-start gap-2.5 text-sm">
+                              <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-ink text-paper">
+                                <Check size={11} strokeWidth={3} />
+                              </span>
+                              {benefit}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {benefits.length === 0 && body && (
+                        <p className="mt-4 text-sm leading-relaxed text-ink/75">
+                          <span className="line-clamp-3">{body}</span>
+                          <a
+                            href="#description"
+                            className="mt-1 inline-block font-semibold text-ink underline underline-offset-4"
+                          >
+                            Lire la suite
+                          </a>
+                        </p>
+                      )}
+                    </header>
+
+                    <AddToCartForm
+                      product={product}
+                      shippingNote={freeShipping ?? `Livraison ${formatMoney(shipping.standardCents)}`}
+                    />
+
+                    {preorder && (
+                      <PreorderProgress
+                        name={preorder.name}
+                        reservedUnits={preorder.reserved_units}
+                        goalUnits={preorder.goal_units}
+                        endsAt={preorder.ends_at}
+                      />
+                    )}
+
+                    {/* Réassurance : tout provient d'Admin → Livraison, rien d'inventé. */}
+                    <div className="rounded-2xl bg-bone p-5 text-sm">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="flex items-start gap-2.5">
+                          <Truck size={18} className="mt-0.5 shrink-0" />
+                          <span className="font-semibold">
+                            {shipsNow ? "Disponible immédiatement" : "Sur précommande"}
+                          </span>
+                        </div>
+                        <div className="flex items-start gap-2.5">
+                          <ShieldCheck size={18} className="mt-0.5 shrink-0" />
+                          <span className="font-semibold">Paiement sécurisé</span>
+                        </div>
+                      </div>
+                      <div className="mt-4 flex flex-col gap-1.5 border-t border-line pt-4 text-ink/80">
+                        <p>
+                          <DeliveryEstimate delay={shipping.standardDelay} />
+                          {freeShipping && <span className="block text-xs text-muted">{freeShipping}</span>}
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <RotateCcw size={14} className="shrink-0" />
+                          {returnsDays ? `Retours acceptés sous ${returnsDays} jours` : "Retours acceptés"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-line">
+                      {body && (
+                        <Accordion id="description" title="Description" defaultOpen>
+                          <p className="whitespace-pre-line">{body}</p>
+                        </Accordion>
+                      )}
+                      <Accordion title="Livraison & retours">
+                        <ul className="flex flex-col gap-1.5">
+                          <li>
+                            Standard — {shipping.standardDelay} · {formatMoney(shipping.standardCents)}
+                          </li>
+                          {shipping.expressEnabled && (
+                            <li>
+                              Express — {shipping.expressDelay} · {formatMoney(shipping.expressCents)}
+                            </li>
+                          )}
+                          {freeShipping && <li>{freeShipping} (livraison standard)</li>}
+                          {shipping.carriers.length > 0 && <li>Transporteurs : {shipping.carriers.join(", ")}</li>}
+                        </ul>
+                        <p className="mt-3">{shipping.returnsPolicy}</p>
+                      </Accordion>
+                      <ShareButton title={product.name} />
+                    </div>
+                  </div>
+                </div>
+
+                <CrossSell items={crossSell} />
+              </div>
+            }
+          />
+        </div>
+      </section>
 
       {alsoLike.length > 0 && (
-        <section className="nxt-container mt-20">
+        <section className="nxt-container mt-16">
           <h2 className="mb-6 text-2xl font-extrabold tracking-tight">Tu aimeras aussi</h2>
           <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
             {alsoLike.map((p) => (

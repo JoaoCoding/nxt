@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useActionState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Minus, Plus } from "lucide-react";
+import { ChevronDown, Minus, Plus } from "lucide-react";
 import { addToCartAction, type CartActionState } from "@/modules/cart/actions";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
@@ -106,12 +106,13 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
         {!isUnpriced && <p className="mt-1 text-xs text-muted">TVA incluse · {shippingNote}</p>}
       </div>
 
-      {product.options.map((option) => (
-        <fieldset key={option.id}>
-          <legend className="mb-2.5 text-sm">
-            <span className="font-semibold">{option.name}</span>
-            <span className="text-muted"> : {option.values.find((v) => v.id === selection[option.id])?.value}</span>
-          </legend>
+      {product.options.map((option) => {
+        const selectedLabel = option.values.find((v) => v.id === selection[option.id])?.value;
+        // Beaucoup de valeurs (parfums…) : la liste se replie derrière la
+        // sélection courante plutôt que d'envahir la page d'un mur de pastilles.
+        const collapsible = option.values.length > 6;
+
+        const grid = (
           <div className="flex flex-wrap gap-2">
             {option.values.map((value) => {
               const isSelected = selection[option.id] === value.id;
@@ -140,8 +141,36 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
               );
             })}
           </div>
-        </fieldset>
-      ))}
+        );
+
+        if (collapsible) {
+          return (
+            <details key={option.id} className="group rounded-xl border border-line">
+              <summary className="nxt-focus flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                <span className="text-sm">
+                  <span className="font-semibold">{option.name}</span>
+                  <span className="text-muted"> : {selectedLabel}</span>
+                </span>
+                <span className="flex items-center gap-2 text-xs text-muted">
+                  {option.values.length} choix
+                  <ChevronDown size={16} className="transition-transform duration-200 group-open:rotate-180" />
+                </span>
+              </summary>
+              <div className="px-4 pb-4">{grid}</div>
+            </details>
+          );
+        }
+
+        return (
+          <fieldset key={option.id}>
+            <legend className="mb-2.5 text-sm">
+              <span className="font-semibold">{option.name}</span>
+              <span className="text-muted"> : {selectedLabel}</span>
+            </legend>
+            {grid}
+          </fieldset>
+        );
+      })}
 
       {/* Disponibilité */}
       {!isUnpriced && selectedVariant && (

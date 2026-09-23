@@ -9,7 +9,10 @@ import { formatMoney } from "@/lib/money";
 import { useCartUI } from "./cart-ui";
 import type { CrossSellItem } from "@/modules/catalog/queries";
 
-/** « Souvent achetés ensemble » : ajout en un clic, puis ouverture du panier. */
+/**
+ * « Souvent achetés ensemble » : une carte blanche par produit posée sur le
+ * fond noir de la fiche, ajout en un clic puis ouverture du panier.
+ */
 export function CrossSell({ items }: { items: CrossSellItem[] }) {
   const cartUI = useCartUI();
   const [pending, startTransition] = useTransition();
@@ -27,16 +30,16 @@ export function CrossSell({ items }: { items: CrossSellItem[] }) {
   }
 
   return (
-    <section className="rounded-2xl border border-line p-4">
-      <h2 className="mb-3 text-sm font-bold">Complète ta commande</h2>
-      <ul className="divide-y divide-line">
+    <section>
+      <h2 className="mb-4 text-lg font-bold text-paper">Souvent achetés ensemble</h2>
+      <ul className="flex flex-col gap-2.5">
         {items.map((item) => (
-          <li key={item.variantId} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-            <Link href={`/products/${item.slug}`} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-bone">
+          <li key={item.variantId} className="flex items-center gap-3 rounded-2xl bg-paper p-3 shadow-sm">
+            <Link href={`/products/${item.slug}`} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-bone">
               {item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="56px" className="object-cover" />}
             </Link>
             <div className="min-w-0 flex-1">
-              <Link href={`/products/${item.slug}`} className="block truncate text-sm font-semibold hover:underline">
+              <Link href={`/products/${item.slug}`} className="block truncate text-sm font-semibold text-ink hover:underline">
                 {item.name}
               </Link>
               <p className="text-xs text-muted">

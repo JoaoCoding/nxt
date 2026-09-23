@@ -3,79 +3,117 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type GalleryImage = { id: string; url: string; alt: string };
 
 /**
- * Galerie produit façon Gymshark.
- * - Desktop : grille de vignettes dans sa propre colonne défilante (cf. SplitPanes).
- * - Mobile : carrousel glissable au doigt (scroll-snap natif).
- * Un clic ouvre la visionneuse plein écran.
+ * Galerie produit posée sur le fond noir de la fiche : un rail de vignettes
+ * à gauche, une grande photo à droite qui change au clic (registre ESN).
+ * Sur mobile, carrousel bord à bord glissable au doigt. Un clic sur la
+ * grande photo ouvre la visionneuse plein écran.
  */
 export function ProductGallery({ images, name }: { images: GalleryImage[]; name: string }) {
   const gallery = images.filter((i) => i.url);
+  const [active, setActive] = useState(0);
   const [zoomAt, setZoomAt] = useState<number | null>(null);
   const closeZoom = useCallback(() => setZoomAt(null), []);
 
   if (gallery.length === 0) {
     return (
-      <div className="flex aspect-[4/5] items-center justify-center bg-bone nxt-display text-2xl text-muted">NXT</div>
+      <div className="flex aspect-square items-center justify-center rounded-2xl bg-bone nxt-display text-2xl text-muted">
+        NXT
+      </div>
     );
   }
 
   return (
     <>
       <MobileCarousel images={gallery} name={name} onZoom={setZoomAt} />
-      <DesktopGrid images={gallery} name={name} onZoom={setZoomAt} />
+      <DesktopHero images={gallery} name={name} active={active} onActive={setActive} onZoom={setZoomAt} />
       {zoomAt !== null && <Lightbox images={gallery} name={name} start={zoomAt} onClose={closeZoom} />}
     </>
   );
 }
 
-/**
- * Grille de 2 colonnes à vignettes carrées. Avec un nombre impair de photos,
- * la première prend toute la largeur (en paysage) pour ne pas laisser de trou.
- */
-function isWide(index: number, total: number) {
-  return index === 0 && total % 2 === 1;
-}
+const PHOTO = "object-contain p-[8%] mix-blend-multiply";
 
-/**
- * Le produit est affiché en entier (`object-contain` + marge) plutôt que
- * recadré, et `mix-blend-multiply` fond le fond blanc des photos dans le gris
- * de la vignette.
- */
-const PHOTO = "object-contain p-[9%] mix-blend-multiply";
+function DesktopHero({
+  images,
+  name,
+  active,
+  onActive,
+  onZoom,
+}: {
+  images: GalleryImage[];
+  name: string;
+  active: number;
+  onActive: (i: number) => void;
+  onZoom: (i: number) => void;
+}) {
+  const many = images.length > 1;
 
-function DesktopGrid({ images, name, onZoom }: { images: GalleryImage[]; name: string; onZoom: (i: number) => void }) {
   return (
-    <div className="hidden grid-cols-2 gap-3 lg:grid">
-      {images.map((img, i) => {
-        const wide = isWide(i, images.length);
-        return (
-          <button
-            key={img.id}
-            type="button"
-            onClick={() => onZoom(i)}
-            aria-label={`Agrandir l'image ${i + 1}`}
-            className={cn(
-              "nxt-focus relative block cursor-zoom-in overflow-hidden rounded-xl bg-bone",
-              wide ? "col-span-2 aspect-[4/3]" : "aspect-square"
-            )}
-          >
-            <Image
-              src={img.url}
-              alt={img.alt || name}
-              fill
-              priority={i < 2}
-              sizes={wide ? "50vw" : "25vw"}
-              className={cn(PHOTO, "transition-transform duration-500 hover:scale-[1.03]")}
-            />
-          </button>
-        );
-      })}
+    <div className="hidden gap-3 lg:flex">
+      {many && (
+        <div className="flex max-h-[560px] w-16 shrink-0 flex-col gap-2.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {images.map((img, i) => (
+            <button
+              key={img.id}
+              type="button"
+              onClick={() => onActive(i)}
+              aria-label={`Voir l'image ${i + 1}`}
+              aria-current={active === i}
+              className={cn(
+                "nxt-focus relative aspect-square w-full shrink-0 overflow-hidden rounded-lg bg-bone transition",
+                active === i ? "ring-2 ring-paper" : "opacity-60 hover:opacity-100"
+              )}
+            >
+              <Image src={img.url} alt="" fill sizes="64px" className={PHOTO} />
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="group relative flex-1">
+        <button
+          type="button"
+          onClick={() => onZoom(active)}
+          aria-label="Agrandir l'image"
+          className="nxt-focus relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-2xl bg-bone"
+        >
+          <Image
+            src={images[active].url}
+            alt={images[active].alt || name}
+            fill
+            priority
+            sizes="55vw"
+            className={PHOTO}
+          />
+        </button>
+
+        {many && (
+          <>
+            <button
+              type="button"
+              onClick={() => onActive((active - 1 + images.length) % images.length)}
+              aria-label="Image précédente"
+              className="nxt-focus absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-paper opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onActive((active + 1) % images.length)}
+              aria-label="Image suivante"
+              className="nxt-focus absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-paper opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -96,7 +134,7 @@ function MobileCarousel({ images, name, onZoom }: { images: GalleryImage[]; name
       <div
         ref={trackRef}
         onScroll={onScroll}
-        className="flex aspect-square snap-x rounded-xl snap-mandatory overflow-x-auto bg-bone [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex aspect-square snap-x snap-mandatory overflow-x-auto rounded-2xl bg-bone [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {images.map((img, i) => (
           <button
@@ -116,11 +154,11 @@ function MobileCarousel({ images, name, onZoom }: { images: GalleryImage[]; name
             {images.map((img, i) => (
               <span
                 key={img.id}
-                className={cn("h-1.5 rounded-full transition-all", active === i ? "w-5 bg-ink" : "w-1.5 bg-ink/25")}
+                className={cn("h-1.5 rounded-full transition-all", active === i ? "w-5 bg-paper" : "w-1.5 bg-paper/40")}
               />
             ))}
           </div>
-          <span className="absolute right-4 top-4 rounded-full bg-paper/90 px-2.5 py-1 text-[11px] font-semibold tabular-nums">
+          <span className="absolute right-4 top-4 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-paper">
             {active + 1} / {images.length}
           </span>
         </>
