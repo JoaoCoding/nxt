@@ -37,7 +37,9 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
   );
 }
 
-const PHOTO = "object-contain p-[8%] mix-blend-multiply";
+// L'image remplit tout le cadre arrondi : plus de fond gris qui dépasse
+// autour d'une photo plus petite que sa case.
+const PHOTO = "object-cover";
 
 function DesktopHero({
   images,
