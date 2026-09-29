@@ -6,6 +6,14 @@ export const SITE_DESCRIPTION =
 
 export const DISCOUNT_COOKIE = "nxt_discount_code";
 
+/**
+ * Pourcentage de la remise offerte à l'inscription à la newsletter (popup du
+ * site). Chaque inscrit reçoit son propre code, généré et enregistré dans la
+ * table `discounts` à l'inscription (cf. modules/newsletter/discount.ts) —
+ * pas de code partagé.
+ */
+export const NEWSLETTER_DISCOUNT_PERCENT = 10;
+
 export const SOCIAL_LINKS = {
   instagram: "https://instagram.com/nxt",
   tiktok: "https://tiktok.com/@nxt",
