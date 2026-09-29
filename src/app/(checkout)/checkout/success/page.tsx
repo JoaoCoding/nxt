@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CheckCircle2 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -15,12 +16,12 @@ export const metadata: Metadata = buildMetadata({
 export default async function CheckoutSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ order?: string; session_id?: string }>;
+  searchParams: Promise<{ order?: string; payment_intent?: string }>;
 }) {
-  const { order: orderNumber, session_id: sessionId } = await searchParams;
-  if (!orderNumber || !sessionId) notFound();
+  const { order: orderNumber, payment_intent: paymentIntentId } = await searchParams;
+  if (!orderNumber || !paymentIntentId) notFound();
 
-  const result = await getOrderForConfirmation(orderNumber, sessionId);
+  const result = await getOrderForConfirmation(orderNumber, paymentIntentId);
   if (!result) notFound();
 
   const { order, items } = result;
@@ -29,7 +30,8 @@ export default async function CheckoutSuccessPage({
   return (
     <div className="nxt-container flex flex-col items-center py-16 md:py-24">
       <div className="w-full max-w-xl text-center">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
+        <CheckCircle2 size={40} strokeWidth={1.5} className="mx-auto text-success" />
+        <p className="mb-2 mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
           {isConfirmed ? "Commande confirmée" : "Paiement en cours de confirmation"}
         </p>
         <h1 className="nxt-display text-3xl md:text-4xl">Merci pour votre commande !</h1>
@@ -37,7 +39,7 @@ export default async function CheckoutSuccessPage({
           Commande <strong>{order.order_number}</strong> — un email de confirmation a été envoyé à {order.email}.
         </p>
 
-        <div className="mt-10 border border-line p-6 text-left">
+        <div className="mt-10 rounded-2xl border border-line bg-paper p-6 text-left shadow-sm">
           {items.map((item) => (
             <div key={item.id} className="flex justify-between border-b border-line py-3 text-sm last:border-0">
               <span>

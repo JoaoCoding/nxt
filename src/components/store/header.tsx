@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/constants";
 import { getCurrentCart, getCartItemCount } from "@/modules/cart/service";
@@ -9,9 +10,6 @@ import { MegaMenu } from "./mega-menu";
 
 const SECONDARY_LINKS = [
   { label: "Nouveautés", href: "/new" },
-  { label: "Collections", href: "/collections" },
-  { label: "Performance", href: "/performance" },
-  { label: "About", href: "/about" },
 ] as const;
 
 export async function Header() {
@@ -35,8 +33,8 @@ export async function Header() {
 
       <div className="border-b border-line">
         <div className="nxt-container flex h-16 items-center gap-6 md:h-20">
-          <Link href="/" className="nxt-campaign shrink-0 text-2xl md:text-3xl">
-            {SITE_NAME}
+          <Link href="/" aria-label={SITE_NAME} className="nxt-focus shrink-0">
+            <Image src="/logo.png" alt={SITE_NAME} width={528} height={147} priority className="h-6 w-auto md:h-8" />
           </Link>
 
           <HeaderClient

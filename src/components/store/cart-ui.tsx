@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Minus, Package, Plus, ShoppingBag, X } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
-import { getCartPanelAction, type CartPanelData } from "@/modules/cart/panel";
+import { getCartPanelAction, type CartPanelData, type CartSuggestion } from "@/modules/cart/panel";
 import {
   addToCartAction,
   applyDiscountAction,
@@ -199,7 +199,7 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
                   <ShoppingBag size={36} strokeWidth={1.5} className="mx-auto text-ink" />
                   <p className="nxt-display mt-5 text-2xl">Ton panier est vide.</p>
                   <p className="mt-2 text-sm text-muted">Découvre le premier drop NXT.</p>
-                  <ButtonLink href="/shop" onClick={close} size="lg" className="mt-6 w-full">
+                  <ButtonLink href="/shop" onClick={close} variant="accent" size="lg" className="mt-6 w-full">
                     Vers les produits
                   </ButtonLink>
                 </div>
@@ -210,7 +210,7 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
                       <Link
                         href={`/products/${line.productSlug}`}
                         onClick={close}
-                        className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-bone"
+                        className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-bone"
                       >
                         {line.imageUrl && <Image src={line.imageUrl} alt={line.productName} fill sizes="80px" className="object-cover" />}
                       </Link>
@@ -266,33 +266,7 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
                   <h3 className="nxt-display mb-4 text-lg">Vos favoris à emporter</h3>
                   <div className="-mx-6 flex gap-3 overflow-x-auto px-6 pb-2">
                     {data.suggestions.map((s) => (
-                      <div key={s.productId} className="relative w-56 shrink-0 rounded-xl border border-line p-3">
-                        <div className="flex gap-3">
-                          <Link
-                            href={`/products/${s.slug}`}
-                            onClick={close}
-                            className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-bone"
-                          >
-                            {s.imageUrl && <Image src={s.imageUrl} alt={s.name} fill sizes="56px" className="object-cover" />}
-                          </Link>
-                          <div className="min-w-0 flex-1 pr-8">
-                            <Link href={`/products/${s.slug}`} onClick={close} className="line-clamp-2 text-sm font-semibold hover:underline">
-                              {s.name}
-                            </Link>
-                            {s.variantTitle && <p className="mt-0.5 truncate text-xs text-muted">{s.variantTitle}</p>}
-                            <p className="mt-1.5 text-sm font-bold">{formatMoney(s.priceCents)}</p>
-                            {s.unitNote && <p className="text-[11px] text-muted">{s.unitNote}</p>}
-                          </div>
-                        </div>
-                        <button
-                          disabled={busy || !s.variantId}
-                          onClick={() => s.variantId && quickAdd(s.variantId)}
-                          aria-label={`Ajouter ${s.name} au panier`}
-                          className="nxt-focus absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-ink text-paper transition-transform hover:scale-105 disabled:opacity-40"
-                        >
-                          <Plus size={16} strokeWidth={2.5} />
-                        </button>
-                      </div>
+                      <SuggestionCard key={s.productId} suggestion={s} busy={busy} onAdd={quickAdd} onNavigate={close} />
                     ))}
                   </div>
                 </div>
@@ -334,5 +308,64 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
       {children}
       {typeof document === "undefined" ? null : createPortal(panel, document.body)}
     </CartUIContext.Provider>
+  );
+}
+
+function SuggestionCard({
+  suggestion,
+  busy,
+  onAdd,
+  onNavigate,
+}: {
+  suggestion: CartSuggestion;
+  busy: boolean;
+  onAdd: (variantId: string) => void;
+  onNavigate: () => void;
+}) {
+  const { variants, name, slug } = suggestion;
+  const [selectedId, setSelectedId] = useState(variants[0].id);
+  const selected = variants.find((v) => v.id === selectedId) ?? variants[0];
+
+  return (
+    <div className="w-56 shrink-0 rounded-xl border border-line p-3">
+      <div className="flex gap-3">
+        <Link href={`/products/${slug}`} onClick={onNavigate} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-bone">
+          {selected.imageUrl && <Image src={selected.imageUrl} alt={name} fill sizes="64px" className="object-cover" />}
+        </Link>
+        <div className="min-w-0 flex-1">
+          <Link href={`/products/${slug}`} onClick={onNavigate} className="line-clamp-2 text-sm font-semibold hover:underline">
+            {name}
+          </Link>
+          <p className="mt-1.5 text-sm font-bold">{formatMoney(selected.priceCents)}</p>
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-center gap-2">
+        {variants.length > 1 ? (
+          <select
+            value={selected.id}
+            onChange={(e) => setSelectedId(e.target.value)}
+            aria-label={`Choisir la variante de ${name}`}
+            className="nxt-focus h-9 min-w-0 flex-1 truncate rounded-lg border border-line bg-paper px-2 text-xs"
+          >
+            {variants.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.title ?? name}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <p className="min-w-0 flex-1 truncate text-xs text-muted">{selected.title}</p>
+        )}
+        <button
+          disabled={busy}
+          onClick={() => onAdd(selected.id)}
+          aria-label={`Ajouter ${name}${selected.title ? ` (${selected.title})` : ""} au panier`}
+          className="nxt-focus flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-ink transition-transform hover:scale-105 disabled:opacity-40"
+        >
+          <Plus size={16} strokeWidth={2.5} />
+        </button>
+      </div>
+    </div>
   );
 }

@@ -28,7 +28,7 @@ export function ProductCard({ product }: { product: ProductCardType }) {
 
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
           {isUnavailable && <Badge variant="inverse">Indisponible</Badge>}
-          {!isUnavailable && onSale && <Badge variant="ink">Promo</Badge>}
+          {!isUnavailable && onSale && <Badge variant="accent">Promo</Badge>}
           {product.hasPreorder && <Badge variant="ink">Précommande</Badge>}
           {!isUnavailable && outOfStock && <Badge variant="inverse">Épuisé</Badge>}
         </div>
@@ -37,7 +37,7 @@ export function ProductCard({ product }: { product: ProductCardType }) {
       <div className="mt-3">
         <h3 className="text-sm font-semibold leading-snug text-ink group-hover:underline">{product.name}</h3>
         <p className="mt-0.5 line-clamp-1 text-xs text-muted">
-          {product.kind === "nutrition" ? "Nutrition NXT" : "Clothing NXT"}
+          {product.kind === "nutrition" ? "Nutrition NXT" : "Vêtements NXT"}
         </p>
         <div className="mt-2 flex items-baseline gap-2">
           {isUnavailable ? (

@@ -1,19 +1,12 @@
 import Link from "next/link";
 import { AdminPageHeader } from "@/components/admin/page-header";
-import { Badge } from "@/components/ui/badge";
 import { formatMoney } from "@/lib/money";
 import { getDashboardStats } from "@/modules/admin/dashboard/queries";
 import { requirePermission } from "@/lib/auth/rbac";
 
-const STATUS_VARIANT: Record<string, "outline" | "success" | "danger" | "subtle"> = {
-  pending: "outline",
-  paid: "success",
-  processing: "outline",
-  shipped: "outline",
-  delivered: "success",
-  cancelled: "danger",
-  refunded: "danger",
-};
+function daysSince(iso: string) {
+  return Math.floor((Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24));
+}
 
 export default async function AdminDashboardPage() {
   await requirePermission("orders:read");
@@ -22,7 +15,7 @@ export default async function AdminDashboardPage() {
   const kpis = [
     { label: "CA (30 jours)", value: formatMoney(stats.revenue30dCents) },
     { label: "Commandes (30 jours)", value: stats.orders30dCount.toString() },
-    { label: "Commandes en attente", value: stats.pendingOrdersCount.toString(), href: "/admin/orders?status=pending" },
+    { label: "À expédier", value: stats.ordersToShipCount.toString(), href: "/admin/orders?fulfillment=unfulfilled" },
     { label: "Stock faible (≤5)", value: stats.lowStockCount.toString(), href: "/admin/inventory?filter=low" },
     { label: "Clients", value: stats.customersCount.toString(), href: "/admin/customers" },
   ];
@@ -47,29 +40,41 @@ export default async function AdminDashboardPage() {
       <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
         <div className="border border-line bg-paper p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="nxt-display text-lg">Commandes récentes</h2>
-            <Link href="/admin/orders" className="text-xs font-semibold uppercase underline">
+            <div>
+              <h2 className="nxt-display text-lg">Commandes à expédier</h2>
+              <p className="text-xs text-muted">Payées, pas encore préparées — triées par ancienneté.</p>
+            </div>
+            <Link href="/admin/orders?fulfillment=unfulfilled" className="text-xs font-semibold uppercase underline">
               Tout voir
             </Link>
           </div>
-          <table className="w-full text-sm">
-            <tbody>
-              {stats.recentOrders.map((order) => (
-                <tr key={order.id} className="border-b border-line last:border-0">
-                  <td className="py-3">
-                    <Link href={`/admin/orders/${order.id}`} className="font-semibold hover:underline">
-                      {order.order_number}
-                    </Link>
-                  </td>
-                  <td className="py-3 text-muted">{order.email}</td>
-                  <td className="py-3">
-                    <Badge variant={STATUS_VARIANT[order.status] ?? "subtle"}>{order.status}</Badge>
-                  </td>
-                  <td className="py-3 text-right font-semibold">{formatMoney(order.total_cents)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {stats.ordersToShip.length === 0 ? (
+            <p className="py-6 text-sm text-muted">Rien à expédier pour le moment.</p>
+          ) : (
+            <table className="w-full text-sm">
+              <tbody>
+                {stats.ordersToShip.map((order) => {
+                  const address = order.shipping_address as Record<string, string> | null;
+                  const age = daysSince(order.created_at);
+                  return (
+                    <tr key={order.id} className="border-b border-line last:border-0">
+                      <td className="py-3">
+                        <Link href={`/admin/orders/${order.id}`} className="font-semibold hover:underline">
+                          {order.order_number}
+                        </Link>
+                      </td>
+                      <td className="py-3 text-muted">{address?.city ?? order.email}</td>
+                      <td className="py-3 text-muted">
+                        {age <= 0 ? "Aujourd'hui" : age === 1 ? "Depuis 1 jour" : `Depuis ${age} jours`}
+                        {age >= 2 && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-danger align-middle" />}
+                      </td>
+                      <td className="py-3 text-right font-semibold">{formatMoney(order.total_cents)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
 
         <div className="border border-line bg-paper p-6">

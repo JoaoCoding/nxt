@@ -56,6 +56,43 @@ function toProductCard(
 const PRODUCT_CARD_SELECT =
   "id, name, slug, kind, is_featured, product_variants(price_cents, compare_at_price_cents, available_stock, allow_preorder, is_active), product_images(url, alt, position)";
 
+const normalizeSearch = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/**
+ * Recherche tolérante : sans accents, insensible à la casse, mots partiels
+ * ("prot" trouve "Whey Protéine"), tous les mots saisis doivent apparaître dans
+ * le nom, la catégorie, l'univers ou la description. Le catalogue est petit, on
+ * filtre donc en mémoire plutôt que de dépendre du full-text Postgres, qui ne
+ * gère pas les préfixes.
+ */
+async function searchProductIds(db: ReturnType<typeof createServiceClient>, q: string): Promise<string[]> {
+  const tokens = normalizeSearch(q).split(/\s+/).filter(Boolean).slice(0, 6);
+  if (tokens.length === 0) return [];
+
+  const { data } = await db
+    .from("products")
+    .select("id, name, kind, description, categories(name)")
+    .eq("status", "active")
+    .limit(1000);
+
+  const rows = (data ?? []) as unknown as {
+    id: string;
+    name: string;
+    kind: CategoryKind;
+    description: string | null;
+    categories: { name: string } | { name: string }[] | null;
+  }[];
+
+  return rows
+    .filter((row) => {
+      const category = Array.isArray(row.categories) ? row.categories[0] : row.categories;
+      const kindLabel = row.kind === "nutrition" ? "nutrition complement" : "vetement clothing";
+      const haystack = normalizeSearch(`${row.name} ${category?.name ?? ""} ${kindLabel} ${row.description ?? ""}`);
+      return tokens.every((t) => haystack.includes(t));
+    })
+    .map((row) => row.id);
+}
+
 export async function listProducts(opts: {
   kind?: CategoryKind;
   categorySlug?: string;
@@ -70,11 +107,13 @@ export async function listProducts(opts: {
   const limit = opts.limit ?? 24;
   const offset = opts.offset ?? 0;
 
-  let categoryId: string | null = null;
+  // Une catégorie parente (Nutrition, Clothing) regroupe aussi les produits de ses sous-catégories.
+  let categoryIds: string[] | null = null;
   if (opts.categorySlug) {
     const { data } = await db.from("categories").select("id").eq("slug", opts.categorySlug).maybeSingle();
-    categoryId = data?.id ?? null;
-    if (!categoryId) return { products: [], total: 0 };
+    if (!data) return { products: [], total: 0 };
+    const { data: children } = await db.from("categories").select("id").eq("parent_id", data.id);
+    categoryIds = [data.id, ...(children ?? []).map((c) => c.id)];
   }
 
   let productIdsInCollection: string[] | null = null;
@@ -96,10 +135,14 @@ export async function listProducts(opts: {
   let query = db.from("products").select(PRODUCT_CARD_SELECT, { count: "exact" }).eq("status", "active");
 
   if (opts.kind) query = query.eq("kind", opts.kind);
-  if (categoryId) query = query.eq("category_id", categoryId);
+  if (categoryIds) query = query.in("category_id", categoryIds);
   if (productIdsInCollection) query = query.in("id", productIdsInCollection);
   if (opts.featuredOnly) query = query.eq("is_featured", true);
-  if (opts.search) query = query.textSearch("search_vector", opts.search, { type: "websearch", config: "french" });
+  if (opts.search) {
+    const ids = await searchProductIds(db, opts.search);
+    if (ids.length === 0) return { products: [], total: 0 };
+    query = query.in("id", ids);
+  }
 
   if (opts.sort === "newest" || !opts.sort) query = query.order("published_at", { ascending: false });
 
@@ -350,7 +393,7 @@ export async function getCrossSell(productId: string, kind: CategoryKind, limit 
   const { data } = await db
     .from("products")
     .select(
-      "id, name, slug, kind, product_variants(id, title, price_cents, available_stock, is_active, position), product_images(url, position)"
+      "id, name, slug, kind, product_variants(id, title, price_cents, available_stock, is_active, position), product_images(url, position, variant_id)"
     )
     .eq("status", "active")
     .neq("id", productId)
@@ -362,8 +405,10 @@ export async function getCrossSell(productId: string, kind: CategoryKind, limit 
     slug: string;
     kind: CategoryKind;
     product_variants: { id: string; title: string | null; price_cents: number; available_stock: number; is_active: boolean; position: number }[];
-    product_images: { url: string; position: number }[];
+    product_images: { url: string; position: number; variant_id: string | null }[];
   }[];
+
+  const cardImages = await getProductCardImages();
 
   const items: CrossSellItem[] = [];
   for (const row of rows) {
@@ -371,13 +416,21 @@ export async function getCrossSell(productId: string, kind: CategoryKind, limit 
       .filter((v) => v.is_active && v.available_stock > 0 && v.price_cents > 0)
       .sort((a, b) => a.position - b.position)[0];
     if (!variant) continue;
-    const image = [...(row.product_images ?? [])].sort((a, b) => a.position - b.position)[0];
+    const images = [...(row.product_images ?? [])].sort((a, b) => a.position - b.position);
+    // Première image de la variante retenue ; à défaut, couverture de la boutique
+    // puis image générique du produit (jamais la photo d'une autre variante).
+    const imageUrl =
+      images.find((i) => i.variant_id === variant.id)?.url ??
+      cardImages[row.id] ??
+      images.find((i) => !i.variant_id)?.url ??
+      images[0]?.url ??
+      null;
     items.push({
       productId: row.id,
       name: row.name,
       slug: row.slug,
       kind: row.kind,
-      imageUrl: image?.url ?? null,
+      imageUrl,
       priceCents: variant.price_cents,
       variantId: variant.id,
       variantTitle: variant.title,

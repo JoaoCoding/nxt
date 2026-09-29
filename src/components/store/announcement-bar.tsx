@@ -79,7 +79,7 @@ function PromoCodeChip({ code }: { code: string }) {
     <button
       type="button"
       onClick={copy}
-      className="nxt-focus inline-flex items-center gap-1 rounded-full border border-paper/40 bg-paper/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-paper transition-colors hover:bg-paper/20"
+      className="nxt-focus inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink transition-colors hover:brightness-95"
       aria-label={copied ? `Code ${code} copié` : `Copier le code ${code}`}
     >
       {code}

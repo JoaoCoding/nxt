@@ -21,13 +21,15 @@ export function MegaMenu({
         href="/shop"
         className="flex items-center text-sm font-medium text-ink transition-opacity hover:opacity-60"
       >
-        Shop
+        Boutique
       </Link>
 
       <div className="invisible absolute inset-x-0 top-full border-t border-line bg-paper opacity-0 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.15)] transition-all duration-150 group-hover:visible group-hover:opacity-100">
         <div className="nxt-container grid grid-cols-[1fr_1fr_1.2fr] gap-10 py-10">
           <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-muted">Clothing</p>
+            <Link href="/shop/clothing" className="mb-4 inline-block text-xs font-semibold uppercase tracking-[0.2em] text-muted hover:text-ink">
+              Vêtements
+            </Link>
             <ul className="flex flex-col gap-3">
               {clothingCategories.map((cat) => (
                 <li key={cat.id}>
@@ -38,14 +40,16 @@ export function MegaMenu({
               ))}
               <li>
                 <Link href="/shop/clothing" className="text-sm font-semibold text-ink underline underline-offset-4">
-                  Tout Clothing
+                  Tous les vêtements
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-muted">Nutrition</p>
+            <Link href="/shop/nutrition" className="mb-4 inline-block text-xs font-semibold uppercase tracking-[0.2em] text-muted hover:text-ink">
+              Nutrition
+            </Link>
             <ul className="flex flex-col gap-3">
               {nutritionCategories.map((cat) => (
                 <li key={cat.id}>
@@ -56,7 +60,7 @@ export function MegaMenu({
               ))}
               <li>
                 <Link href="/shop/nutrition" className="text-sm font-semibold text-ink underline underline-offset-4">
-                  Tout Nutrition
+                  Toute la nutrition
                 </Link>
               </li>
             </ul>

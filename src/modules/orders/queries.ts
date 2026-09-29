@@ -2,15 +2,15 @@ import "server-only";
 
 import { createServiceClient } from "@/lib/supabase/server";
 
-export async function getOrderForConfirmation(orderNumber: string, sessionId: string) {
+export async function getOrderForConfirmation(orderNumber: string, paymentIntentId: string) {
   const db = createServiceClient();
   const { data: order } = await db
     .from("orders")
     .select(
-      "id, order_number, email, status, payment_status, subtotal_cents, discount_cents, shipping_cents, tax_cents, total_cents, shipping_address, created_at, stripe_checkout_session_id"
+      "id, order_number, email, status, payment_status, subtotal_cents, discount_cents, shipping_cents, tax_cents, total_cents, shipping_address, created_at, stripe_payment_intent_id"
     )
     .eq("order_number", orderNumber)
-    .eq("stripe_checkout_session_id", sessionId)
+    .eq("stripe_payment_intent_id", paymentIntentId)
     .maybeSingle();
 
   if (!order) return null;

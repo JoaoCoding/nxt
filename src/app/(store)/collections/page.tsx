@@ -7,7 +7,7 @@ import { listCollections } from "@/modules/catalog/queries";
 
 export const metadata: Metadata = buildMetadata({
   title: "Collections",
-  description: "Toutes les collections et drops NXT : Archive, Training, Performance et plus.",
+  description: "Toutes les collections et drops NXT : Archive, Entraînement, Performance et plus.",
   path: "/collections",
 });
 

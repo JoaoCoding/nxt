@@ -4,8 +4,8 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = buildMetadata({
-  title: "About",
-  description: "NXT est une marque de performance qui réunit apparel et nutrition sportive pour ceux qui veulent progresser.",
+  title: "À propos",
+  description: "NXT est une marque de performance qui réunit vêtements et nutrition sportive pour ceux qui veulent progresser.",
   path: "/about",
 });
 
@@ -19,7 +19,7 @@ const pillars = [
 export default function AboutPage() {
   return (
     <div>
-      <BreadcrumbJsonLd items={[{ name: "Accueil", path: "/" }, { name: "About", path: "/about" }]} />
+      <BreadcrumbJsonLd items={[{ name: "Accueil", path: "/" }, { name: "À propos", path: "/about" }]} />
 
       <section className="bg-ink py-24 text-paper md:py-32">
         <div className="nxt-container">
@@ -32,7 +32,7 @@ export default function AboutPage() {
 
       <section className="nxt-container py-16 md:py-24">
         <p className="max-w-2xl text-lg leading-relaxed text-ink/80">
-          NXT réunit deux univers : l&apos;apparel et le lifestyle d&apos;une part, la nutrition sportive et la performance d&apos;autre part.
+          NXT réunit deux univers : les vêtements et le lifestyle d&apos;une part, la nutrition sportive et la performance d&apos;autre part.
           Ce n&apos;est pas une marque de vêtements qui vend aussi des compléments — c&apos;est une seule marque, construite pour accompagner
           la progression, sous toutes ses formes : physique, mentale, quotidienne.
         </p>
@@ -48,7 +48,7 @@ export default function AboutPage() {
 
         <div className="mt-16 flex flex-wrap gap-4">
           <ButtonLink href="/shop" variant="primary" size="lg">
-            Découvrir le Shop
+            Découvrir la boutique
           </ButtonLink>
           <ButtonLink href="/performance" variant="outline" size="lg">
             Découvrir la Nutrition

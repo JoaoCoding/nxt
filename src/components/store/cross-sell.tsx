@@ -52,7 +52,7 @@ export function CrossSell({ items }: { items: CrossSellItem[] }) {
               onClick={() => add(item.variantId)}
               disabled={pending}
               aria-label={`Ajouter ${item.name} au panier`}
-              className="nxt-focus flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-paper transition hover:bg-ink-soft disabled:opacity-40"
+              className="nxt-focus flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-ink transition hover:brightness-95 disabled:opacity-40"
             >
               <Plus size={16} />
             </button>

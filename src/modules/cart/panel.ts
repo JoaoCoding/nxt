@@ -3,20 +3,24 @@
 import { cookies } from "next/headers";
 import { DISCOUNT_COOKIE } from "@/lib/constants";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getShippingSettings } from "@/modules/content/settings";
+import { getProductCardImages, getShippingSettings } from "@/modules/content/settings";
 import { computeCartTotals } from "./pricing";
 import { getCartLines, type CartLineDisplay } from "./queries";
 import { getCurrentCart } from "./service";
+
+export type SuggestionVariant = {
+  id: string;
+  title: string | null;
+  priceCents: number;
+  imageUrl: string | null;
+};
 
 export type CartSuggestion = {
   productId: string;
   name: string;
   slug: string;
-  imageUrl: string | null;
-  priceCents: number;
-  variantId: string | null;
-  variantTitle: string | null;
-  unitNote: string | null;
+  /** Variantes achetables ; la première est présélectionnée. */
+  variants: SuggestionVariant[];
 };
 
 export type CartPanelData = {
@@ -36,43 +40,45 @@ export type CartPanelData = {
 /** Produits à suggérer, avec la variante par défaut pour l'ajout en un clic. */
 async function loadSuggestions(excludedSlugs: Set<string>): Promise<CartSuggestion[]> {
   const db = createServiceClient();
-  const { data } = await db
-    .from("products")
-    .select(
-      "id, name, slug, product_variants(id, title, price_cents, available_stock, is_active, position), product_images(url, position)"
-    )
-    .eq("status", "active")
-    .limit(8);
+  const [{ data }, cardImages] = await Promise.all([
+    db
+      .from("products")
+      .select(
+        "id, name, slug, product_variants(id, title, price_cents, available_stock, is_active, position), product_images(url, position, variant_id)"
+      )
+      .eq("status", "active")
+      .limit(8),
+    getProductCardImages(),
+  ]);
 
   const rows = (data ?? []) as unknown as {
     id: string;
     name: string;
     slug: string;
     product_variants: { id: string; title: string | null; price_cents: number; available_stock: number; is_active: boolean; position: number }[];
-    product_images: { url: string; position: number }[];
+    product_images: { url: string; position: number; variant_id: string | null }[];
   }[];
 
   return rows
     .filter((p) => !excludedSlugs.has(p.slug))
     .map((p) => {
-      const variants = (p.product_variants ?? [])
+      const images = [...(p.product_images ?? [])].sort((a, b) => a.position - b.position);
+      const cover = cardImages[p.id];
+      const genericImage = images.find((i) => !i.variant_id) ?? images[0] ?? null;
+      const variants: SuggestionVariant[] = (p.product_variants ?? [])
         .filter((v) => v.is_active && v.available_stock > 0 && v.price_cents > 0)
-        .sort((a, b) => a.position - b.position);
-      const variant = variants[0] ?? null;
-      const image = [...(p.product_images ?? [])].sort((a, b) => a.position - b.position)[0] ?? null;
+        .sort((a, b) => a.position - b.position)
+        .map((v) => ({
+          id: v.id,
+          title: v.title,
+          priceCents: v.price_cents,
+          // Première image de la variante ; à défaut, couverture de la boutique puis image générique.
+          imageUrl: images.find((i) => i.variant_id === v.id)?.url ?? cover ?? genericImage?.url ?? null,
+        }));
 
-      return {
-        productId: p.id,
-        name: p.name,
-        slug: p.slug,
-        imageUrl: image?.url ?? null,
-        priceCents: variant?.price_cents ?? 0,
-        variantId: variant?.id ?? null,
-        variantTitle: variant?.title ?? null,
-        unitNote: variants.length > 1 ? `${variants.length} formats` : null,
-      };
+      return { productId: p.id, name: p.name, slug: p.slug, variants };
     })
-    .filter((s) => s.variantId !== null)
+    .filter((s) => s.variants.length > 0)
     .slice(0, 6);
 }
 

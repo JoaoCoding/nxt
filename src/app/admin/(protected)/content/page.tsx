@@ -69,7 +69,7 @@ export default async function AdminContentPage({
 
   return (
     <div>
-      <AdminPageHeader title="Contenus" description="Bandeau d'annonce et slides de la page d'accueil." />
+      <AdminPageHeader title="Contenus" description="Classés dans l'ordre d'affichage du site : bandeau, hero, produits, univers, puis fiches produit." />
 
       {status && (
         <div
@@ -82,6 +82,339 @@ export default async function AdminContentPage({
           {status === "ok" ? "Image mise à jour." : status}
         </div>
       )}
+
+      {/* BANDEAU D'ANNONCE */}
+      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
+        <h2 className="nxt-display mb-1 text-lg">Bandeau du haut</h2>
+        <p className="mb-5 text-sm text-muted">
+          La bande noire tout en haut du site. Plusieurs messages défilent automatiquement. Un code promo saisi
+          s&apos;affiche en pastille que les clients peuvent copier d&apos;un clic.
+        </p>
+
+        <form action={updateAnnouncementSettingsAction} className="mb-6 flex flex-wrap items-end gap-4 border-b border-line pb-6">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" name="enabled" defaultChecked={announcement.enabled} className="accent-ink" />
+            Afficher le bandeau
+          </label>
+          <div className="w-44">
+            <Label htmlFor="rotateSeconds">Défilement (secondes)</Label>
+            <Input id="rotateSeconds" name="rotateSeconds" type="number" min={2} max={60} defaultValue={announcement.rotateSeconds} />
+          </div>
+          <Button type="submit" variant="subtle">
+            Appliquer
+          </Button>
+        </form>
+
+        <div className="mb-4 flex flex-col gap-3">
+          {announcement.messages.map((message, index) => (
+            <form key={message.id} action={updateAnnouncementMessageAction} className="flex flex-wrap items-end gap-2">
+              <input type="hidden" name="id" value={message.id} />
+              <div className="min-w-[240px] flex-1">
+                <Label htmlFor={`text-${message.id}`}>Message {index + 1}</Label>
+                <Input id={`text-${message.id}`} name="text" defaultValue={message.text} maxLength={160} required />
+              </div>
+              <div className="w-40">
+                <Label htmlFor={`href-${message.id}`}>Lien (optionnel)</Label>
+                <Input id={`href-${message.id}`} name="href" defaultValue={message.href} placeholder="/collections/..." />
+              </div>
+              <div className="w-36">
+                <Label htmlFor={`code-${message.id}`}>Code promo (optionnel)</Label>
+                <Input id={`code-${message.id}`} name="code" defaultValue={message.code} placeholder="WELCOME10" maxLength={40} />
+              </div>
+              <Button type="submit" size="sm" variant="subtle">
+                Enregistrer
+              </Button>
+              <button
+                type="submit"
+                formAction={moveAnnouncementMessageAction.bind(null, message.id, "up")}
+                disabled={index === 0}
+                aria-label={`Monter le message ${index + 1}`}
+                className="pb-3 text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+              >
+                ↑
+              </button>
+              <button
+                type="submit"
+                formAction={moveAnnouncementMessageAction.bind(null, message.id, "down")}
+                disabled={index === announcement.messages.length - 1}
+                aria-label={`Descendre le message ${index + 1}`}
+                className="pb-3 text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+              >
+                ↓
+              </button>
+              <button
+                type="submit"
+                formAction={deleteAnnouncementMessageAction.bind(null, message.id)}
+                disabled={announcement.messages.length <= 1}
+                className="pb-3 text-xs font-semibold text-muted hover:text-danger disabled:opacity-30"
+              >
+                Supprimer
+              </button>
+            </form>
+          ))}
+        </div>
+
+        <form action={addAnnouncementMessageAction}>
+          <Button type="submit" variant="outline" size="sm">
+            Ajouter un message
+          </Button>
+        </form>
+      </section>
+
+      {/* SLIDES DU HERO */}
+      <section className="mb-10 max-w-5xl">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="nxt-display text-lg">Hero de l&apos;accueil</h2>
+            <p className="text-sm text-muted">
+              {slides.length} slide{slides.length > 1 ? "s" : ""} — défilement automatique toutes les 6 secondes.
+            </p>
+          </div>
+          <form action={addHeroSlideAction}>
+            <Button type="submit" variant="outline">
+              Ajouter un slide
+            </Button>
+          </form>
+        </div>
+
+        <div className="flex flex-col gap-5">
+          {slides.map((slide, index) => (
+            <div key={slide.id} className="rounded-xl border border-line bg-paper p-6">
+              <div className="mb-4 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted">Slide {index + 1}</span>
+                <div className="flex items-center gap-3">
+                  <form action={moveHeroSlideAction}>
+                    <input type="hidden" name="id" value={slide.id} />
+                    <input type="hidden" name="direction" value="up" />
+                    <button type="submit" disabled={index === 0} className="text-xs font-semibold text-muted hover:text-ink disabled:opacity-30">
+                      ↑ Monter
+                    </button>
+                  </form>
+                  <form action={moveHeroSlideAction}>
+                    <input type="hidden" name="id" value={slide.id} />
+                    <input type="hidden" name="direction" value="down" />
+                    <button
+                      type="submit"
+                      disabled={index === slides.length - 1}
+                      className="text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
+                    >
+                      ↓ Descendre
+                    </button>
+                  </form>
+                  <form action={deleteHeroSlideAction}>
+                    <input type="hidden" name="id" value={slide.id} />
+                    <button
+                      type="submit"
+                      disabled={slides.length <= 1}
+                      className="text-xs font-semibold text-muted hover:text-danger disabled:opacity-30"
+                    >
+                      Supprimer
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-[240px_1fr]">
+                <div>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-bone">
+                    <Image src={slide.imageUrl || "/placeholders/hero.svg"} alt="" fill sizes="240px" className="object-cover" />
+                  </div>
+
+                  <div className="mt-2">
+                    <ImageUploader
+                      folder="content/hero"
+                      hiddenFields={{ id: slide.id }}
+                      onUploaded={resetHeroImageAction}
+                    />
+                  </div>
+
+                  <form action={resetHeroImageAction} className="mt-2 flex gap-2">
+                    <input type="hidden" name="id" value={slide.id} />
+                    <Select name="imageUrl" defaultValue={slide.imageUrl} className="h-9 text-xs">
+                      {BUILTIN_IMAGES.map((img) => (
+                        <option key={img.value} value={img.value}>
+                          {img.label}
+                        </option>
+                      ))}
+                    </Select>
+                    <Button type="submit" size="sm" variant="ghost">
+                      Utiliser
+                    </Button>
+                  </form>
+                </div>
+
+                <form action={updateHeroSlideAction} className="flex flex-col gap-4">
+                  <input type="hidden" name="id" value={slide.id} />
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <Label htmlFor={`eyebrow-${slide.id}`}>Sur-titre</Label>
+                      <Input id={`eyebrow-${slide.id}`} name="eyebrow" defaultValue={slide.eyebrow} placeholder="Nouveau drop — Archive 001" />
+                    </div>
+                    <div>
+                      <Label htmlFor={`title-${slide.id}`}>Titre</Label>
+                      <Input id={`title-${slide.id}`} name="title" defaultValue={slide.title} required />
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor={`subtitle-${slide.id}`}>Sous-titre</Label>
+                    <Textarea id={`subtitle-${slide.id}`} name="subtitle" rows={2} defaultValue={slide.subtitle} />
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <Label htmlFor={`ctaLabel-${slide.id}`}>Bouton principal</Label>
+                      <Input id={`ctaLabel-${slide.id}`} name="ctaLabel" defaultValue={slide.ctaLabel} placeholder="Acheter" />
+                    </div>
+                    <div>
+                      <Label htmlFor={`ctaHref-${slide.id}`}>Lien du bouton</Label>
+                      <Input id={`ctaHref-${slide.id}`} name="ctaHref" defaultValue={slide.ctaHref} placeholder="/shop/clothing" />
+                    </div>
+                    <div>
+                      <Label htmlFor={`secondaryLabel-${slide.id}`}>Bouton secondaire</Label>
+                      <Input id={`secondaryLabel-${slide.id}`} name="secondaryLabel" defaultValue={slide.secondaryLabel} />
+                    </div>
+                    <div>
+                      <Label htmlFor={`secondaryHref-${slide.id}`}>Lien secondaire</Label>
+                      <Input id={`secondaryHref-${slide.id}`} name="secondaryHref" defaultValue={slide.secondaryHref} />
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg bg-bone p-4">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                      <input type="checkbox" name="showText" defaultChecked={slide.showText} className="accent-ink" />
+                      Afficher le texte et les boutons par-dessus l&apos;image
+                    </label>
+                    <p className="mt-1 text-xs text-muted">
+                      Décochez si votre visuel contient déjà son propre texte : seule l&apos;image sera affichée, et toute
+                      la zone deviendra cliquable vers le lien du bouton principal.
+                    </p>
+
+                    <div className="mt-4 w-full sm:w-64">
+                      <Label htmlFor={`overlay-${slide.id}`}>Voile gris sur l&apos;image</Label>
+                      <Select id={`overlay-${slide.id}`} name="overlay" defaultValue={String(slide.overlay)}>
+                        <option value="0">Aucun — image nette</option>
+                        <option value="25">Léger</option>
+                        <option value="45">Moyen</option>
+                        <option value="70">Fort (par défaut)</option>
+                        <option value="90">Très fort</option>
+                      </Select>
+                      <p className="mt-1 text-xs text-muted">Assombrit l&apos;image pour rendre le texte lisible.</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor={`countdownId-${slide.id}`}>Compte à rebours affiché</Label>
+                    <Select id={`countdownId-${slide.id}`} name="countdownId" defaultValue={slide.countdownId}>
+                      <option value="">Aucun</option>
+                      <option value="preorder">Précommande en cours (automatique)</option>
+                      {countdowns.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <Button type="submit" className="w-fit">
+                    Enregistrer ce slide
+                  </Button>
+                </form>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* COMPTES À REBOURS */}
+      <section className="mb-10 max-w-5xl">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="nxt-display text-lg">Comptes à rebours</h2>
+            <p className="text-sm text-muted">
+              Soldes, drops, fin d&apos;offre… Affichez-les en bandeau sur tout le site ou sur un slide du hero.
+            </p>
+          </div>
+          <form action={addCountdownAction}>
+            <Button type="submit" variant="outline">
+              Ajouter un compte à rebours
+            </Button>
+          </form>
+        </div>
+
+        {countdowns.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-line px-5 py-8 text-center text-sm text-muted">
+            Aucun compte à rebours. Créez-en un pour annoncer une fin d&apos;offre ou un drop.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {countdowns.map((event) => (
+              <form key={event.id} action={updateCountdownAction} className="rounded-xl border border-line bg-paper p-5">
+                <input type="hidden" name="id" value={event.id} />
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor={`name-${event.id}`}>Nom interne</Label>
+                    <Input id={`name-${event.id}`} name="name" defaultValue={event.name} required />
+                  </div>
+                  <div>
+                    <Label htmlFor={`target-${event.id}`}>Date et heure de fin</Label>
+                    <Input
+                      id={`target-${event.id}`}
+                      name="target"
+                      type="datetime-local"
+                      defaultValue={toLocalInput(event.target)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor={`label-${event.id}`}>Texte affiché</Label>
+                    <Input id={`label-${event.id}`} name="label" defaultValue={event.label} placeholder="Soldes — fin dans" />
+                  </div>
+                  <div>
+                    <Label htmlFor={`href-${event.id}`}>Lien (optionnel)</Label>
+                    <Input id={`href-${event.id}`} name="href" defaultValue={event.href} placeholder="/collections/soldes" />
+                  </div>
+                  <div>
+                    <Label htmlFor={`expired-${event.id}`}>Message une fois terminé</Label>
+                    <Input
+                      id={`expired-${event.id}`}
+                      name="expiredText"
+                      defaultValue={event.expiredText}
+                      placeholder="Laisser vide pour masquer"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor={`placement-${event.id}`}>Emplacement</Label>
+                    <Select id={`placement-${event.id}`} name="placement" defaultValue={event.placement}>
+                      <option value="none">Nulle part (utilisable sur un slide)</option>
+                      <option value="banner">Bandeau sous l&apos;en-tête, tout le site</option>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <label className="flex items-center gap-2 text-sm font-medium">
+                    <input type="checkbox" name="enabled" defaultChecked={event.enabled} className="accent-ink" />
+                    Actif
+                  </label>
+                  <Button type="submit" size="sm">
+                    Enregistrer
+                  </Button>
+                  <button
+                    type="submit"
+                    formAction={deleteCountdownAction.bind(null, event.id)}
+                    className="text-xs font-semibold text-muted hover:text-danger"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </form>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* SECTIONS DE PRODUITS DE LA PAGE D'ACCUEIL — liste ajoutable/supprimable */}
       <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
@@ -245,172 +578,6 @@ export default async function AdminContentPage({
         </form>
       </section>
 
-      {/* GUIDES DES TAILLES / DES PORTIONS */}
-      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
-        <h2 className="nxt-display mb-1 text-lg">Guides des tailles / des portions</h2>
-        <p className="mb-5 text-sm text-muted">
-          Affiché en accordéon sur les fiches produit, selon l&apos;univers (Clothing ou Nutrition). Laissez le tableau
-          vide pour ne rien afficher.
-        </p>
-
-        <div className="flex flex-col gap-6">
-          {(
-            [
-              { kind: "clothing" as const, label: "Clothing — guide des tailles" },
-              { kind: "nutrition" as const, label: "Nutrition — guide des portions" },
-            ]
-          ).map(({ kind, label }) => (
-            <form
-              key={kind}
-              action={updateSizeGuideAction.bind(null, kind)}
-              className="rounded-lg border border-line p-4"
-            >
-              <p className="mb-3 text-sm font-semibold">{label}</p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor={`guide-title-${kind}`}>Titre</Label>
-                  <Input id={`guide-title-${kind}`} name="title" defaultValue={sizeGuides[kind].title} maxLength={80} />
-                </div>
-                <div>
-                  <Label htmlFor={`guide-intro-${kind}`}>Intro (optionnelle)</Label>
-                  <Input id={`guide-intro-${kind}`} name="intro" defaultValue={sizeGuides[kind].intro} maxLength={300} />
-                </div>
-              </div>
-              <div className="mt-3">
-                <Label htmlFor={`guide-rows-${kind}`}>Tableau — une ligne par ligne, colonnes séparées par « | »</Label>
-                <Textarea
-                  id={`guide-rows-${kind}`}
-                  name="rows"
-                  rows={5}
-                  defaultValue={sizeGuides[kind].rows}
-                  placeholder={
-                    kind === "clothing"
-                      ? "Taille | Poitrine | Longueur\nS | 48 cm | 70 cm\nM | 52 cm | 72 cm"
-                      : "Portion | Protéines | Calories\n30 g | 24 g | 120 kcal"
-                  }
-                  className="font-mono text-xs"
-                />
-                <p className="mt-1.5 text-xs text-muted">La première ligne sert d&apos;en-tête du tableau.</p>
-              </div>
-              <Button type="submit" size="sm" variant="subtle" className="mt-3">
-                Enregistrer
-              </Button>
-            </form>
-          ))}
-        </div>
-      </section>
-
-      {/* BLOC MEMBRES */}
-      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
-        <h2 className="nxt-display mb-1 text-lg">Bloc « Rejoins le mouvement »</h2>
-        <p className="mb-5 text-sm text-muted">Le bandeau du bas de la page d&apos;accueil.</p>
-        <form action={updateHomepageMembersCtaAction} className="flex flex-col gap-4">
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" name="membersCtaEnabled" defaultChecked={homepage.membersCta.enabled} className="accent-ink" />
-            Afficher ce bloc
-          </label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="membersCtaTitle">Titre</Label>
-              <Input id="membersCtaTitle" name="membersCtaTitle" defaultValue={homepage.membersCta.title} maxLength={80} />
-            </div>
-            <div>
-              <Label htmlFor="membersCtaDescription">Description</Label>
-              <Input id="membersCtaDescription" name="membersCtaDescription" defaultValue={homepage.membersCta.description} maxLength={200} />
-            </div>
-            <div>
-              <Label htmlFor="membersCtaButtonLabel">Texte du bouton</Label>
-              <Input id="membersCtaButtonLabel" name="membersCtaButtonLabel" defaultValue={homepage.membersCta.buttonLabel} maxLength={40} />
-            </div>
-            <div>
-              <Label htmlFor="membersCtaButtonHref">Lien du bouton</Label>
-              <Input id="membersCtaButtonHref" name="membersCtaButtonHref" defaultValue={homepage.membersCta.buttonHref} maxLength={300} />
-            </div>
-          </div>
-          <Button type="submit" className="w-fit">
-            Enregistrer
-          </Button>
-        </form>
-      </section>
-
-      {/* BANDEAU D'ANNONCE */}
-      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
-        <h2 className="nxt-display mb-1 text-lg">Bandeau du haut</h2>
-        <p className="mb-5 text-sm text-muted">
-          La bande noire tout en haut du site. Plusieurs messages défilent automatiquement. Un code promo saisi
-          s&apos;affiche en pastille que les clients peuvent copier d&apos;un clic.
-        </p>
-
-        <form action={updateAnnouncementSettingsAction} className="mb-6 flex flex-wrap items-end gap-4 border-b border-line pb-6">
-          <label className="flex items-center gap-2 text-sm font-medium">
-            <input type="checkbox" name="enabled" defaultChecked={announcement.enabled} className="accent-ink" />
-            Afficher le bandeau
-          </label>
-          <div className="w-44">
-            <Label htmlFor="rotateSeconds">Défilement (secondes)</Label>
-            <Input id="rotateSeconds" name="rotateSeconds" type="number" min={2} max={60} defaultValue={announcement.rotateSeconds} />
-          </div>
-          <Button type="submit" variant="subtle">
-            Appliquer
-          </Button>
-        </form>
-
-        <div className="mb-4 flex flex-col gap-3">
-          {announcement.messages.map((message, index) => (
-            <form key={message.id} action={updateAnnouncementMessageAction} className="flex flex-wrap items-end gap-2">
-              <input type="hidden" name="id" value={message.id} />
-              <div className="min-w-[240px] flex-1">
-                <Label htmlFor={`text-${message.id}`}>Message {index + 1}</Label>
-                <Input id={`text-${message.id}`} name="text" defaultValue={message.text} maxLength={160} required />
-              </div>
-              <div className="w-40">
-                <Label htmlFor={`href-${message.id}`}>Lien (optionnel)</Label>
-                <Input id={`href-${message.id}`} name="href" defaultValue={message.href} placeholder="/collections/..." />
-              </div>
-              <div className="w-36">
-                <Label htmlFor={`code-${message.id}`}>Code promo (optionnel)</Label>
-                <Input id={`code-${message.id}`} name="code" defaultValue={message.code} placeholder="WELCOME10" maxLength={40} />
-              </div>
-              <Button type="submit" size="sm" variant="subtle">
-                Enregistrer
-              </Button>
-              <button
-                type="submit"
-                formAction={moveAnnouncementMessageAction.bind(null, message.id, "up")}
-                disabled={index === 0}
-                aria-label={`Monter le message ${index + 1}`}
-                className="pb-3 text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
-              >
-                ↑
-              </button>
-              <button
-                type="submit"
-                formAction={moveAnnouncementMessageAction.bind(null, message.id, "down")}
-                disabled={index === announcement.messages.length - 1}
-                aria-label={`Descendre le message ${index + 1}`}
-                className="pb-3 text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
-              >
-                ↓
-              </button>
-              <button
-                type="submit"
-                formAction={deleteAnnouncementMessageAction.bind(null, message.id)}
-                disabled={announcement.messages.length <= 1}
-                className="pb-3 text-xs font-semibold text-muted hover:text-danger disabled:opacity-30"
-              >
-                Supprimer
-              </button>
-            </form>
-          ))}
-        </div>
-
-        <form action={addAnnouncementMessageAction}>
-          <Button type="submit" variant="outline" size="sm">
-            Ajouter un message
-          </Button>
-        </form>
-      </section>
-
       {/* CARTES D'UNIVERS */}
       <section className="mb-10 max-w-5xl">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -525,257 +692,90 @@ export default async function AdminContentPage({
         </div>
       </section>
 
-      {/* COMPTES À REBOURS */}
-      <section className="mb-10 max-w-5xl">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="nxt-display text-lg">Comptes à rebours</h2>
-            <p className="text-sm text-muted">
-              Soldes, drops, fin d&apos;offre… Affichez-les en bandeau sur tout le site ou sur un slide du hero.
-            </p>
+      {/* BLOC MEMBRES */}
+      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
+        <h2 className="nxt-display mb-1 text-lg">Bloc « Rejoins le mouvement »</h2>
+        <p className="mb-5 text-sm text-muted">Le bandeau du bas de la page d&apos;accueil.</p>
+        <form action={updateHomepageMembersCtaAction} className="flex flex-col gap-4">
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" name="membersCtaEnabled" defaultChecked={homepage.membersCta.enabled} className="accent-ink" />
+            Afficher ce bloc
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="membersCtaTitle">Titre</Label>
+              <Input id="membersCtaTitle" name="membersCtaTitle" defaultValue={homepage.membersCta.title} maxLength={80} />
+            </div>
+            <div>
+              <Label htmlFor="membersCtaDescription">Description</Label>
+              <Input id="membersCtaDescription" name="membersCtaDescription" defaultValue={homepage.membersCta.description} maxLength={200} />
+            </div>
+            <div>
+              <Label htmlFor="membersCtaButtonLabel">Texte du bouton</Label>
+              <Input id="membersCtaButtonLabel" name="membersCtaButtonLabel" defaultValue={homepage.membersCta.buttonLabel} maxLength={40} />
+            </div>
+            <div>
+              <Label htmlFor="membersCtaButtonHref">Lien du bouton</Label>
+              <Input id="membersCtaButtonHref" name="membersCtaButtonHref" defaultValue={homepage.membersCta.buttonHref} maxLength={300} />
+            </div>
           </div>
-          <form action={addCountdownAction}>
-            <Button type="submit" variant="outline">
-              Ajouter un compte à rebours
-            </Button>
-          </form>
-        </div>
-
-        {countdowns.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-line px-5 py-8 text-center text-sm text-muted">
-            Aucun compte à rebours. Créez-en un pour annoncer une fin d&apos;offre ou un drop.
-          </p>
-        ) : (
-          <div className="flex flex-col gap-4">
-            {countdowns.map((event) => (
-              <form key={event.id} action={updateCountdownAction} className="rounded-xl border border-line bg-paper p-5">
-                <input type="hidden" name="id" value={event.id} />
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <Label htmlFor={`name-${event.id}`}>Nom interne</Label>
-                    <Input id={`name-${event.id}`} name="name" defaultValue={event.name} required />
-                  </div>
-                  <div>
-                    <Label htmlFor={`target-${event.id}`}>Date et heure de fin</Label>
-                    <Input
-                      id={`target-${event.id}`}
-                      name="target"
-                      type="datetime-local"
-                      defaultValue={toLocalInput(event.target)}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor={`label-${event.id}`}>Texte affiché</Label>
-                    <Input id={`label-${event.id}`} name="label" defaultValue={event.label} placeholder="Soldes — fin dans" />
-                  </div>
-                  <div>
-                    <Label htmlFor={`href-${event.id}`}>Lien (optionnel)</Label>
-                    <Input id={`href-${event.id}`} name="href" defaultValue={event.href} placeholder="/collections/soldes" />
-                  </div>
-                  <div>
-                    <Label htmlFor={`expired-${event.id}`}>Message une fois terminé</Label>
-                    <Input
-                      id={`expired-${event.id}`}
-                      name="expiredText"
-                      defaultValue={event.expiredText}
-                      placeholder="Laisser vide pour masquer"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor={`placement-${event.id}`}>Emplacement</Label>
-                    <Select id={`placement-${event.id}`} name="placement" defaultValue={event.placement}>
-                      <option value="none">Nulle part (utilisable sur un slide)</option>
-                      <option value="banner">Bandeau sous l&apos;en-tête, tout le site</option>
-                    </Select>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-4">
-                  <label className="flex items-center gap-2 text-sm font-medium">
-                    <input type="checkbox" name="enabled" defaultChecked={event.enabled} className="accent-ink" />
-                    Actif
-                  </label>
-                  <Button type="submit" size="sm">
-                    Enregistrer
-                  </Button>
-                  <button
-                    type="submit"
-                    formAction={deleteCountdownAction.bind(null, event.id)}
-                    className="text-xs font-semibold text-muted hover:text-danger"
-                  >
-                    Supprimer
-                  </button>
-                </div>
-              </form>
-            ))}
-          </div>
-        )}
+          <Button type="submit" className="w-fit">
+            Enregistrer
+          </Button>
+        </form>
       </section>
 
-      {/* SLIDES DU HERO */}
-      <section className="max-w-5xl">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="nxt-display text-lg">Hero de l&apos;accueil</h2>
-            <p className="text-sm text-muted">
-              {slides.length} slide{slides.length > 1 ? "s" : ""} — défilement automatique toutes les 6 secondes.
-            </p>
-          </div>
-          <form action={addHeroSlideAction}>
-            <Button type="submit" variant="outline">
-              Ajouter un slide
-            </Button>
-          </form>
-        </div>
+      {/* GUIDES DES TAILLES / DES PORTIONS */}
+      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
+        <h2 className="nxt-display mb-1 text-lg">Guides des tailles / des portions</h2>
+        <p className="mb-5 text-sm text-muted">
+          Affiché en accordéon sur les fiches produit, selon l&apos;univers (Clothing ou Nutrition). Laissez le tableau
+          vide pour ne rien afficher.
+        </p>
 
-        <div className="flex flex-col gap-5">
-          {slides.map((slide, index) => (
-            <div key={slide.id} className="rounded-xl border border-line bg-paper p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted">Slide {index + 1}</span>
-                <div className="flex items-center gap-3">
-                  <form action={moveHeroSlideAction}>
-                    <input type="hidden" name="id" value={slide.id} />
-                    <input type="hidden" name="direction" value="up" />
-                    <button type="submit" disabled={index === 0} className="text-xs font-semibold text-muted hover:text-ink disabled:opacity-30">
-                      ↑ Monter
-                    </button>
-                  </form>
-                  <form action={moveHeroSlideAction}>
-                    <input type="hidden" name="id" value={slide.id} />
-                    <input type="hidden" name="direction" value="down" />
-                    <button
-                      type="submit"
-                      disabled={index === slides.length - 1}
-                      className="text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
-                    >
-                      ↓ Descendre
-                    </button>
-                  </form>
-                  <form action={deleteHeroSlideAction}>
-                    <input type="hidden" name="id" value={slide.id} />
-                    <button
-                      type="submit"
-                      disabled={slides.length <= 1}
-                      className="text-xs font-semibold text-muted hover:text-danger disabled:opacity-30"
-                    >
-                      Supprimer
-                    </button>
-                  </form>
-                </div>
-              </div>
-
-              <div className="grid gap-6 md:grid-cols-[240px_1fr]">
+        <div className="flex flex-col gap-6">
+          {(
+            [
+              { kind: "clothing" as const, label: "Clothing — guide des tailles" },
+              { kind: "nutrition" as const, label: "Nutrition — guide des portions" },
+            ]
+          ).map(({ kind, label }) => (
+            <form
+              key={kind}
+              action={updateSizeGuideAction.bind(null, kind)}
+              className="rounded-lg border border-line p-4"
+            >
+              <p className="mb-3 text-sm font-semibold">{label}</p>
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-bone">
-                    <Image src={slide.imageUrl || "/placeholders/hero.svg"} alt="" fill sizes="240px" className="object-cover" />
-                  </div>
-
-                  <div className="mt-2">
-                    <ImageUploader
-                      folder="content/hero"
-                      hiddenFields={{ id: slide.id }}
-                      onUploaded={resetHeroImageAction}
-                    />
-                  </div>
-
-                  <form action={resetHeroImageAction} className="mt-2 flex gap-2">
-                    <input type="hidden" name="id" value={slide.id} />
-                    <Select name="imageUrl" defaultValue={slide.imageUrl} className="h-9 text-xs">
-                      {BUILTIN_IMAGES.map((img) => (
-                        <option key={img.value} value={img.value}>
-                          {img.label}
-                        </option>
-                      ))}
-                    </Select>
-                    <Button type="submit" size="sm" variant="ghost">
-                      Utiliser
-                    </Button>
-                  </form>
+                  <Label htmlFor={`guide-title-${kind}`}>Titre</Label>
+                  <Input id={`guide-title-${kind}`} name="title" defaultValue={sizeGuides[kind].title} maxLength={80} />
                 </div>
-
-                <form action={updateHeroSlideAction} className="flex flex-col gap-4">
-                  <input type="hidden" name="id" value={slide.id} />
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <Label htmlFor={`eyebrow-${slide.id}`}>Sur-titre</Label>
-                      <Input id={`eyebrow-${slide.id}`} name="eyebrow" defaultValue={slide.eyebrow} placeholder="Nouveau drop — Archive 001" />
-                    </div>
-                    <div>
-                      <Label htmlFor={`title-${slide.id}`}>Titre</Label>
-                      <Input id={`title-${slide.id}`} name="title" defaultValue={slide.title} required />
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor={`subtitle-${slide.id}`}>Sous-titre</Label>
-                    <Textarea id={`subtitle-${slide.id}`} name="subtitle" rows={2} defaultValue={slide.subtitle} />
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <Label htmlFor={`ctaLabel-${slide.id}`}>Bouton principal</Label>
-                      <Input id={`ctaLabel-${slide.id}`} name="ctaLabel" defaultValue={slide.ctaLabel} placeholder="Acheter" />
-                    </div>
-                    <div>
-                      <Label htmlFor={`ctaHref-${slide.id}`}>Lien du bouton</Label>
-                      <Input id={`ctaHref-${slide.id}`} name="ctaHref" defaultValue={slide.ctaHref} placeholder="/shop/clothing" />
-                    </div>
-                    <div>
-                      <Label htmlFor={`secondaryLabel-${slide.id}`}>Bouton secondaire</Label>
-                      <Input id={`secondaryLabel-${slide.id}`} name="secondaryLabel" defaultValue={slide.secondaryLabel} />
-                    </div>
-                    <div>
-                      <Label htmlFor={`secondaryHref-${slide.id}`}>Lien secondaire</Label>
-                      <Input id={`secondaryHref-${slide.id}`} name="secondaryHref" defaultValue={slide.secondaryHref} />
-                    </div>
-                  </div>
-
-                  <div className="rounded-lg bg-bone p-4">
-                    <label className="flex items-center gap-2 text-sm font-medium">
-                      <input type="checkbox" name="showText" defaultChecked={slide.showText} className="accent-ink" />
-                      Afficher le texte et les boutons par-dessus l&apos;image
-                    </label>
-                    <p className="mt-1 text-xs text-muted">
-                      Décochez si votre visuel contient déjà son propre texte : seule l&apos;image sera affichée, et toute
-                      la zone deviendra cliquable vers le lien du bouton principal.
-                    </p>
-
-                    <div className="mt-4 w-full sm:w-64">
-                      <Label htmlFor={`overlay-${slide.id}`}>Voile gris sur l&apos;image</Label>
-                      <Select id={`overlay-${slide.id}`} name="overlay" defaultValue={String(slide.overlay)}>
-                        <option value="0">Aucun — image nette</option>
-                        <option value="25">Léger</option>
-                        <option value="45">Moyen</option>
-                        <option value="70">Fort (par défaut)</option>
-                        <option value="90">Très fort</option>
-                      </Select>
-                      <p className="mt-1 text-xs text-muted">Assombrit l&apos;image pour rendre le texte lisible.</p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor={`countdownId-${slide.id}`}>Compte à rebours affiché</Label>
-                    <Select id={`countdownId-${slide.id}`} name="countdownId" defaultValue={slide.countdownId}>
-                      <option value="">Aucun</option>
-                      <option value="preorder">Précommande en cours (automatique)</option>
-                      {countdowns.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </Select>
-                  </div>
-
-                  <Button type="submit" className="w-fit">
-                    Enregistrer ce slide
-                  </Button>
-                </form>
+                <div>
+                  <Label htmlFor={`guide-intro-${kind}`}>Intro (optionnelle)</Label>
+                  <Input id={`guide-intro-${kind}`} name="intro" defaultValue={sizeGuides[kind].intro} maxLength={300} />
+                </div>
               </div>
-            </div>
+              <div className="mt-3">
+                <Label htmlFor={`guide-rows-${kind}`}>Tableau — une ligne par ligne, colonnes séparées par « | »</Label>
+                <Textarea
+                  id={`guide-rows-${kind}`}
+                  name="rows"
+                  rows={5}
+                  defaultValue={sizeGuides[kind].rows}
+                  placeholder={
+                    kind === "clothing"
+                      ? "Taille | Poitrine | Longueur\nS | 48 cm | 70 cm\nM | 52 cm | 72 cm"
+                      : "Portion | Protéines | Calories\n30 g | 24 g | 120 kcal"
+                  }
+                  className="font-mono text-xs"
+                />
+                <p className="mt-1.5 text-xs text-muted">La première ligne sert d&apos;en-tête du tableau.</p>
+              </div>
+              <Button type="submit" size="sm" variant="subtle" className="mt-3">
+                Enregistrer
+              </Button>
+            </form>
           ))}
         </div>
       </section>

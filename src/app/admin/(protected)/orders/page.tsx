@@ -18,18 +18,37 @@ const STATUS_VARIANT: Record<string, "outline" | "success" | "danger" | "subtle"
   partially_refunded: "danger",
 };
 
-export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
+export default async function AdminOrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; fulfillment?: string }>;
+}) {
   await requirePermission("orders:read");
   const params = await searchParams;
-  const { orders, total } = await listAdminOrders({ q: params.q, status: params.status as never });
+  const toShip = params.fulfillment === "unfulfilled";
+  const { orders, total } = await listAdminOrders({ q: params.q, status: toShip ? undefined : (params.status as never), toShip });
 
   return (
     <div>
-      <AdminPageHeader title="Commandes" description={`${total} commandes`} />
+      <AdminPageHeader title="Commandes" description={`${total} commande${total > 1 ? "s" : ""}${toShip ? " à expédier" : ""}`} />
+
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <Link
+          href="/admin/orders?fulfillment=unfulfilled"
+          className={`border px-4 py-2 text-sm font-semibold ${toShip ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink"}`}
+        >
+          À expédier
+        </Link>
+        {toShip && (
+          <Link href="/admin/orders" className="text-xs font-semibold uppercase text-muted underline hover:text-ink">
+            Réinitialiser
+          </Link>
+        )}
+      </div>
 
       <form method="get" className="mb-6 flex flex-wrap gap-3">
         <Input name="q" placeholder="N° commande ou email…" defaultValue={params.q} className="max-w-xs" />
-        <Select name="status" defaultValue={params.status ?? ""}>
+        <Select name="status" defaultValue={toShip ? "" : (params.status ?? "")}>
           <option value="">Tous les statuts</option>
           <option value="pending">En attente</option>
           <option value="paid">Payée</option>

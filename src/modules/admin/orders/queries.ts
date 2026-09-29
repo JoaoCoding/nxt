@@ -2,7 +2,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { OrderStatus } from "@/types/database";
 
-export async function listAdminOrders(opts: { q?: string; status?: OrderStatus; limit?: number; offset?: number }) {
+export async function listAdminOrders(opts: { q?: string; status?: OrderStatus; toShip?: boolean; limit?: number; offset?: number }) {
   const db = createServiceClient();
   let query = db
     .from("orders")
@@ -10,6 +10,8 @@ export async function listAdminOrders(opts: { q?: string; status?: OrderStatus; 
     .order("created_at", { ascending: false });
 
   if (opts.status) query = query.eq("status", opts.status);
+  // À expédier : payée mais pas encore préparée/envoyée (cf. dashboard).
+  if (opts.toShip) query = query.eq("payment_status", "paid").eq("fulfillment_status", "unfulfilled");
   if (opts.q) query = query.or(`order_number.ilike.%${opts.q}%,email.ilike.%${opts.q}%`);
 
   const limit = opts.limit ?? 40;

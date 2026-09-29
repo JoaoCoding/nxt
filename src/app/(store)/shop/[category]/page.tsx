@@ -43,7 +43,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
       <BreadcrumbJsonLd
         items={[
           { name: "Accueil", path: "/" },
-          { name: "Shop", path: "/shop" },
+          { name: "Boutique", path: "/shop" },
           { name: category.name, path: `/shop/${slug}` },
         ]}
       />

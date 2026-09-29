@@ -55,6 +55,7 @@ export async function applyDiscountAction(_prev: CartActionState, formData: Form
     path: "/",
   });
   revalidatePath("/cart");
+  revalidatePath("/checkout");
   return { error: null, success: true };
 }
 
@@ -62,4 +63,5 @@ export async function removeDiscountAction() {
   const cookieStore = await cookies();
   cookieStore.delete(DISCOUNT_COOKIE);
   revalidatePath("/cart");
+  revalidatePath("/checkout");
 }

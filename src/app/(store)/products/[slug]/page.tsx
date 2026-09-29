@@ -134,7 +134,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const freeShipping =
     shipping.freeThresholdCents > 0 ? `Livraison offerte dès ${formatMoney(shipping.freeThresholdCents)}` : null;
   const returnsDays = shipping.returnsPolicy.match(/(\d+)\s*jours/)?.[1];
-  const universe = product.kind === "nutrition" ? "Nutrition" : "Clothing";
+  const universe = product.kind === "nutrition" ? "Nutrition" : "Vêtements";
 
   const guide = sizeGuides[product.kind === "nutrition" ? "nutrition" : "clothing"];
   const guideRows = parseGuideTable(guide.rows);
@@ -144,7 +144,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <BreadcrumbJsonLd
         items={[
           { name: "Accueil", path: "/" },
-          { name: "Shop", path: "/shop" },
+          { name: "Boutique", path: "/shop" },
           ...(product.categoryName && product.categorySlug
             ? [{ name: product.categoryName, path: `/shop/${product.categorySlug}` }]
             : []),

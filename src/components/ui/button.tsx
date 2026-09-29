@@ -18,6 +18,7 @@ export const buttonVariants = cva(
         ghost: "text-ink underline underline-offset-4 hover:text-muted",
         subtle: "bg-bone text-ink hover:bg-mist",
         danger: "bg-danger text-paper hover:brightness-110",
+        accent: "bg-accent text-ink hover:brightness-95",
       },
       size: {
         sm: "h-9 px-4 text-[11px]",

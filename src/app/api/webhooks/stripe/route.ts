@@ -6,19 +6,27 @@ import { emit } from "@/lib/events";
 
 export const runtime = "nodejs";
 
-async function releaseOrderStock(db: ReturnType<typeof createServiceClient>, orderId: string) {
-  const { data: items } = await db.from("order_items").select("variant_id, quantity").eq("order_id", orderId);
-  for (const item of items ?? []) {
-    if (!item.variant_id) continue;
-    await db.rpc("release_variant_stock", { p_variant_id: item.variant_id, p_qty: item.quantity });
-  }
-}
-
+/**
+ * Décrémente le stock au paiement confirmé — jamais avant, tant que la
+ * commande n'était que "pending" (cf. src/modules/checkout/actions.ts). Le
+ * stock affiché reste donc toujours exact, au prix d'un risque de survente
+ * si deux clients paient au même instant pour la dernière unité : on l'accepte
+ * plutôt que de refuser un paiement déjà encaissé, mais on le signale sur la
+ * commande pour qu'un humain la traite (rupture à gérer manuellement).
+ */
 async function commitOrderStock(db: ReturnType<typeof createServiceClient>, orderId: string) {
-  const { data: items } = await db.from("order_items").select("variant_id, quantity").eq("order_id", orderId);
+  const { data: items } = await db.from("order_items").select("variant_id, product_name, quantity").eq("order_id", orderId);
+  const oversold: string[] = [];
   for (const item of items ?? []) {
     if (!item.variant_id) continue;
-    await db.rpc("commit_variant_stock", { p_variant_id: item.variant_id, p_qty: item.quantity, p_order_id: orderId });
+    const { data: ok } = await db.rpc("commit_variant_stock", { p_variant_id: item.variant_id, p_qty: item.quantity, p_order_id: orderId });
+    if (!ok) oversold.push(item.product_name);
+  }
+  if (oversold.length > 0) {
+    await db
+      .from("orders")
+      .update({ internal_note: `Stock insuffisant au paiement pour : ${oversold.join(", ")}. À vérifier avant expédition.` })
+      .eq("id", orderId);
   }
 }
 
@@ -46,9 +54,12 @@ export async function POST(req: Request) {
   }
 
   switch (event.type) {
-    case "checkout.session.completed": {
-      const session = event.data.object as Stripe.Checkout.Session;
-      const orderId = session.metadata?.order_id;
+    // Paiement embarqué (Stripe Elements) : le PaymentIntent est créé et lié
+    // à la commande avant même la saisie de la carte (cf. createCheckoutSessionAction),
+    // donc son succès seul confirme le paiement — plus de session Checkout à suivre.
+    case "payment_intent.succeeded": {
+      const paymentIntent = event.data.object as Stripe.PaymentIntent;
+      const orderId = paymentIntent.metadata?.order_id;
       if (!orderId) break;
 
       const { data: order } = await db.from("orders").select("id, status, discount_id, customer_id, total_cents").eq("id", orderId).maybeSingle();
@@ -61,9 +72,7 @@ export async function POST(req: Request) {
         .update({
           status: "paid",
           payment_status: "paid",
-          stripe_payment_intent_id:
-            typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id,
-          stripe_customer_id: typeof session.customer === "string" ? session.customer : session.customer?.id,
+          stripe_customer_id: typeof paymentIntent.customer === "string" ? paymentIntent.customer : paymentIntent.customer?.id,
         })
         .eq("id", orderId);
 
@@ -80,20 +89,6 @@ export async function POST(req: Request) {
       }
 
       await emit({ type: "order.paid", orderId });
-      break;
-    }
-
-    case "checkout.session.expired": {
-      const session = event.data.object as Stripe.Checkout.Session;
-      const orderId = session.metadata?.order_id;
-      if (!orderId) break;
-
-      const { data: order } = await db.from("orders").select("id, status").eq("id", orderId).maybeSingle();
-      if (!order || order.status !== "pending") break;
-
-      await releaseOrderStock(db, orderId);
-      await db.from("orders").update({ status: "cancelled", cancelled_at: new Date().toISOString() }).eq("id", orderId);
-      await db.from("order_status_history").insert({ order_id: orderId, status: "cancelled", note: "Session Stripe expirée" });
       break;
     }
 

@@ -149,13 +149,11 @@ export default async function HomePage() {
 
       {/* CTA MEMBRES — éditable depuis Admin → Contenus → Page d'accueil */}
       {homepage.membersCta.enabled && (
-        <section className="border-t border-line bg-bone py-14">
-          <div className="nxt-container flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="nxt-display text-xl md:text-2xl">{homepage.membersCta.title}</h2>
-              <p className="mt-1.5 max-w-md text-sm text-muted">{homepage.membersCta.description}</p>
-            </div>
-            <ButtonLink href={homepage.membersCta.buttonHref} variant="primary" size="lg">
+        <section className="border-t border-line bg-bone py-20 md:py-28">
+          <div className="nxt-container flex flex-col items-center text-center">
+            <h2 className="nxt-campaign max-w-2xl text-4xl md:text-6xl">{homepage.membersCta.title}</h2>
+            <p className="mt-4 max-w-md text-sm text-muted md:text-base">{homepage.membersCta.description}</p>
+            <ButtonLink href={homepage.membersCta.buttonHref} variant="primary" size="lg" className="mt-8">
               {homepage.membersCta.buttonLabel}
             </ButtonLink>
           </div>

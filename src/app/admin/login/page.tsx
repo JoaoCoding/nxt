@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -13,7 +14,10 @@ export default function AdminLoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-ink px-4">
       <form action={formAction} className="w-full max-w-sm bg-paper p-8">
-        <span className="nxt-display text-2xl">NXT Admin</span>
+        <div className="flex items-center gap-3">
+          <Image src="/logo.png" alt="NXT" width={528} height={147} priority className="h-7 w-auto" />
+          <span className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">Admin</span>
+        </div>
         <div className="mt-6 flex flex-col gap-4">
           <div>
             <Label htmlFor="email">Email</Label>

@@ -80,7 +80,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
     id: "default",
     eyebrow: "Nouveau drop — Archive 001",
     title: "More than clothes.",
-    subtitle: "Apparel technique et nutrition de performance, pensés pour ceux qui progressent.",
+    subtitle: "Vêtements techniques et nutrition de performance, pensés pour ceux qui progressent.",
     ctaLabel: "Acheter",
     ctaHref: "/shop/clothing",
     secondaryLabel: "Nutrition",
@@ -95,7 +95,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
 export const DEFAULT_UNIVERSE_TILES: UniverseTile[] = [
   {
     id: "clothing",
-    title: "NXT Clothing",
+    title: "NXT Vêtements",
     subtitle: "Oversized, activewear, seamless.",
     ctaLabel: "Découvrir",
     href: "/shop/clothing",
@@ -274,7 +274,7 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageProductSection[] = [
     id: "drop",
     enabled: true,
     title: "Le premier drop",
-    description: "Clothing et Nutrition, lancés ensemble",
+    description: "Vêtements et Nutrition, lancés ensemble",
     limit: 8,
     source: "all",
     sourceSlug: "",
@@ -284,7 +284,7 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageProductSection[] = [
   {
     id: "clothing",
     enabled: true,
-    title: "Clothing",
+    title: "Vêtements",
     description: "Les pièces du drop",
     limit: 4,
     source: "clothing",
@@ -310,7 +310,7 @@ export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
   emptyState: {
     title: "Le premier drop arrive",
     description:
-      "Clothing et Nutrition sortent ensemble. Créez un compte pour être prévenu en premier et accéder à la précommande.",
+      "Vêtements et Nutrition sortent ensemble. Créez un compte pour être prévenu en premier et accéder à la précommande.",
     primaryLabel: "Être prévenu",
     primaryHref: "/register",
     secondaryLabel: "Découvrir NXT",

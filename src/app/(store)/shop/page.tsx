@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import type { CategoryKind } from "@/types/database";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Shop — Clothing & Nutrition",
+  title: "Boutique — Vêtements & Nutrition",
   description: "Toute la gamme NXT : vêtements techniques et nutrition sportive. Filtrez par catégorie et découvrez les nouveautés.",
   path: "/shop",
 });
@@ -35,17 +35,17 @@ export default async function ShopPage({
 
   const kindFilters: { label: string; value: CategoryKind | undefined }[] = [
     { label: "Tout", value: undefined },
-    { label: "Clothing", value: "clothing" },
+    { label: "Vêtements", value: "clothing" },
     { label: "Nutrition", value: "nutrition" },
   ];
 
   return (
     <div className="nxt-container py-10 md:py-16">
-      <BreadcrumbJsonLd items={[{ name: "Accueil", path: "/" }, { name: "Shop", path: "/shop" }]} />
+      <BreadcrumbJsonLd items={[{ name: "Accueil", path: "/" }, { name: "Boutique", path: "/shop" }]} />
 
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">{total} produits</p>
-        <h1 className="nxt-display text-4xl md:text-5xl">Shop</h1>
+        <h1 className="nxt-display text-4xl md:text-5xl">{params.q ? `Résultats pour « ${params.q} »` : "Boutique"}</h1>
       </div>
 
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">

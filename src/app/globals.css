@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /**
- * Palette NXT : strictement noir / blanc / gris neutres.
- * Aucune couleur d'accent — le contraste et la typographie portent toute
- * la hiérarchie, comme chez les références (Gymshark, ESN).
+ * Palette NXT : noir / blanc / gris neutres, plus un jaune d'accentuation
+ * repris du packaging (le trait sous « WHEY PROTEIN »). Réservé à de rares
+ * points d'attention (promo, code promo) — jamais une couleur de fond large.
  */
 :root {
   --nxt-ink: #000000;
@@ -15,6 +15,7 @@
   --nxt-muted: #707070;
   --nxt-danger: #b3261e;
   --nxt-success: #1c6b45;
+  --nxt-accent: #f5c418;
 
   --background: var(--nxt-paper);
   --foreground: var(--nxt-ink);
@@ -30,6 +31,7 @@
   --color-muted: var(--nxt-muted);
   --color-danger: var(--nxt-danger);
   --color-success: var(--nxt-success);
+  --color-accent: var(--nxt-accent);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

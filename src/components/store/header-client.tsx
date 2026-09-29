@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCartUI } from "./cart-ui";
+import { HeaderSearch } from "./header-search";
 import type { CategorySummary } from "@/modules/catalog/types";
 
 type SecondaryLink = { label: string; href: string };
@@ -28,13 +29,14 @@ export function HeaderClient({
 
   return (
     <>
-      <div className="ml-auto flex items-center gap-1">
+      <HeaderSearch className="ml-auto hidden w-full max-w-sm md:block" />
+      <div className="ml-auto flex items-center gap-1 md:ml-0">
         <button
           type="button"
           aria-label="Rechercher"
           aria-expanded={searchOpen}
           onClick={() => setSearchOpen((v) => !v)}
-          className="nxt-focus p-2.5 text-ink transition-opacity hover:opacity-60"
+          className="nxt-focus p-2.5 text-ink transition-opacity hover:opacity-60 md:hidden"
         >
           <Search size={20} strokeWidth={1.75} />
         </button>
@@ -67,8 +69,7 @@ export function HeaderClient({
         </button>
       </div>
 
-      {/* Panneau de recherche : la loupe seule dans l'en-tête, le champ ne
-          s'affiche qu'à la demande. */}
+      {/* Mobile : la loupe ouvre ce panneau ; sur desktop le champ est déjà dans l'en-tête. */}
       <AnimatePresence>
         {searchOpen && (
           <motion.div
@@ -76,26 +77,19 @@ export function HeaderClient({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-x-0 top-full border-b border-line bg-paper shadow-[0_16px_32px_-20px_rgba(0,0,0,0.25)]"
+            className="absolute inset-x-0 top-full border-b border-line bg-paper md:hidden shadow-[0_16px_32px_-20px_rgba(0,0,0,0.25)]"
           >
-            <form action="/shop" method="get" className="nxt-container flex items-center gap-3 py-5">
-              <Search size={18} strokeWidth={1.75} className="shrink-0 text-muted" />
-              <input
-                name="q"
-                type="search"
-                autoFocus
-                placeholder="Rechercher un produit, une catégorie…"
-                className="h-10 flex-1 border-0 bg-transparent text-base text-ink placeholder:text-muted focus:outline-none"
-              />
+            <div className="nxt-container flex items-center gap-2 py-4">
+              <HeaderSearch autoFocus onDone={() => setSearchOpen(false)} className="flex-1" />
               <button
                 type="button"
                 aria-label="Fermer la recherche"
                 onClick={() => setSearchOpen(false)}
-                className="nxt-focus p-1 text-muted transition-opacity hover:opacity-60"
+                className="nxt-focus p-2 text-muted transition-opacity hover:opacity-60"
               >
-                <X size={18} />
+                <X size={20} />
               </button>
-            </form>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -129,7 +123,7 @@ export function HeaderClient({
                     onClick={() => setShopExpanded((v) => !v)}
                     className="flex w-full items-center justify-between py-4 nxt-display text-2xl"
                   >
-                    Shop
+                    Boutique
                     <ChevronDown size={20} className={cn("transition-transform", shopExpanded && "rotate-180")} />
                   </button>
                   <AnimatePresence initial={false}>
@@ -143,7 +137,7 @@ export function HeaderClient({
                         <div className="grid grid-cols-2 gap-6 pb-6">
                           <div>
                             <Link href="/shop/clothing" onClick={() => setOpen(false)} className="text-xs font-semibold uppercase tracking-wide text-muted">
-                              Clothing
+                              Vêtements
                             </Link>
                             <ul className="mt-3 flex flex-col gap-2">
                               {clothingCategories.map((cat) => (

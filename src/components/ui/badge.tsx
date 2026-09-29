@@ -11,6 +11,7 @@ const badgeVariants = cva("inline-flex items-center gap-1.5 rounded-full px-2.5 
       subtle: "bg-bone text-muted",
       danger: "bg-danger/10 text-danger",
       success: "bg-success/10 text-success",
+      accent: "bg-accent text-ink",
     },
   },
   defaultVariants: { variant: "subtle" },

@@ -14,8 +14,8 @@ export function CartLineRow({ line }: { line: CartLineDisplay }) {
 
   return (
     <div className="flex gap-4 border-b border-line py-6">
-      <Link href={`/products/${line.productSlug}`} className="relative h-24 w-20 shrink-0 overflow-hidden bg-bone">
-        {line.imageUrl && <Image src={line.imageUrl} alt={line.productName} fill className="object-cover" />}
+      <Link href={`/products/${line.productSlug}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-bone">
+        {line.imageUrl && <Image src={line.imageUrl} alt={line.productName} fill sizes="96px" className="object-cover" />}
       </Link>
 
       <div className="flex flex-1 flex-col justify-between">

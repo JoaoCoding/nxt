@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -53,8 +54,9 @@ export function AdminSidebar({
   return (
     <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-line bg-paper">
       <div className="flex h-16 items-center border-b border-line px-6">
-        <Link href="/admin" className="nxt-display text-xl">
-          NXT <span className="text-muted">Admin</span>
+        <Link href="/admin" className="flex items-center gap-3">
+          <Image src="/logo.png" alt="NXT" width={528} height={147} className="h-5 w-auto" />
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Admin</span>
         </Link>
       </div>
 
