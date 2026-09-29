@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { Mail } from "lucide-react";
 import { subscribeRestockAction, type RestockState } from "@/modules/restock/actions";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,12 @@ export function RestockNotifyForm({ variantId }: { variantId: string }) {
         </Button>
       </div>
       {state.error && <p className="mt-1.5 text-xs text-danger">{state.error}</p>}
+      <p className="mt-1.5 text-[11px] text-muted">
+        Votre email sert uniquement à vous prévenir du retour en stock, puis il est supprimé.{" "}
+        <Link href="/pages/confidentialite" className="underline">
+          En savoir plus
+        </Link>
+      </p>
     </form>
   );
 }

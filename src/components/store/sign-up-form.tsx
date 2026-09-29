@@ -36,6 +36,11 @@ export function SignUpForm() {
       <Button type="submit" variant="primary" disabled={pending} className="mt-2 w-full">
         {pending ? "Création…" : "Créer mon compte"}
       </Button>
+      <p className="text-center text-xs text-muted">
+        <Link href="/pages/confidentialite" className="underline">
+          Politique de confidentialité
+        </Link>
+      </p>
       <p className="text-center text-sm text-muted">
         Déjà un compte ?{" "}
         <Link href="/login" className="font-semibold text-ink underline">

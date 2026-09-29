@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServiceClient } from "@/lib/supabase/server";
 import { getShippingSettings } from "@/modules/content/settings";
+import { LEGAL } from "@/lib/legal";
 
 export type PricedLine = {
   cartItemId: string;
@@ -26,7 +27,10 @@ export type CartTotals = {
   freeShippingThresholdCents: number;
 };
 
-const FRENCH_VAT_RATE = 0.2; // Prix TTC (taxe incluse) — cf. ARCHITECTURE.md §8 pour l'évolution multi-pays.
+// Micro-entreprise en franchise en base (art. 293 B du CGI) : pas de TVA collectée tant que
+// LEGAL.vat ne passe pas à "assujetti" (cf. src/lib/legal.ts). `taxCents` reste purement
+// informatif : il n'affecte jamais totalCents, les prix restent ceux affichés.
+const FRENCH_VAT_RATE = LEGAL.vat === "assujetti" ? 0.2 : 0;
 
 /**
  * Calcule les totaux du panier de A à Z côté serveur : c'est la SEULE source
@@ -125,12 +129,41 @@ export async function computeCartTotals(
       }
     }
 
+    // Un code peut être restreint à des produits ou une collection précis
+    // (Admin → Promotions) : la remise ne porte alors que sur ces articles du
+    // panier, pas sur tout le sous-total.
+    let eligibleSubtotalCents = subtotalCents;
+    if (!discountError && discount && discount.applies_to !== "all") {
+      const eligibleProductIds = new Set<string>();
+
+      if (discount.applies_to === "products") {
+        const { data: rows } = await db.from("discount_products").select("product_id").eq("discount_id", discount.id);
+        (rows ?? []).forEach((r) => eligibleProductIds.add(r.product_id));
+      } else if (discount.applies_to === "collections") {
+        const { data: collRows } = await db.from("discount_collections").select("collection_id").eq("discount_id", discount.id);
+        const collectionIds = (collRows ?? []).map((r) => r.collection_id);
+        if (collectionIds.length > 0) {
+          const { data: prodRows } = await db.from("collection_products").select("product_id").in("collection_id", collectionIds);
+          (prodRows ?? []).forEach((r) => eligibleProductIds.add(r.product_id));
+        }
+      }
+
+      for (const line of lines) line.eligibleForDiscount = eligibleProductIds.has(line.productId);
+      eligibleSubtotalCents = lines
+        .filter((l) => l.eligibleForDiscount)
+        .reduce((sum, l) => sum + l.lineTotalCents, 0);
+
+      if (eligibleSubtotalCents === 0) {
+        discountError = "Ce code promo ne s'applique à aucun article de votre panier.";
+      }
+    }
+
     if (!discountError && discount) {
       discountId = discount.id;
       if (discount.type === "percentage") {
-        discountCents = Math.round((subtotalCents * Number(discount.percentage)) / 100);
+        discountCents = Math.round((eligibleSubtotalCents * Number(discount.percentage)) / 100);
       } else if (discount.type === "fixed") {
-        discountCents = Math.min(discount.amount_cents ?? 0, subtotalCents);
+        discountCents = Math.min(discount.amount_cents ?? 0, eligibleSubtotalCents);
       } else if (discount.type === "free_shipping") {
         freeShipping = true;
       }

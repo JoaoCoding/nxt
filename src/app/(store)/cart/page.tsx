@@ -32,7 +32,7 @@ export default async function CartPage() {
       <div className="nxt-container flex flex-col items-center justify-center py-32 text-center">
         <h1 className="nxt-display text-3xl">Votre panier est vide</h1>
         <p className="mt-2 text-muted">Découvrez la dernière collection NXT.</p>
-        <ButtonLink href="/shop" className="mt-6">
+        <ButtonLink href="/shop" variant="accent" className="mt-6">
           Continuer mes achats
         </ButtonLink>
       </div>
@@ -80,10 +80,12 @@ export default async function CartPage() {
               <dt className="text-muted">Livraison</dt>
               <dd>{totals.shippingCents === 0 ? "Gratuite" : formatMoney(totals.shippingCents)}</dd>
             </div>
-            <div className="flex justify-between text-xs text-muted">
-              <dt>dont TVA (20%)</dt>
-              <dd>{formatMoney(totals.taxCents)}</dd>
-            </div>
+            {totals.taxCents > 0 && (
+              <div className="flex justify-between text-xs text-muted">
+                <dt>dont TVA</dt>
+                <dd>{formatMoney(totals.taxCents)}</dd>
+              </div>
+            )}
             <div className="mt-2 flex justify-between border-t border-line pt-3 text-base font-semibold">
               <dt>Total</dt>
               <dd>{formatMoney(totals.totalCents)}</dd>

@@ -6,21 +6,20 @@ import { stripe } from "@/lib/stripe/client";
 import { checkoutSchema } from "@/lib/validation/schemas";
 import { computeCartTotals } from "@/modules/cart/pricing";
 import { getOrCreateCart } from "@/modules/cart/service";
-import { SITE_URL } from "@/lib/constants";
+import { getProductCardImages } from "@/modules/content/settings";
+import { getNewsletterCodeOwner } from "@/modules/newsletter/service";
 
 export type CheckoutActionState = { error: string | null };
-
-async function releaseLines(lines: { variantId: string; quantity: number }[], upTo: number) {
-  const db = createServiceClient();
-  for (let i = 0; i < upTo; i++) {
-    await db.rpc("release_variant_stock", { p_variant_id: lines[i].variantId, p_qty: lines[i].quantity });
-  }
-}
 
 export async function createCheckoutSessionAction(
   _prev: CheckoutActionState,
   formData: FormData
 ): Promise<CheckoutActionState> {
+  // La case HTML `required` ne protège pas contre un appel direct de l'action : on revérifie côté serveur.
+  if (formData.get("acceptTerms") !== "on") {
+    return { error: "Merci d'accepter les conditions générales de vente pour continuer." };
+  }
+
   const raw = {
     email: formData.get("email"),
     shippingMethod: formData.get("shippingMethod") ?? "standard",
@@ -54,8 +53,21 @@ export async function createCheckoutSessionAction(
   if (totals.lines.length === 0) return { error: "Votre panier est vide." };
   if (totals.discountError) return { error: totals.discountError };
 
-  // Re-vérifie le stock au moment T (le panier peut contenir des quantités
-  // devenues indisponibles depuis leur ajout).
+  // Les codes de bienvenue newsletter sont personnels : réservés à l'email
+  // auquel ils ont été envoyés, même si le code lui-même circule ailleurs.
+  // `usage_limit: 1` (posé à la création du code) les rend déjà à usage
+  // unique une fois la commande payée (cf. webhook Stripe).
+  if (totals.discountCode) {
+    const ownerEmail = await getNewsletterCodeOwner(totals.discountCode);
+    if (ownerEmail && ownerEmail !== parsed.data.email.trim().toLowerCase()) {
+      return { error: "Ce code promo est personnel : il n'est valable qu'avec l'adresse email à laquelle il a été envoyé." };
+    }
+  }
+
+  // Vérifie le stock au moment T (le panier peut contenir des quantités
+  // devenues indisponibles depuis leur ajout). Contrôle simple, non-bloquant
+  // pour le stock affiché : le stock n'est décrémenté qu'au paiement confirmé
+  // (webhook Stripe), jamais tant que la commande est "pending".
   const { data: freshVariants } = await db
     .from("product_variants")
     .select("id, available_stock, is_active")
@@ -71,24 +83,10 @@ export async function createCheckoutSessionAction(
     }
   }
 
-  // Réservation atomique de stock, ligne par ligne. En cas d'échec partiel,
-  // on libère ce qui a déjà été réservé pour ne jamais laisser du stock "fantôme".
-  for (let i = 0; i < totals.lines.length; i++) {
-    const line = totals.lines[i];
-    const { data: reserved } = await db.rpc("reserve_variant_stock", {
-      p_variant_id: line.variantId,
-      p_qty: line.quantity,
-    });
-    if (!reserved) {
-      await releaseLines(totals.lines, i);
-      return { error: "Le stock a changé pendant votre commande. Merci de réessayer." };
-    }
-  }
-
   // Snapshot des lignes pour la commande (nom produit, variante, image au moment T).
   const { data: variantDetailsRaw } = await db
     .from("product_variants")
-    .select("id, sku, title, products(name, product_images(url, position))")
+    .select("id, sku, title, products(id, name, product_images(url, position, variant_id))")
     .in(
       "id",
       totals.lines.map((l) => l.variantId)
@@ -100,11 +98,13 @@ export async function createCheckoutSessionAction(
         sku: string;
         title: string | null;
         products:
-          | { name: string; product_images: { url: string; position: number }[] }
-          | { name: string; product_images: { url: string; position: number }[] }[]
+          | { id: string; name: string; product_images: { url: string; position: number; variant_id: string | null }[] }
+          | { id: string; name: string; product_images: { url: string; position: number; variant_id: string | null }[] }[]
           | null;
       }[]
     | null;
+
+  const cardImages = await getProductCardImages();
 
   const shippingAddress = { ...parsed.data.shippingAddress };
   const billingAddress = parsed.data.billingSameAsShipping
@@ -135,22 +135,28 @@ export async function createCheckoutSessionAction(
     .single();
 
   if (orderError || !order) {
-    await releaseLines(totals.lines, totals.lines.length);
     return { error: "Impossible de créer la commande. Merci de réessayer." };
   }
 
   const orderItemsPayload = totals.lines.map((line) => {
     const detail = variantDetails?.find((v) => v.id === line.variantId);
     const product = Array.isArray(detail?.products) ? detail?.products[0] : detail?.products;
-    const images = product?.product_images as { url: string; position: number }[] | undefined;
-    const firstImage = images?.sort((a, b) => a.position - b.position)[0]?.url ?? null;
+    const images = [...(product?.product_images ?? [])].sort((a, b) => a.position - b.position);
+    // Photo de la variante choisie (parfum/format) ; à défaut, couverture de la
+    // boutique puis image générique du produit — jamais la photo d'une autre variante.
+    const image =
+      images.find((i) => i.variant_id === line.variantId)?.url ??
+      (product ? cardImages[product.id] : undefined) ??
+      images.find((i) => !i.variant_id)?.url ??
+      images[0]?.url ??
+      null;
     return {
       order_id: order.id,
       variant_id: line.variantId,
       product_name: product?.name ?? "Produit NXT",
       variant_title: detail?.title ?? null,
       sku: detail?.sku ?? null,
-      image_url: firstImage,
+      image_url: image,
       unit_price_cents: line.unitPriceCents,
       quantity: line.quantity,
       total_cents: line.lineTotalCents,
@@ -159,64 +165,29 @@ export async function createCheckoutSessionAction(
 
   await db.from("order_items").insert(orderItemsPayload);
 
-  const stripeLineItems = orderItemsPayload.map((item) => ({
-    quantity: item.quantity,
-    price_data: {
-      currency: "eur",
-      unit_amount: item.unit_price_cents,
-      product_data: {
-        name: item.variant_title ? `${item.product_name} — ${item.variant_title}` : item.product_name,
-        images: item.image_url ? [item.image_url.startsWith("http") ? item.image_url : `${SITE_URL}${item.image_url}`] : undefined,
-      },
-    },
-  }));
-
-  if (totals.shippingCents > 0) {
-    stripeLineItems.push({
-      quantity: 1,
-      price_data: {
-        currency: "eur",
-        unit_amount: totals.shippingCents,
-        product_data: { name: parsed.data.shippingMethod === "express" ? "Livraison express" : "Livraison standard", images: undefined },
-      },
-    });
-  }
-
-  let discounts: { coupon: string }[] | undefined;
-  if (totals.discountCents > 0) {
-    const coupon = await stripe.coupons.create({
-      amount_off: totals.discountCents,
-      currency: "eur",
-      duration: "once",
-      name: totals.discountCode ?? "NXT",
-    });
-    discounts = [{ coupon: coupon.id }];
-  }
-
-  let checkoutUrl: string | null = null;
+  // Paiement embarqué (Stripe Elements), sur sa propre page : un PaymentIntent
+  // au montant déjà calculé (remise et livraison incluses), pas de session
+  // Stripe hébergée.
+  let clientSecret: string | null = null;
   try {
-    const session = await stripe.checkout.sessions.create(
+    const paymentIntent = await stripe.paymentIntents.create(
       {
-        mode: "payment",
-        customer_email: parsed.data.email,
-        line_items: stripeLineItems,
-        discounts,
-        success_url: `${SITE_URL}/checkout/success?order=${order.order_number}&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${SITE_URL}/checkout?cancelled=1`,
-        metadata: { order_id: order.id, order_number: order.order_number, cart_id: cartId },
-        payment_intent_data: { metadata: { order_id: order.id } },
+        amount: totals.totalCents,
+        currency: "eur",
+        receipt_email: parsed.data.email,
+        automatic_payment_methods: { enabled: true },
+        metadata: { order_id: order.id, order_number: order.order_number, cart_id: cartId ?? "" },
       },
       { idempotencyKey: `checkout-${order.id}` }
     );
 
-    await db.from("orders").update({ stripe_checkout_session_id: session.id }).eq("id", order.id);
-    checkoutUrl = session.url;
+    await db.from("orders").update({ stripe_payment_intent_id: paymentIntent.id }).eq("id", order.id);
+    clientSecret = paymentIntent.client_secret;
   } catch {
-    await releaseLines(totals.lines, totals.lines.length);
     await db.from("orders").update({ status: "cancelled", cancelled_at: new Date().toISOString() }).eq("id", order.id);
     return { error: "Le paiement n'a pas pu être initié. Merci de réessayer." };
   }
 
-  if (!checkoutUrl) return { error: "Le paiement n'a pas pu être initié. Merci de réessayer." };
-  redirect(checkoutUrl);
+  if (!clientSecret) return { error: "Le paiement n'a pas pu être initié. Merci de réessayer." };
+  redirect(`/checkout/payer?order=${order.order_number}&client_secret=${encodeURIComponent(clientSecret)}`);
 }

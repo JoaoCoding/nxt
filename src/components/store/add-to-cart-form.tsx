@@ -8,6 +8,7 @@ import { addToCartAction, type CartActionState } from "@/modules/cart/actions";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { LEGAL } from "@/lib/legal";
 import { useCartUI } from "./cart-ui";
 import { useVariantSelection } from "./variant-selection";
 import type { ProductDetail } from "@/modules/catalog/types";
@@ -139,7 +140,12 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
             {onSale && <span className="text-lg text-muted line-through">{formatMoney(compareAt!)}</span>}
           </div>
         )}
-        {!isUnpriced && <p className="mt-1 text-xs text-muted">TVA incluse · {shippingNote}</p>}
+        {!isUnpriced && (
+          <p className="mt-1 text-xs text-muted">
+            {LEGAL.vat === "assujetti" ? "TVA incluse · " : ""}
+            {shippingNote}
+          </p>
+        )}
       </div>
 
       {product.options.map((option) => {
@@ -281,7 +287,7 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
         <Button
           type="submit"
           size="lg"
-          variant={canBuy ? "primary" : "subtle"}
+          variant={canBuy ? "accent" : "subtle"}
           disabled={!canBuy || pending}
           className="h-14 flex-1 text-[13px]"
         >
@@ -295,7 +301,13 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
         <StickyBar
           visible={ctaHidden}
           name={product.name}
-          imageUrl={product.images[0]?.url}
+          imageUrl={
+            (
+              product.images.find((i) => i.url && selectedVariant && i.variantId === selectedVariant.id) ??
+              product.images.find((i) => i.url && !i.variantId) ??
+              product.images[0]
+            )?.url
+          }
           variantLabel={selectedVariant?.title ?? null}
           price={price}
           label={ctaLabel}
@@ -351,7 +363,14 @@ function StickyBar({
             <span className="font-semibold text-ink">{formatMoney(price)}</span>
           </p>
         </div>
-        <Button type="submit" form={FORM_ID} disabled={pending} tabIndex={visible ? 0 : -1} className="shrink-0">
+        <Button
+          type="submit"
+          form={FORM_ID}
+          variant="accent"
+          disabled={pending}
+          tabIndex={visible ? 0 : -1}
+          className="shrink-0"
+        >
           {label}
         </Button>
       </div>

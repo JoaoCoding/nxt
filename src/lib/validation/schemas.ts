@@ -23,7 +23,8 @@ export const addressSchema = z.object({
   line2: z.string().trim().max(200).optional().or(z.literal("")),
   city: z.string().trim().min(1).max(120),
   postalCode: z.string().trim().min(2).max(20),
-  countryCode: z.string().trim().length(2),
+  // NXT ne livre qu'en France métropolitaine : un seul code possible, pas de sélecteur de pays côté UI.
+  countryCode: z.literal("FR").default("FR"),
   phone: z.string().trim().max(30).optional().or(z.literal("")),
 });
 
@@ -131,6 +132,14 @@ export const discountInput = z
   .refine((d) => d.type !== "fixed" || (d.amountCents != null && d.amountCents > 0), {
     message: "Montant requis pour une réduction fixe",
     path: ["amountCents"],
+  })
+  .refine((d) => d.appliesTo !== "products" || (d.productIds && d.productIds.length > 0), {
+    message: "Sélectionnez au moins un article",
+    path: ["productIds"],
+  })
+  .refine((d) => d.appliesTo !== "collections" || (d.collectionIds && d.collectionIds.length > 0), {
+    message: "Sélectionnez au moins une collection",
+    path: ["collectionIds"],
   });
 
 /** Admin — précommandes */

@@ -1,6 +1,6 @@
 import { createServiceClient, createSessionClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Select } from "@/components/ui/input";
+import { Input, Label } from "@/components/ui/input";
 import { addAddressAction, deleteAddressAction } from "@/modules/customers/addresses";
 
 export default async function AddressesPage() {
@@ -25,7 +25,8 @@ export default async function AddressesPage() {
                 {address.line1}
                 {address.line2 ? `, ${address.line2}` : ""}
                 <br />
-                {address.postal_code} {address.city}, {address.country_code}
+                {address.postal_code} {address.city}
+                {address.country_code !== "FR" ? `, ${address.country_code}` : ""}
               </p>
               <form action={deleteAddressAction} className="mt-2">
                 <input type="hidden" name="addressId" value={address.id} />
@@ -62,15 +63,8 @@ export default async function AddressesPage() {
               <Input id="city" name="city" required />
             </div>
           </div>
-          <div>
-            <Label htmlFor="countryCode">Pays</Label>
-            <Select id="countryCode" name="countryCode" defaultValue="FR">
-              <option value="FR">France</option>
-              <option value="BE">Belgique</option>
-              <option value="CH">Suisse</option>
-              <option value="LU">Luxembourg</option>
-            </Select>
-          </div>
+          <input type="hidden" name="countryCode" value="FR" />
+          <p className="text-xs text-muted">Pays : France (NXT ne livre qu&apos;en France métropolitaine).</p>
           <div>
             <Label htmlFor="phone">Téléphone</Label>
             <Input id="phone" name="phone" />

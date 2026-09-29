@@ -1,13 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS } from "@/lib/constants";
 
 const columns = [
   {
-    title: "Shop",
+    title: "Boutique",
     links: [
-      { label: "Clothing", href: "/shop/clothing" },
+      { label: "Vêtements", href: "/shop/clothing" },
       { label: "Nutrition", href: "/shop/nutrition" },
-      { label: "New Drops", href: "/new" },
+      { label: "Nouveautés", href: "/new" },
       { label: "Collections", href: "/collections" },
     ],
   },
@@ -23,7 +24,7 @@ const columns = [
   {
     title: "NXT",
     links: [
-      { label: "About", href: "/about" },
+      { label: "À propos", href: "/about" },
       { label: "Performance", href: "/performance" },
       { label: "Mon compte", href: "/account" },
     ],
@@ -35,7 +36,7 @@ export function Footer() {
     <footer className="border-t border-line bg-ink text-paper">
       <div className="nxt-container grid grid-cols-2 gap-10 py-16 md:grid-cols-4 lg:py-20">
         <div className="col-span-2 md:col-span-1">
-          <span className="nxt-display text-3xl">{SITE_NAME}</span>
+          <Image src="/logo-white.png" alt={SITE_NAME} width={528} height={147} className="h-8 w-auto" />
           <p className="mt-3 max-w-[22ch] text-sm text-paper/60">{SITE_TAGLINE}</p>
           <div className="mt-6 flex gap-3">
             <a
@@ -87,6 +88,9 @@ export function Footer() {
             </Link>
             <Link href="/pages/cgv" className="hover:text-paper">
               CGV
+            </Link>
+            <Link href="/pages/cookies" className="hover:text-paper">
+              Cookies
             </Link>
           </div>
         </div>
