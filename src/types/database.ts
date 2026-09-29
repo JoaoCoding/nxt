@@ -323,6 +323,18 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["discounts"]["Row"]>;
         Relationships: [];
       };
+      discount_products: {
+        Row: { discount_id: string; product_id: string };
+        Insert: Database["public"]["Tables"]["discount_products"]["Row"];
+        Update: Partial<Database["public"]["Tables"]["discount_products"]["Row"]>;
+        Relationships: [];
+      };
+      discount_collections: {
+        Row: { discount_id: string; collection_id: string };
+        Insert: Database["public"]["Tables"]["discount_collections"]["Row"];
+        Update: Partial<Database["public"]["Tables"]["discount_collections"]["Row"]>;
+        Relationships: [];
+      };
       discount_redemptions: {
         Row: {
           id: string;
@@ -512,7 +524,7 @@ export interface Database {
       };
       commit_variant_stock: {
         Args: { p_variant_id: string; p_qty: number; p_order_id: string };
-        Returns: undefined;
+        Returns: boolean;
       };
       adjust_variant_stock: {
         Args: {

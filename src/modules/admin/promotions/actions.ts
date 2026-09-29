@@ -21,6 +21,8 @@ function parseFormToDiscount(formData: FormData) {
     usageLimit: formData.get("usageLimit") ? Number(formData.get("usageLimit")) : null,
     usageLimitPerCustomer: formData.get("usageLimitPerCustomer") ? Number(formData.get("usageLimitPerCustomer")) : null,
     isActive: formData.get("isActive") === "on",
+    productIds: formData.getAll("productIds").map(String),
+    collectionIds: formData.getAll("collectionIds").map(String),
   });
 }
 
@@ -49,6 +51,15 @@ export async function createDiscountAction(_prev: FormState, formData: FormData)
     .single();
 
   if (error || !data) return { error: "Ce code promo existe déjà." };
+
+  if (parsed.data.appliesTo === "products" && parsed.data.productIds?.length) {
+    await db.from("discount_products").insert(parsed.data.productIds.map((productId) => ({ discount_id: data.id, product_id: productId })));
+  } else if (parsed.data.appliesTo === "collections" && parsed.data.collectionIds?.length) {
+    await db
+      .from("discount_collections")
+      .insert(parsed.data.collectionIds.map((collectionId) => ({ discount_id: data.id, collection_id: collectionId })));
+  }
+
   revalidatePath("/admin/promotions");
   redirect("/admin/promotions");
 }

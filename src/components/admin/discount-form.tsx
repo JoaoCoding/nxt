@@ -1,14 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { createDiscountAction, type FormState } from "@/modules/admin/promotions/actions";
 
 const initialState: FormState = { error: null };
 
-export function DiscountForm() {
+type Option = { id: string; name: string };
+
+export function DiscountForm({ products = [], collections = [] }: { products?: Option[]; collections?: Option[] }) {
   const [state, formAction, pending] = useActionState(createDiscountAction, initialState);
+  const [appliesTo, setAppliesTo] = useState<"all" | "products" | "collections">("all");
 
   return (
     <form action={formAction} className="flex flex-col gap-4 border border-line bg-paper p-6">
@@ -39,10 +42,15 @@ export function DiscountForm() {
         </div>
         <div>
           <Label htmlFor="appliesTo">S&apos;applique à</Label>
-          <Select id="appliesTo" name="appliesTo" defaultValue="all">
+          <Select
+            id="appliesTo"
+            name="appliesTo"
+            value={appliesTo}
+            onChange={(e) => setAppliesTo(e.target.value as typeof appliesTo)}
+          >
             <option value="all">Toute la boutique</option>
-            <option value="products">Produits spécifiques</option>
-            <option value="collections">Collections spécifiques</option>
+            <option value="products">Article(s) spécifique(s)</option>
+            <option value="collections">Une famille d&apos;articles (collection)</option>
           </Select>
         </div>
         <div>
@@ -62,6 +70,43 @@ export function DiscountForm() {
           <Input id="usageLimitPerCustomer" name="usageLimitPerCustomer" type="number" placeholder="1" />
         </div>
       </div>
+
+      {appliesTo === "products" && (
+        <div>
+          <Label>Article(s) concerné(s)</Label>
+          {products.length === 0 ? (
+            <p className="text-sm text-muted">Aucun produit disponible.</p>
+          ) : (
+            <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto rounded-lg border border-line p-3">
+              {products.map((product) => (
+                <label key={product.id} className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="productIds" value={product.id} className="accent-ink" />
+                  {product.name}
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {appliesTo === "collections" && (
+        <div>
+          <Label>Collection(s) concernée(s)</Label>
+          {collections.length === 0 ? (
+            <p className="text-sm text-muted">Aucune collection disponible.</p>
+          ) : (
+            <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto rounded-lg border border-line p-3">
+              {collections.map((collection) => (
+                <label key={collection.id} className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="collectionIds" value={collection.id} className="accent-ink" />
+                  {collection.name}
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="isActive" defaultChecked className="accent-ink" /> Actif
       </label>
