@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServiceClient } from "@/lib/supabase/server";
 import { getProductCardImages } from "@/modules/content/settings";
+import { findBestUpsell, type Upsell } from "@/lib/variant-savings";
 
 export type CartLineDisplay = {
   itemId: string;
@@ -13,6 +14,8 @@ export type CartLineDisplay = {
   priceCents: number;
   quantity: number;
   availableStock: number;
+  /** Format plus grand et moins cher au gramme/ml, proposé en remplacement d'un clic. */
+  upsell: Upsell | null;
 };
 
 export async function getCartLines(cartId: string | null): Promise<CartLineDisplay[]> {
@@ -44,9 +47,37 @@ export async function getCartLines(cartId: string | null): Promise<CartLineDispl
       }[]
     | null;
 
+  const rows = data ?? [];
   const cardImages = await getProductCardImages();
 
-  return (data ?? [])
+  // Les autres variantes des mêmes produits, pour repérer un format plus
+  // grand et plus avantageux au gramme/ml (cf. lib/variant-savings).
+  const productIds = Array.from(
+    new Set(
+      rows
+        .map((item) => {
+          const product = Array.isArray(item.product_variants?.products)
+            ? item.product_variants?.products[0]
+            : item.product_variants?.products;
+          return product?.id;
+        })
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+  const { data: siblingRows } = productIds.length
+    ? await db
+        .from("product_variants")
+        .select("id, product_id, title, price_cents, available_stock, is_active")
+        .in("product_id", productIds)
+    : { data: [] as { id: string; product_id: string; title: string | null; price_cents: number; available_stock: number; is_active: boolean }[] };
+  const siblingsByProduct = new Map<string, typeof siblingRows>();
+  for (const v of siblingRows ?? []) {
+    const list = siblingsByProduct.get(v.product_id) ?? [];
+    list.push(v);
+    siblingsByProduct.set(v.product_id, list);
+  }
+
+  return rows
     .filter((item) => item.product_variants)
     .map((item) => {
       const variant = item.product_variants!;
@@ -57,6 +88,19 @@ export async function getCartLines(cartId: string | null): Promise<CartLineDispl
       const cover = product ? cardImages[product.id] : undefined;
       const variantImage = images.find((i) => i.variant_id === item.variant_id);
       const image = variantImage ?? (cover ? { url: cover } : (images.find((i) => !i.variant_id) ?? images[0] ?? null));
+
+      const siblings = (product ? siblingsByProduct.get(product.id) : undefined) ?? [];
+      const upsell = findBestUpsell(
+        { variantId: item.variant_id, title: variant.title, priceCents: variant.price_cents },
+        siblings.map((s) => ({
+          variantId: s.id,
+          title: s.title,
+          priceCents: s.price_cents,
+          availableStock: s.available_stock,
+          isActive: s.is_active,
+        }))
+      );
+
       return {
         itemId: item.id,
         variantId: item.variant_id,
@@ -67,6 +111,7 @@ export async function getCartLines(cartId: string | null): Promise<CartLineDispl
         priceCents: variant.price_cents,
         quantity: item.quantity,
         availableStock: variant.available_stock,
+        upsell,
       };
     });
 }

@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useRef } from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { formatMoney } from "@/lib/money";
-import { removeCartItemAction, updateCartItemAction } from "@/modules/cart/actions";
+import { removeCartItemAction, swapCartItemVariantAction, updateCartItemAction } from "@/modules/cart/actions";
 import type { CartLineDisplay } from "@/modules/cart/queries";
 
 export function CartLineRow({ line }: { line: CartLineDisplay }) {
   const formRef = useRef<HTMLFormElement>(null);
   const updateWithQuantity = updateCartItemAction.bind(null, undefined as never);
+  const swapVariant = swapCartItemVariantAction.bind(null, undefined as never);
 
   return (
     <div className="flex gap-4 border-b border-line py-6">
@@ -25,6 +26,22 @@ export function CartLineRow({ line }: { line: CartLineDisplay }) {
               {line.productName}
             </Link>
             {line.variantTitle && <p className="text-xs text-muted">{line.variantTitle}</p>}
+            {line.upsell && (
+              <form
+                action={async (formData) => {
+                  await swapVariant(formData);
+                }}
+              >
+                <input type="hidden" name="itemId" value={line.itemId} />
+                <input type="hidden" name="newVariantId" value={line.upsell.variantId} />
+                <button
+                  type="submit"
+                  className="nxt-focus mt-1 text-xs font-semibold text-ink underline decoration-accent decoration-2 underline-offset-2 hover:text-muted"
+                >
+                  {line.upsell.title} · -{line.upsell.savingPct}% d&apos;économie
+                </button>
+              </form>
+            )}
           </div>
           <span className="text-sm font-semibold">{formatMoney(line.priceCents * line.quantity)}</span>
         </div>

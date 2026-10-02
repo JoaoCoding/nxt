@@ -188,6 +188,49 @@ export async function updateCartItemQuantity(cartId: string, itemId: string, qua
   return { error: null };
 }
 
+/**
+ * Remplace la variante d'une ligne du panier (ex. suggestion « 1kg -20% »)
+ * en conservant la quantité. Le format cible est parfois déjà une autre ligne
+ * du panier (contrainte unique cart_id+variant_id) : on fusionne alors les
+ * quantités au lieu de créer un doublon.
+ */
+export async function swapCartItemVariant(cartId: string, itemId: string, newVariantId: string) {
+  const db = createServiceClient();
+
+  const { data: item } = await db.from("cart_items").select("id, quantity").eq("id", itemId).eq("cart_id", cartId).maybeSingle();
+  if (!item) return { error: "Article introuvable." };
+
+  const { data: variant } = await db
+    .from("product_variants")
+    .select("id, price_cents, available_stock, is_active")
+    .eq("id", newVariantId)
+    .maybeSingle();
+  if (!variant || !variant.is_active || variant.price_cents <= 0) return { error: "Ce format n'est plus disponible." };
+
+  const { data: existing } = await db
+    .from("cart_items")
+    .select("id, quantity")
+    .eq("cart_id", cartId)
+    .eq("variant_id", newVariantId)
+    .maybeSingle();
+
+  if (existing && existing.id !== itemId) {
+    const targetQuantity = existing.quantity + item.quantity;
+    if (targetQuantity > variant.available_stock) {
+      return { error: `Stock insuffisant (${variant.available_stock} disponible(s)).` };
+    }
+    await db.from("cart_items").update({ quantity: targetQuantity }).eq("id", existing.id);
+    await db.from("cart_items").delete().eq("id", itemId);
+    return { error: null };
+  }
+
+  if (item.quantity > variant.available_stock) {
+    return { error: `Stock insuffisant (${variant.available_stock} disponible(s)).` };
+  }
+  await db.from("cart_items").update({ variant_id: newVariantId, price_at_add_cents: variant.price_cents }).eq("id", itemId);
+  return { error: null };
+}
+
 export async function removeCartItem(cartId: string, itemId: string) {
   const db = createServiceClient();
   await db.from("cart_items").delete().eq("id", itemId).eq("cart_id", cartId);

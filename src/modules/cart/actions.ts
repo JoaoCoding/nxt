@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { addToCartSchema, applyDiscountSchema, updateCartItemSchema } from "@/lib/validation/schemas";
 import { DISCOUNT_COOKIE } from "@/lib/constants";
-import { addItemToCart, getOrCreateCart, removeCartItem, updateCartItemQuantity } from "./service";
+import { addItemToCart, getOrCreateCart, removeCartItem, swapCartItemVariant, updateCartItemQuantity } from "./service";
 
 export type CartActionState = { error: string | null; success?: boolean };
 
@@ -30,6 +30,17 @@ export async function updateCartItemAction(_prev: CartActionState, formData: For
 
   const { cartId } = await getOrCreateCart();
   const result = await updateCartItemQuantity(cartId, parsed.data.itemId, parsed.data.quantity);
+  revalidatePath("/cart");
+  return { error: result.error, success: !result.error };
+}
+
+export async function swapCartItemVariantAction(_prev: CartActionState, formData: FormData): Promise<CartActionState> {
+  const itemId = String(formData.get("itemId") ?? "");
+  const newVariantId = String(formData.get("newVariantId") ?? "");
+  if (!itemId || !newVariantId) return { error: "Requête invalide." };
+
+  const { cartId } = await getOrCreateCart();
+  const result = await swapCartItemVariant(cartId, itemId, newVariantId);
   revalidatePath("/cart");
   return { error: result.error, success: !result.error };
 }

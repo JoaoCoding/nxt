@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { LEGAL } from "@/lib/legal";
+import { parseAmount, type ParsedAmount } from "@/lib/variant-savings";
 import { useCartUI } from "./cart-ui";
 import { useVariantSelection } from "./variant-selection";
 import type { ProductDetail } from "@/modules/catalog/types";
@@ -17,23 +18,6 @@ const initialState: CartActionState = { error: null };
 const FORM_ID = "pdp-add-to-cart";
 /** En dessous, on affiche le stock restant : une vraie information, pas un artifice. */
 const LOW_STOCK = 5;
-
-type ParsedAmount = { qty: number; unit: "g" | "ml" | "count" };
-
-/** Lit une quantité dans le texte d'une valeur d'option (« 500g », « 1Kg », « 30 gélules »…). */
-function parseAmount(text: string): ParsedAmount | null {
-  const match = text.trim().match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|l|ml|cl)?/i);
-  if (!match) return null;
-  const qty = parseFloat(match[1].replace(",", "."));
-  if (!Number.isFinite(qty) || qty <= 0) return null;
-  const unit = (match[2] ?? "").toLowerCase();
-  if (unit === "kg") return { qty: qty * 1000, unit: "g" };
-  if (unit === "g") return { qty, unit: "g" };
-  if (unit === "l") return { qty: qty * 1000, unit: "ml" };
-  if (unit === "ml") return { qty, unit: "ml" };
-  if (unit === "cl") return { qty: qty * 10, unit: "ml" };
-  return { qty, unit: "count" };
-}
 
 /**
  * Économie au gramme/millilitre/unité d'une valeur par rapport à la plus
@@ -262,23 +246,23 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
         </p>
       )}
 
-      <div ref={ctaRef} className="flex items-stretch gap-3">
+      <div ref={ctaRef} className="flex items-stretch gap-2 sm:gap-3">
         {canBuy && (
           <div className="flex h-14 shrink-0 items-center rounded-full border border-line">
             <button
               type="button"
               aria-label="Diminuer la quantité"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="nxt-focus flex h-full w-14 items-center justify-center rounded-l-full hover:bg-bone"
+              className="nxt-focus flex h-full w-10 items-center justify-center rounded-l-full hover:bg-bone sm:w-14"
             >
               <Minus size={19} />
             </button>
-            <span className="w-9 text-center text-base font-bold tabular-nums">{quantity}</span>
+            <span className="w-6 text-center text-base font-bold tabular-nums sm:w-9">{quantity}</span>
             <button
               type="button"
               aria-label="Augmenter la quantité"
               onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-              className="nxt-focus flex h-full w-14 items-center justify-center rounded-r-full hover:bg-bone"
+              className="nxt-focus flex h-full w-10 items-center justify-center rounded-r-full hover:bg-bone sm:w-14"
             >
               <Plus size={19} />
             </button>
@@ -289,7 +273,7 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
           size="lg"
           variant={canBuy ? "accent" : "subtle"}
           disabled={!canBuy || pending}
-          className="h-14 flex-1 text-[13px]"
+          className="h-14 flex-1 px-3 text-[11px] tracking-[0.03em] sm:px-8 sm:text-[13px] sm:tracking-[0.1em]"
         >
           {ctaLabel}
         </Button>
@@ -369,7 +353,7 @@ function StickyBar({
           variant="accent"
           disabled={pending}
           tabIndex={visible ? 0 : -1}
-          className="shrink-0"
+          className="shrink-0 px-3 text-[11px] sm:px-6 sm:text-xs"
         >
           {label}
         </Button>

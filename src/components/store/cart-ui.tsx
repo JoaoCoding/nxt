@@ -8,12 +8,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { Minus, Package, Plus, ShoppingBag, X } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { getCartPanelAction, type CartPanelData, type CartSuggestion } from "@/modules/cart/panel";
 import {
   addToCartAction,
   applyDiscountAction,
   removeCartItemAction,
   removeDiscountAction,
+  swapCartItemVariantAction,
   updateCartItemAction,
 } from "@/modules/cart/actions";
 
@@ -31,6 +33,16 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<CartPanelData | null>(null);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
+  // Panneau latéral sur grand écran, tiroir qui monte depuis le bas sur
+  // mobile (registre « bottom sheet », moins intrusif qu'une page entière).
+  const [isDesktop, setIsDesktop] = useState(() => (typeof window === "undefined" ? true : window.matchMedia("(min-width: 640px)").matches));
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
 
   const refresh = useCallback(async () => {
     setData(await getCartPanelAction());
@@ -77,6 +89,13 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
     return mutate(() => removeCartItemAction(form));
   }
 
+  function swapVariant(itemId: string, newVariantId: string) {
+    const form = new FormData();
+    form.set("itemId", itemId);
+    form.set("newVariantId", newVariantId);
+    return mutate(() => swapCartItemVariantAction({ error: null }, form));
+  }
+
   function quickAdd(variantId: string) {
     const form = new FormData();
     form.set("variantId", variantId);
@@ -106,15 +125,19 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
           <div className="absolute inset-0 bg-ink/50" onClick={close} aria-hidden />
 
           <motion.aside
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+            initial={isDesktop ? { x: "100%" } : { y: "100%" }}
+            animate={isDesktop ? { x: 0 } : { y: 0 }}
+            exit={isDesktop ? { x: "100%" } : { y: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             role="dialog"
             aria-modal="true"
             aria-label="Panier"
-            className="absolute inset-y-0 right-0 flex h-full w-full max-w-[26rem] flex-col bg-paper"
+            className={cn(
+              "absolute flex w-full flex-col bg-paper",
+              isDesktop ? "inset-y-0 right-0 h-full max-w-[26rem]" : "inset-x-0 bottom-0 max-h-[88vh] rounded-t-3xl"
+            )}
           >
+            {!isDesktop && <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-line" aria-hidden />}
             <header className="flex items-center justify-between px-6 pb-4 pt-6">
               <h2 className="nxt-display text-2xl">Panier{data && data.itemCount > 0 ? ` (${data.itemCount})` : ""}</h2>
               <button onClick={close} aria-label="Fermer le panier" className="nxt-focus -mr-1 p-1 transition-opacity hover:opacity-60">
@@ -222,6 +245,16 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
                               {line.productName}
                             </Link>
                             {line.variantTitle && <p className="mt-0.5 text-sm text-muted">{line.variantTitle}</p>}
+                            {line.upsell && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => swapVariant(line.itemId, line.upsell!.variantId)}
+                                className="nxt-focus mt-1 text-xs font-semibold text-ink underline decoration-accent decoration-2 underline-offset-2 hover:text-muted disabled:opacity-40"
+                              >
+                                {line.upsell.title} · -{line.upsell.savingPct}% d&apos;économie
+                              </button>
+                            )}
                           </div>
                           <span className="whitespace-nowrap text-sm font-bold">{formatMoney(line.priceCents * line.quantity)}</span>
                         </div>
@@ -274,24 +307,24 @@ export function CartUIProvider({ children }: { children: React.ReactNode }) {
             </div>
 
             {data && !isEmpty && (
-              <footer className="border-t border-line px-6 py-5">
+              <footer className="shrink-0 border-t border-line px-6 py-3">
                 {data.discountCents > 0 && (
-                  <div className="mb-2 flex items-center justify-between text-sm text-success">
+                  <div className="flex items-center justify-between text-xs text-success">
                     <span>Réduction</span>
                     <span>-{formatMoney(data.discountCents)}</span>
                   </div>
                 )}
-                <div className="mb-1 flex items-center justify-between">
-                  <span className="text-sm text-muted">Sous-total</span>
-                  <span className="nxt-display text-xl">{formatMoney(data.subtotalCents - data.discountCents)}</span>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted">Sous-total</span>
+                  <span className="nxt-display text-base">{formatMoney(data.subtotalCents - data.discountCents)}</span>
                 </div>
-                <p className="mb-4 text-xs text-muted">Frais de port calculés au paiement.</p>
-                <ButtonLink href="/checkout" onClick={close} size="lg" className="w-full">
+                <p className="mb-2 text-[11px] text-muted">Frais de port calculés au paiement.</p>
+                <ButtonLink href="/checkout" onClick={close} size="md" className="w-full">
                   Passer commande
                 </ButtonLink>
                 <button
                   onClick={close}
-                  className="nxt-focus mt-3 w-full text-xs font-semibold uppercase tracking-wide text-muted hover:text-ink"
+                  className="nxt-focus mt-1.5 w-full text-[11px] font-semibold uppercase tracking-wide text-muted hover:text-ink"
                 >
                   Continuer mes achats
                 </button>
