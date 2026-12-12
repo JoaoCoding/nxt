@@ -50,12 +50,23 @@ export async function proxy(request: NextRequest) {
 /**
  * Pré-ouverture (interrupteur dans Admin → Pré-ouverture) : quand elle est
  * active, « / » affiche la page /bientot et les autres pages boutique y
- * renvoient. Restent accessibles : l'admin, l'API (webhooks, désinscription),
- * les pages légales et les fichiers techniques. Le cookie d'aperçu (posé
+ * renvoient. Restent accessibles : l'admin, l'API utile (webhooks,
+ * désinscription), les pages légales (sans le menu de la boutique) et les
+ * fichiers techniques. Le cookie d'aperçu (posé
  * depuis l'admin) laisse voir la vraie boutique.
  * Retourne null quand la requête doit suivre son cours normal.
  */
-const PRELAUNCH_OPEN_PREFIXES = [PRELAUNCH_PATH, "/admin", "/api", "/pages/", "/robots.txt", "/sitemap.xml", "/icon", "/favicon"];
+const PRELAUNCH_OPEN_PREFIXES = [
+  PRELAUNCH_PATH,
+  "/admin",
+  // API : uniquement ce qui doit marcher pendant la pré-ouverture (paiements
+  // Stripe, lien de désinscription des emails). /api/search exposerait le catalogue.
+  "/api/webhooks/",
+  "/api/newsletter/",
+  "/robots.txt",
+  "/icon",
+  "/favicon",
+];
 
 async function handlePrelaunch(request: NextRequest): Promise<NextResponse | null> {
   const { pathname } = request.nextUrl;
@@ -68,6 +79,13 @@ async function handlePrelaunch(request: NextRequest): Promise<NextResponse | nul
   if (preview && preview === prelaunch.previewToken) return null;
 
   const url = request.nextUrl.clone();
+  // Pages légales : même contenu, mais sans l'en-tête ni le menu de la boutique.
+  const legal = /^\/pages\/([a-z0-9-]+)\/?$/.exec(pathname);
+  if (legal) {
+    url.pathname = `${PRELAUNCH_PATH}/legal/${legal[1]}`;
+    return NextResponse.rewrite(url);
+  }
+  if (pathname.startsWith("/api/")) return new NextResponse(null, { status: 404 });
   if (pathname === "/") {
     url.pathname = PRELAUNCH_PATH;
     return NextResponse.rewrite(url);
