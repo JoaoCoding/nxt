@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Countdown } from "@/components/store/countdown";
 import { PrelaunchSignup } from "@/components/prelaunch/prelaunch-signup";
 import { Reveal } from "@/components/prelaunch/reveal";
+import { PrelaunchHeader } from "@/components/prelaunch/prelaunch-header";
 import { PRELAUNCH_PUBLIC_COUNT_MIN } from "@/lib/prelaunch";
 import { getPrelaunchConfig, upcomingOpening } from "@/modules/prelaunch/settings";
 import { NEWSLETTER_DISCOUNT_PERCENT, SITE_NAME, SOCIAL_LINKS } from "@/lib/constants";
@@ -74,6 +75,7 @@ export default async function PrelaunchPage() {
 
   return (
     <div className="prelaunch-root bg-ink text-paper">
+      <PrelaunchHeader siteName={SITE_NAME} />
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
         <Image
           src={heroImage}
@@ -87,12 +89,7 @@ export default async function PrelaunchPage() {
         {/* Dégradé : le texte reste lisible quelle que soit la photo. */}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-ink/20 md:bg-gradient-to-r md:from-ink md:via-ink/75 md:to-transparent" />
 
-        <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 pt-6 md:px-12 md:pt-8">
-          <Image src="/logo-white.png" alt={SITE_NAME} width={528} height={147} priority className="h-6 w-auto md:h-7" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/60">Pré-ouverture</span>
-        </header>
-
-        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-5 pb-10 pt-24 md:justify-center md:px-12 md:pb-16">
+        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-5 pb-10 pt-28 md:justify-center md:pt-32 md:px-12 md:pb-16">
           <div className="max-w-xl">
             <p className="animate-fade-up text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Archive 001</p>
             <h1 className="animate-fade-up mt-4 text-[44px] font-black uppercase leading-[0.92] tracking-tight [animation-delay:80ms] sm:text-6xl md:text-7xl">
@@ -127,7 +124,7 @@ export default async function PrelaunchPage() {
               </p>
             )}
 
-            <div id="inscription" className="animate-fade-up mt-8 scroll-mt-10 [animation-delay:280ms]">
+            <div id="inscription" className="animate-fade-up mt-8 scroll-mt-28 [animation-delay:280ms]">
               <PrelaunchSignup />
             </div>
           </div>
@@ -144,7 +141,7 @@ export default async function PrelaunchPage() {
 
       <main>
         {/* ---------- Manifeste ---------- */}
-        <section id="manifeste" className="mx-auto max-w-7xl scroll-mt-0 px-5 py-24 md:px-12 md:py-36">
+        <section id="manifeste" className="mx-auto max-w-7xl scroll-mt-16 px-5 py-24 md:px-12 md:py-36">
           <Reveal>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Le manifeste</p>
             <h2 className="mt-5 text-5xl font-black uppercase leading-[0.9] tracking-tight sm:text-7xl md:text-8xl">
