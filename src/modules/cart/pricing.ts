@@ -3,6 +3,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getShippingSettings } from "@/modules/content/settings";
 import { LEGAL } from "@/lib/legal";
+import { getCustomerPerks } from "@/modules/loyalty/service";
 
 export type PricedLine = {
   cartItemId: string;
@@ -75,7 +76,9 @@ export async function computeCartTotals(
 
   const standardShipping = shipping.standardCents;
   const expressShipping = shipping.expressCents;
-  const freeShippingThreshold = shipping.freeThresholdCents;
+  // Avantages du palier de fidélité du client connecté (livraison offerte plus tôt).
+  const perks = await getCustomerPerks(opts.customerId);
+  const freeShippingThreshold = Math.min(shipping.freeThresholdCents, perks.freeShippingFromCents ?? Infinity);
 
   const lines: PricedLine[] = (items ?? [])
     .filter((item) => item.product_variants && item.product_variants.is_active)

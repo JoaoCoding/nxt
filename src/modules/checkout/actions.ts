@@ -8,6 +8,7 @@ import { computeCartTotals } from "@/modules/cart/pricing";
 import { getOrCreateCart } from "@/modules/cart/service";
 import { getProductCardImages } from "@/modules/content/settings";
 import { getNewsletterCodeOwner } from "@/modules/newsletter/service";
+import { getLoyaltyCodeOwner } from "@/modules/loyalty/service";
 
 export type CheckoutActionState = { error: string | null };
 
@@ -58,7 +59,7 @@ export async function createCheckoutSessionAction(
   // `usage_limit: 1` (posé à la création du code) les rend déjà à usage
   // unique une fois la commande payée (cf. webhook Stripe).
   if (totals.discountCode) {
-    const ownerEmail = await getNewsletterCodeOwner(totals.discountCode);
+    const ownerEmail = (await getNewsletterCodeOwner(totals.discountCode)) ?? (await getLoyaltyCodeOwner(totals.discountCode));
     if (ownerEmail && ownerEmail !== parsed.data.email.trim().toLowerCase()) {
       return { error: "Ce code promo est personnel : il n'est valable qu'avec l'adresse email à laquelle il a été envoyé." };
     }

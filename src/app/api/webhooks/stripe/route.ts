@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { stripe } from "@/lib/stripe/client";
 import { createServiceClient } from "@/lib/supabase/server";
 import { emit } from "@/lib/events";
+import { awardXpForOrder, reverseXpForRefund } from "@/modules/loyalty/service";
 
 export const runtime = "nodejs";
 
@@ -88,6 +89,9 @@ export async function POST(req: Request) {
         });
       }
 
+      // Un échec de fidélité ne doit jamais faire échouer un paiement déjà encaissé.
+      await awardXpForOrder(orderId).catch((e) => console.error("[loyalty] award failed", e));
+
       await emit({ type: "order.paid", orderId });
       break;
     }
@@ -116,6 +120,8 @@ export async function POST(req: Request) {
         amount_cents: charge.amount_refunded,
         status: "succeeded",
       });
+
+      await reverseXpForRefund(order.id, charge.amount_refunded, charge.amount).catch((e) => console.error("[loyalty] reverse failed", e));
 
       await emit({ type: "order.refunded", orderId: order.id, amountCents: charge.amount_refunded });
       break;

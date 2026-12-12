@@ -3,6 +3,8 @@ import { ProductGrid } from "@/components/store/product-grid";
 import { SectionHeading } from "@/components/store/section-heading";
 import { BreadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { notFound } from "next/navigation";
+import { getNutritionEnabled } from "@/modules/content/settings";
 import { listProducts } from "@/modules/catalog/queries";
 
 export const metadata: Metadata = buildMetadata({
@@ -12,6 +14,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function PerformancePage() {
+  if (!(await getNutritionEnabled())) notFound();
   const { products } = await listProducts({ kind: "nutrition", limit: 48 });
 
   return (

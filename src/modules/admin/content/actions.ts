@@ -13,9 +13,18 @@ import type {
   HomepageProductSection,
   HomepageSectionSource,
   HomepageSettings,
+  ImageFocalPoint,
+  UniverseBannerSettings,
   UniverseTile,
 } from "@/modules/content/settings";
-import { getAnnouncement, getCountdowns, getHeroSlides, getHomepageSettings, getSizeGuides, getUniverseTiles } from "@/modules/content/settings";
+import {
+  getAnnouncement,
+  getCountdowns,
+  getHeroSlides,
+  getHomepageSettings,
+  getSizeGuides,
+  getUniverseTiles,
+} from "@/modules/content/settings";
 
 const slideSchema = z.object({
   eyebrow: z.string().trim().max(80),
@@ -284,10 +293,24 @@ async function saveTiles(tiles: UniverseTile[]) {
   revalidateStorefront();
 }
 
+const FOCAL_POINTS = new Set<ImageFocalPoint>([
+  "center",
+  "top",
+  "bottom",
+  "left",
+  "right",
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+]);
+
 export async function updateUniverseTileAction(formData: FormData) {
   await requirePermission("content:write");
   const id = String(formData.get("id") ?? "");
   if (!id) return;
+
+  const focalPoint = String(formData.get("focalPoint") ?? "center");
 
   const tiles = await getUniverseTiles();
   await saveTiles(
@@ -299,6 +322,7 @@ export async function updateUniverseTileAction(formData: FormData) {
             subtitle: String(formData.get("subtitle") ?? "").slice(0, 160),
             ctaLabel: String(formData.get("ctaLabel") ?? "").slice(0, 40),
             href: String(formData.get("href") ?? "").slice(0, 300),
+            focalPoint: FOCAL_POINTS.has(focalPoint as ImageFocalPoint) ? (focalPoint as ImageFocalPoint) : "center",
             enabled: formData.get("enabled") === "on",
           }
         : tile
@@ -329,6 +353,7 @@ export async function addUniverseTileAction() {
       ctaLabel: "Découvrir",
       href: "/shop",
       imageUrl: "/placeholders/tile-clothing.svg",
+      focalPoint: "center",
       enabled: true,
     },
   ]);
@@ -352,6 +377,26 @@ export async function moveUniverseTileAction(id: string, direction: "up" | "down
   const next = [...tiles];
   [next[index], next[target]] = [next[target], next[index]];
   await saveTiles(next);
+}
+
+const UNIVERSE_BANNER_STYLES = new Set<UniverseBannerSettings["style"]>(["diagonal", "grid"]);
+const UNIVERSE_BANNER_HEIGHTS = new Set<UniverseBannerSettings["height"]>(["compact", "normal", "large"]);
+
+export async function updateUniverseBannerAction(formData: FormData) {
+  await requirePermission("content:write");
+
+  const style = String(formData.get("style") ?? "diagonal");
+  const height = String(formData.get("height") ?? "normal");
+
+  const db = createServiceClient();
+  await db.from("settings").upsert({
+    key: "universe_banner",
+    value: {
+      style: UNIVERSE_BANNER_STYLES.has(style as UniverseBannerSettings["style"]) ? style : "diagonal",
+      height: UNIVERSE_BANNER_HEIGHTS.has(height as UniverseBannerSettings["height"]) ? height : "normal",
+    },
+  });
+  revalidateStorefront();
 }
 
 /* ------------------------------------------------------------------ */

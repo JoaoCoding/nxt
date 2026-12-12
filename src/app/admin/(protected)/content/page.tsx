@@ -4,7 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { ImageUploader } from "@/components/admin/image-uploader";
 import { requirePermission } from "@/lib/auth/rbac";
-import { getAnnouncement, getCountdowns, getHeroSlides, getHomepageSettings, getSizeGuides, getUniverseTiles } from "@/modules/content/settings";
+import { cn } from "@/lib/utils";
+import {
+  FOCAL_POINT_CLASSES,
+  getAnnouncement,
+  getCountdowns,
+  getHeroSlides,
+  getHomepageSettings,
+  getSizeGuides,
+  getUniverseBannerSettings,
+  getUniverseTiles,
+} from "@/modules/content/settings";
 import { listCategories, listCollections } from "@/modules/catalog/queries";
 import {
   addAnnouncementMessageAction,
@@ -32,6 +42,7 @@ import {
   updateHomepageEmptyStateAction,
   updateHomepageMembersCtaAction,
   updateSizeGuideAction,
+  updateUniverseBannerAction,
 } from "@/modules/admin/content/actions";
 
 const BUILTIN_IMAGES = [
@@ -54,7 +65,7 @@ export default async function AdminContentPage({
     getHomepageSettings(),
     getSizeGuides(),
   ]);
-  const tiles = await getUniverseTiles();
+  const [tiles, universeBanner] = await Promise.all([getUniverseTiles(), getUniverseBannerSettings()]);
   const [categories, collections] = await Promise.all([listCategories(), listCollections()]);
   const categorySlugs = categories.map((c) => c.slug).join(", ");
   const collectionSlugs = collections.map((c) => c.slug).join(", ");
@@ -592,6 +603,27 @@ export default async function AdminContentPage({
           </form>
         </div>
 
+        <form action={updateUniverseBannerAction} className="mb-5 flex flex-wrap items-end gap-4 rounded-xl border border-line bg-paper p-5">
+          <div>
+            <Label htmlFor="universe-style">Mise en forme</Label>
+            <Select id="universe-style" name="style" defaultValue={universeBanner.style} className="w-56">
+              <option value="diagonal">Bannière en biais (pleine largeur)</option>
+              <option value="grid">Grille classique (cartes côte à côte)</option>
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="universe-height">Hauteur (biais uniquement)</Label>
+            <Select id="universe-height" name="height" defaultValue={universeBanner.height} className="w-44">
+              <option value="compact">Compacte</option>
+              <option value="normal">Normale</option>
+              <option value="large">Grande</option>
+            </Select>
+          </div>
+          <Button type="submit" variant="outline">
+            Enregistrer
+          </Button>
+        </form>
+
         <div className="flex flex-col gap-5">
           {tiles.map((tile, index) => (
             <div key={tile.id} className="rounded-xl border border-line bg-paper p-6">
@@ -627,7 +659,13 @@ export default async function AdminContentPage({
               <div className="grid gap-6 md:grid-cols-[240px_1fr]">
                 <div>
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg bg-bone">
-                    <Image src={tile.imageUrl || "/placeholders/tile-clothing.svg"} alt="" fill sizes="240px" className="object-cover" />
+                    <Image
+                      src={tile.imageUrl || "/placeholders/tile-clothing.svg"}
+                      alt=""
+                      fill
+                      sizes="240px"
+                      className={cn("object-cover", FOCAL_POINT_CLASSES[tile.focalPoint] ?? FOCAL_POINT_CLASSES.center)}
+                    />
                   </div>
 
                   <div className="mt-2">
@@ -672,9 +710,25 @@ export default async function AdminContentPage({
                     <Input id={`t-sub-${tile.id}`} name="subtitle" defaultValue={tile.subtitle} />
                   </div>
 
-                  <div className="w-56">
-                    <Label htmlFor={`t-cta-${tile.id}`}>Libellé du bouton</Label>
-                    <Input id={`t-cta-${tile.id}`} name="ctaLabel" defaultValue={tile.ctaLabel} placeholder="Découvrir" />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <Label htmlFor={`t-cta-${tile.id}`}>Libellé du bouton</Label>
+                      <Input id={`t-cta-${tile.id}`} name="ctaLabel" defaultValue={tile.ctaLabel} placeholder="Découvrir" />
+                    </div>
+                    <div>
+                      <Label htmlFor={`t-focal-${tile.id}`}>Partie de l&apos;image à garder visible</Label>
+                      <Select id={`t-focal-${tile.id}`} name="focalPoint" defaultValue={tile.focalPoint}>
+                        <option value="center">Centre</option>
+                        <option value="top">Haut</option>
+                        <option value="bottom">Bas</option>
+                        <option value="left">Gauche</option>
+                        <option value="right">Droite</option>
+                        <option value="top-left">Haut gauche</option>
+                        <option value="top-right">Haut droite</option>
+                        <option value="bottom-left">Bas gauche</option>
+                        <option value="bottom-right">Bas droite</option>
+                      </Select>
+                    </div>
                   </div>
 
                   <label className="flex items-center gap-2 text-sm font-medium">

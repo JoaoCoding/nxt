@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getNutritionEnabled } from "@/modules/content/settings";
 import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS } from "@/lib/constants";
 
-const columns = [
+const ALL_COLUMNS = [
   {
     title: "Boutique",
     links: [
@@ -31,7 +32,11 @@ const columns = [
   },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const nutritionEnabled = await getNutritionEnabled();
+  const hiddenHrefs = nutritionEnabled ? [] : ["/shop/nutrition", "/performance"];
+  const columns = ALL_COLUMNS.map((col) => ({ ...col, links: col.links.filter((l) => !hiddenHrefs.includes(l.href)) }));
+
   return (
     <footer className="border-t border-line bg-ink text-paper">
       <div className="nxt-container grid grid-cols-2 gap-10 py-16 md:grid-cols-4 lg:py-20">
@@ -43,17 +48,25 @@ export function Footer() {
               href={SOCIAL_LINKS.instagram}
               target="_blank"
               rel="noreferrer"
-              className="nxt-focus border border-paper/25 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] hover:border-paper"
+              aria-label="Instagram"
+              className="nxt-focus flex h-11 w-11 items-center justify-center text-paper/60 transition-all duration-200 hover:scale-125 hover:text-paper"
             >
-              Instagram
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
             </a>
             <a
               href={SOCIAL_LINKS.tiktok}
               target="_blank"
               rel="noreferrer"
-              className="nxt-focus border border-paper/25 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] hover:border-paper"
+              aria-label="TikTok"
+              className="nxt-focus flex h-11 w-11 items-center justify-center text-paper/60 transition-all duration-200 hover:scale-125 hover:text-paper"
             >
-              TikTok
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                <path d="M16.6 3c.3 2.3 1.7 3.9 3.9 4.1v3a7 7 0 0 1-3.8-1.2v6.2a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3.1a2.6 2.6 0 1 0 1.7 2.4V3h2.9z" />
+              </svg>
             </a>
           </div>
         </div>

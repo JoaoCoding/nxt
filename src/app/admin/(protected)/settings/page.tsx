@@ -3,13 +3,15 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { requirePermission } from "@/lib/auth/rbac";
 import { createServiceClient } from "@/lib/supabase/server";
-import { updateStoreSettingsAction } from "@/modules/admin/settings/actions";
+import { setNutritionEnabledAction, updateStoreSettingsAction } from "@/modules/admin/settings/actions";
+import { getNutritionEnabled } from "@/modules/content/settings";
 
 export default async function AdminSettingsPage() {
   await requirePermission("settings:write");
   const db = createServiceClient();
   const { data: row } = await db.from("settings").select("value").eq("key", "store").maybeSingle();
   const settings = (row?.value ?? {}) as Record<string, unknown>;
+  const nutritionEnabled = await getNutritionEnabled();
   const social = (settings.social ?? {}) as Record<string, string>;
 
   return (
@@ -24,7 +26,7 @@ export default async function AdminSettingsPage() {
           </div>
           <div>
             <Label htmlFor="tagline">Slogan</Label>
-            <Input id="tagline" name="tagline" defaultValue={(settings.tagline as string) ?? "More than clothes."} />
+            <Input id="tagline" name="tagline" defaultValue={(settings.tagline as string) ?? "More than sport."} />
           </div>
           <div>
             <Label htmlFor="supportEmail">Email support</Label>
@@ -43,6 +45,21 @@ export default async function AdminSettingsPage() {
           Enregistrer
         </Button>
       </form>
+
+      <section className="mt-8 max-w-2xl border border-line bg-paper p-6">
+        <h2 className="nxt-display text-lg">Univers Nutrition</h2>
+        <p className="mt-2 text-sm text-muted">
+          {nutritionEnabled
+            ? "La nutrition est affichée sur le site. Désactivez-la pour la masquer partout : menu, pied de page, page Performance, boutique, recherche, accueil et fiches produit."
+            : "La nutrition est actuellement masquée sur le site. Les produits et catégories ne sont pas supprimés : réactivez-la pour tout retrouver."}
+        </p>
+        <form action={setNutritionEnabledAction} className="mt-4">
+          <input type="hidden" name="enabled" value={nutritionEnabled ? "false" : "true"} />
+          <Button type="submit" variant={nutritionEnabled ? "outline" : "primary"}>
+            {nutritionEnabled ? "Désactiver la nutrition" : "Réactiver la nutrition"}
+          </Button>
+        </form>
+      </section>
     </div>
   );
 }

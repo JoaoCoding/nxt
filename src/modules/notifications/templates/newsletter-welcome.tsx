@@ -38,7 +38,7 @@ export function NewsletterWelcomeEmail({
           </Text>
           <Hr />
           <Text style={{ color: "#8a8a8e", fontSize: "12px" }}>
-            NXT — More than clothes.
+            NXT — More than sport.
             <br />
             Vous recevez cet email car vous vous êtes inscrit·e à la newsletter NXT.{" "}
             <a href={unsubscribeUrl} style={{ color: "#8a8a8e" }}>

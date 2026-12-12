@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>NXT — Accède au premier drop en avant-première</title>
-<meta name="description" content="Vêtements techniques et nutrition de performance. Inscris-toi et reçois -10% sur ta première commande, réservé aux 200 premiers inscrits." />
-<meta name="theme-color" content="#ffffff" />
+<title>NXT — Le premier drop ouvre le 01.12.2026</title>
+<meta name="description" content="Le premier drop NXT ouvre le 01.12.2026 : vêtements et nutrition de performance. Les inscrits entrent avant le public, avec −10 % sur leur première commande." />
+<meta name="theme-color" content="#000000" />
 <link rel="icon" href="favicon.png" />
 
-<meta property="og:title" content="NXT — Accède au premier drop en avant-première" />
-<meta property="og:description" content="Inscris-toi et reçois -10% sur ta première commande, réservé aux 200 premiers inscrits." />
+<meta property="og:title" content="NXT — Le premier drop ouvre le 01.12.2026" />
+<meta property="og:description" content="Archive 001. Inscris-toi : accès avant le public et −10 % sur ta première commande." />
 <meta property="og:type" content="website" />
-<meta property="og:image" content="favicon.png" />
+<meta property="og:image" content="tee-rack.jpg" />
+
+<link rel="preload" as="image" href="tee-rack.jpg" />
 
 <style>
   /* Inter, la même police que le site (embarquée en local : aucune requête
-     externe, rendu identique même sans connexion). Un seul fichier variable
-     couvre toutes les graisses utilisées ici. */
+     externe). Un seul fichier variable couvre toutes les graisses. */
   @font-face {
     font-family: "Inter";
     font-style: normal;
@@ -27,369 +28,241 @@
 
   :root {
     --ink: #000000;
-    --ink-soft: #1a1a1a;
+    --ink-soft: #0e0e0e;
     --paper: #ffffff;
-    --bone: #f4f4f4;
-    --line: #dcdcdc;
-    --muted: #6b6b6b;
+    --line: rgba(255, 255, 255, 0.14);
+    --muted: rgba(255, 255, 255, 0.6);
+    --accent: #f5c418; /* le jaune du packaging, utilisé avec parcimonie */
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  * {
-    box-sizing: border-box;
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  html,
-  body {
-    margin: 0;
-    padding: 0;
-  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; padding: 0; }
 
   body {
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
+  img { display: block; max-width: 100%; }
+  ::selection { background: var(--paper); color: var(--ink); }
+
   .container {
     width: 100%;
-    max-width: 1080px;
+    max-width: 1280px;
     margin-inline: auto;
     padding-inline: 20px;
   }
+  @media (min-width: 900px) { .container { padding-inline: 48px; } }
 
-  img {
-    display: block;
-    max-width: 100%;
-  }
-
-  /* ------- header ------- */
-  header {
-    padding: 28px 0;
-    text-align: center;
-  }
-
-  header img {
-    height: 26px;
-    width: auto;
-    margin-inline: auto;
-  }
-
-  /* ------- hero : une seule promesse, une seule action ------- */
-  .hero {
-    text-align: center;
-    padding: 8px 0 56px;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--ink);
-    color: var(--paper);
-    border-radius: 999px;
-    padding: 7px 16px;
+  .label {
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-weight: 600;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-  }
-
-  .badge::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #4ade80;
-  }
-
-  h1 {
-    font-family: inherit;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.08;
-    font-size: clamp(2rem, 6vw, 3.25rem);
-    max-width: 18ch;
-    margin: 20px auto 0;
-  }
-
-  .hero .lede {
-    margin: 16px auto 0;
-    max-width: 46ch;
     color: var(--muted);
-    font-size: 16px;
-    line-height: 1.6;
   }
 
-  .offer {
-    display: inline-block;
-    margin: 20px auto 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink);
-    background: var(--bone);
-    border-radius: 999px;
-    padding: 8px 18px;
-  }
-
-  .offer strong {
-    font-weight: 800;
-  }
-
-  /* ------- formulaire ------- */
-  .signup {
-    margin: 28px auto 0;
-    max-width: 440px;
+  /* ------- hero : un seul écran, une seule action ------- */
+  .hero {
+    position: relative;
+    min-height: 100svh;
     display: flex;
-    gap: 8px;
-  }
-
-  input[type="email"] {
-    flex: 1;
-    min-width: 0;
-    height: 52px;
-    padding: 0 18px;
-    border-radius: 999px;
-    border: 1.5px solid var(--ink);
-    background: var(--paper);
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 15px;
-    outline: none;
-  }
-
-  input[type="email"]::placeholder {
-    color: #9a9a9a;
-  }
-
-  input[type="email"]:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-  }
-
-  button[type="submit"] {
-    flex-shrink: 0;
-    height: 52px;
-    padding: 0 26px;
-    border-radius: 999px;
-    border: none;
-    background: var(--ink);
-    color: var(--paper);
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.1s ease;
-  }
-
-  button[type="submit"]:hover {
-    background: var(--ink-soft);
-  }
-
-  button[type="submit"]:active {
-    transform: scale(0.98);
-  }
-
-  button[type="submit"]:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  @media (max-width: 460px) {
-    .signup {
-      flex-direction: column;
-    }
-  }
-
-  .trust {
-    margin: 14px 0 0;
-    font-size: 12.5px;
-    color: var(--muted);
-    min-height: 16px;
-  }
-
-  .trust.success {
-    color: #1c6b45;
-    font-weight: 600;
-  }
-
-  .trust.error {
-    color: #b3261e;
-  }
-
-  /* ------- aperçu produit : preuve que c'est réel ------- */
-  .preview {
-    background: var(--bone);
-    padding: 56px 0;
-  }
-
-  .preview h2 {
-    text-align: center;
-    font-family: inherit;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    font-size: clamp(1.4rem, 3vw, 1.75rem);
-    margin: 0 0 8px;
-  }
-
-  .preview .sub {
-    text-align: center;
-    color: var(--muted);
-    font-size: 14px;
-    margin: 0 0 32px;
-  }
-
-  .preview-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-
-  @media (max-width: 640px) {
-    .preview-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .preview-card {
-    background: var(--paper);
-    border-radius: 16px;
+    flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.15);
+    isolation: isolate;
   }
 
-  .preview-card .photo {
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    background: #eee;
-  }
-
-  .preview-card .photo img {
+  .hero-photo { position: absolute; inset: 0; z-index: -3; }
+  .hero-photo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 22% 50%;
+    transform: scale(1.04);
+    transition: filter 2.4s var(--ease), transform 2.4s var(--ease);
   }
+  /* Tant que le T-shirt n'est pas dévoilé : l'ambiance seulement, flou et sombre.
+     À la date du dévoilement (cf. STAGES dans le script), la photo se révèle. */
+  .hero.sealed .hero-photo img { filter: blur(13px) brightness(0.85) saturate(0.8); transform: scale(1.08); }
 
-  .preview-card .caption {
-    padding: 18px 20px;
+  /* Voile + grain : lisibilité du texte et rendu « pellicule ». */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 48%, rgba(0,0,0,0.05) 85%),
+      linear-gradient(0deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 42%);
   }
-
-  .preview-card .caption p.tag {
-    margin: 0;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.09;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
   }
-
-  .preview-card .caption p.name {
-    margin: 4px 0 0;
-    font-weight: 700;
-    font-size: 15px;
-  }
-
-  /* ------- pourquoi s'inscrire ------- */
-  .benefits {
-    padding: 56px 0;
-  }
-
-  .benefits h2 {
-    text-align: center;
-    font-family: inherit;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    font-size: clamp(1.4rem, 3vw, 1.75rem);
-    margin: 0 0 32px;
-  }
-
-  .benefit-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 28px;
-    max-width: 880px;
-    margin-inline: auto;
-  }
-
-  @media (max-width: 720px) {
-    .benefit-grid {
-      grid-template-columns: 1fr;
-      max-width: 420px;
+  @media (max-width: 760px) {
+    .hero-photo { bottom: auto; height: 46svh; }
+    .hero-photo img { object-position: 68% 50%; transform: scale(1.5); transform-origin: 68% 52%; }
+    .hero.sealed .hero-photo img { transform: scale(1.7); }
+    .hero::before {
+      background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 28%, #000 46%);
     }
   }
 
-  .benefit {
-    text-align: center;
-  }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding-top: 28px; }
+  .topbar img { height: 26px; width: auto; }
+  .topbar .label { color: var(--paper); }
 
-  .benefit .check {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--paper);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 14px;
-  }
+  .hero-body { flex: 1; display: flex; align-items: flex-end; padding-block: 64px 52px; }
+  @media (max-width: 760px) { .hero-body { padding-top: 34svh; padding-bottom: 28px; } }
+  .hero-copy { max-width: 720px; }
+  .hero-copy > .lede, .hero-copy > .countdown, .hero-copy .signup, .hero-copy .perks, .hero-copy .consent, .hero-copy .note { max-width: 560px; }
 
-  .benefit h3 {
-    font-size: 15px;
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; }
+  .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+
+  h1 {
+    margin: 18px 0 0;
+    font-size: clamp(2.2rem, 5.6vw, 4.25rem);
     font-weight: 700;
-    margin: 0 0 6px;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
   }
 
-  .benefit p {
-    font-size: 13.5px;
+  .lede {
+    margin: 20px 0 0;
+    max-width: 44ch;
+    font-size: clamp(15px, 1.4vw, 17px);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .lede strong { color: var(--paper); font-weight: 600; }
+
+  /* ------- compte à rebours : 4 cases égales, alignées sur le formulaire ------- */
+  .countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    max-width: 560px;
+    margin-top: 32px;
+    border-block: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit { padding: 18px 0 16px 18px; min-width: 0; }
+  .unit:first-child { padding-left: 0; }
+  .unit + .unit { border-left: 1px solid var(--line); }
+  .unit b {
+    display: block;
+    font-size: clamp(2.2rem, 5.4vw, 4rem);
+    font-weight: 300;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .unit span {
+    display: block;
+    margin-top: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
     color: var(--muted);
-    line-height: 1.55;
-    margin: 0;
+  }
+  .countdown.live .unit b { color: var(--accent); }
+
+  /* ------- formulaire ------- */
+  .signup { display: flex; gap: 8px; margin-top: 20px; max-width: 560px; }
+  input[type="email"] {
+    flex: 1;
+    min-width: 0;
+    height: 54px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(6px);
+    color: var(--paper);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  input[type="email"]::placeholder { color: rgba(255, 255, 255, 0.45); }
+  input[type="email"]:focus { border-color: var(--paper); background: rgba(255, 255, 255, 0.1); }
+
+  button[type="submit"] {
+    flex-shrink: 0;
+    height: 54px;
+    padding: 0 28px;
+    border-radius: 999px;
+    border: none;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+  }
+  button[type="submit"]:hover { background: var(--accent); }
+  button[type="submit"]:active { transform: scale(0.98); }
+  button[type="submit"]:disabled { opacity: 0.5; cursor: default; }
+  @media (max-width: 460px) {
+    .signup { flex-direction: column; }
+    .signup input[type="email"] { flex: none; width: 100%; }
+    .signup button[type="submit"] { width: 100%; }
   }
 
-  .final-cta {
-    text-align: center;
-    margin-top: 44px;
-  }
-
-  /* ------- footer ------- */
-  footer {
-    background: var(--ink);
-    color: rgba(255, 255, 255, 0.7);
-  }
-
-  footer .container {
-    padding-top: 36px;
-    padding-bottom: 36px;
+  .perks {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 18px;
-    text-align: center;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.78);
   }
+  .perks li::before { content: "✓"; margin-right: 7px; color: var(--accent); }
 
-  footer img {
-    height: 20px;
-    width: auto;
+  .note { margin: 12px 0 0; min-height: 18px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  .note.success { color: #6ee7a8; font-weight: 600; }
+  .note.error { color: #ff8a80; }
+  .consent { margin: 4px 0 0; max-width: 480px; font-size: 11px; line-height: 1.5; color: rgba(255,255,255,0.4); }
+  .final .consent { margin-inline: auto; }
+
+  /* Confirmation : on remplace le formulaire par la suite logique (suivre NXT). */
+  .done {
+    margin-top: 34px;
+    max-width: 480px;
+    padding: 22px 24px;
+    border: 1px solid rgba(110, 231, 168, 0.45);
+    border-radius: 16px;
+    background: rgba(110, 231, 168, 0.06);
+    text-align: left;
   }
+  .final .done { margin-inline: auto; }
+  .done strong { display: block; font-size: 17px; letter-spacing: -0.01em; }
+  .done p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: rgba(255,255,255,0.7); }
 
-  .socials {
-    display: flex;
-    gap: 10px;
-  }
-
+  .socials { display: flex; gap: 10px; }
+  .done .socials { margin-top: 16px; }
   .socials a {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     height: 36px;
     padding: 0 18px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255,255,255,0.25);
     border-radius: 999px;
     color: var(--paper);
     text-decoration: none;
@@ -399,103 +272,292 @@
     text-transform: uppercase;
     transition: border-color 0.15s ease;
   }
+  .socials a:hover { border-color: var(--paper); }
 
-  .socials a:hover {
-    border-color: var(--paper);
+  /* ------- apparition échelonnée ------- */
+  .rise { animation: rise 0.9s var(--ease) both; }
+  .d1 { animation-delay: 0.1s; } .d2 { animation-delay: 0.22s; } .d3 { animation-delay: 0.34s; }
+  .d4 { animation-delay: 0.46s; } .d5 { animation-delay: 0.58s; } .d6 { animation-delay: 0.7s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  /* ------- calendrier du drop : on dévoile par étapes ------- */
+  .timeline { padding: 96px 0 24px; border-top: 1px solid var(--line); }
+  .timeline-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 36px;
   }
+  .timeline h2 {
+    margin: 12px 0 0;
+    font-size: clamp(1.8rem, 4vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  @media (max-width: 760px) { .timeline-head { flex-direction: column; align-items: flex-start; gap: 14px; } }
+  .timeline-head p { margin: 0; max-width: 34ch; font-size: 14px; line-height: 1.6; color: var(--muted); }
 
-  footer .copyright {
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .steps { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+
+  .step {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--ink-soft);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px;
+  }
+  .step > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    transition: filter 1.6s var(--ease), transform 1.6s var(--ease);
+  }
+  .step.locked > img { filter: blur(26px) brightness(0.4) saturate(0.6); transform: scale(1.25); }
+  .step::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(0deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.82) 38%, rgba(0,0,0,0) 72%);
+  }
+  .step > * { position: relative; z-index: 1; }
+
+  .step-top { display: flex; align-items: center; justify-content: space-between; }
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 999px;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(6px);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .state svg { width: 11px; height: 11px; }
+  .step.locked .state .open-icon, .step:not(.locked) .state .lock-icon { display: none; }
+  .step:not(.locked) .state { border-color: rgba(110, 231, 168, 0.6); color: #6ee7a8; }
+
+  .step h3 { margin: 0; font-size: clamp(1.15rem, 2.2vw, 1.6rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  .step p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,0.68); }
+  .step .when { margin-top: 12px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  /* Étape texte (sans photo) : un grand chiffre à la place de l'image. */
+  .step.plain { background: radial-gradient(120% 90% at 20% 0%, #1b1b1b 0%, #080808 70%); }
+  .step.plain::after { display: none; }
+  .step .big {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 300;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .step.locked .big { filter: blur(10px); opacity: 0.55; user-select: none; }
+  .step .big { transition: filter 1.2s var(--ease), opacity 1.2s var(--ease); }
+
+  /* ------- appel final ------- */
+  .final { padding: 104px 0 112px; text-align: center; }
+  .final h2 {
+    margin: 16px 0 0;
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .final .signup { margin-inline: auto; }
+  .final .note { text-align: center; }
+
+  /* ------- barre collante (mobile) ------- */
+  .sticky {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    transform: translateY(110%);
+    transition: transform 0.35s var(--ease);
+  }
+  .sticky.show { transform: none; }
+  .sticky span { font-size: 12px; color: var(--muted); line-height: 1.3; }
+  .sticky span b { display: block; font-size: 15px; color: var(--paper); letter-spacing: -0.01em; }
+  .sticky a {
+    flex-shrink: 0;
+    padding: 13px 20px;
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.4);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  @media (max-width: 760px) { .sticky { display: flex; } footer { padding-bottom: 72px; } }
+
+  /* ------- footer ------- */
+  footer { border-top: 1px solid var(--line); }
+  footer .container {
+    padding-block: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  footer img { height: 20px; width: auto; }
+  .copyright { font-size: 11px; color: rgba(255,255,255,0.4); margin: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
-  <header>
+  <section class="hero sealed" id="hero">
+    <div class="hero-photo"><img src="tee-rack.jpg" alt="" /></div>
+
     <div class="container">
-      <img src="logo-black.png" alt="NXT" />
+      <div class="topbar rise">
+        <img src="logo-white.png" alt="NXT" />
+        <span class="label">Premier drop</span>
+      </div>
     </div>
-  </header>
 
-  <section class="hero">
+    <div class="container hero-body">
+      <div class="hero-copy">
+        <p class="label eyebrow rise d1">Archive 001</p>
+        <h1 class="rise d2">Le premier drop NXT<br />ouvre le 01.12.</h1>
+        <p class="lede rise d3">Vêtements et nutrition de performance. <strong>Les inscrits entrent avant le public</strong>, avec −10&nbsp;% sur leur première commande.</p>
+
+        <div class="countdown rise d4" id="countdown" role="timer" aria-label="Temps restant avant le lancement">
+          <div class="unit"><b data-u="d">--</b><span>Jours</span></div>
+          <div class="unit"><b data-u="h">--</b><span>Heures</span></div>
+          <div class="unit"><b data-u="m">--</b><span>Min</span></div>
+          <div class="unit"><b data-u="s">--</b><span>Sec</span></div>
+        </div>
+
+        <!--
+          Formulaire prêt pour Netlify Forms : si ce dossier est hébergé sur
+          Netlify (cf. README), les inscriptions arrivent automatiquement dans
+          Site settings → Forms. Sur un autre hébergeur, remplace "action" par
+          un endpoint Formspree — voir le README.
+        -->
+        <div class="rise d5" id="top-signup">
+          <form class="signup notify-form" name="notify" method="POST" data-netlify="true" netlify-honeypot="company">
+            <input type="hidden" name="form-name" value="notify" />
+            <input type="text" name="company" style="position: absolute; left: -9999px" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <input type="email" name="email" placeholder="ton@email.com" required aria-label="Adresse email" />
+            <button type="submit">Accès prioritaire</button>
+          </form>
+          <ul class="perks">
+            <li>Accès avant le public</li>
+            <li>−10&nbsp;% offert</li>
+            <li>Gratuit, sans engagement</li>
+          </ul>
+          <p class="note"></p>
+          <p class="consent">En t'inscrivant, tu acceptes de recevoir les emails NXT (ouverture du drop, offres). Désinscription à tout moment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="timeline">
     <div class="container">
-      <span class="badge">Lancement imminent</span>
-      <h1>Sois parmi les premiers à porter NXT.</h1>
-      <p class="lede">Vêtements techniques et nutrition de performance, réunis dans une seule marque. Inscris-toi pour un accès prioritaire au premier drop.</p>
-      <div class="offer">🎁 <strong>-10%</strong> sur ta première commande — réservé aux 200 premiers inscrits</div>
+      <div class="timeline-head">
+        <div>
+          <p class="label">Le calendrier du drop</p>
+          <h2>Dévoilé étape<br />par étape.</h2>
+        </div>
+        <p>Chaque semaine, une partie du drop se révèle. Les inscrits la voient les premiers.</p>
+      </div>
 
-      <!--
-        Formulaire prêt pour Netlify Forms : si ce dossier est hébergé sur
-        Netlify (cf. README), les inscriptions arrivent automatiquement dans
-        Site settings → Forms, aucune configuration supplémentaire.
-        Sur un autre hébergeur, remplace l'attribut "action" par un endpoint
-        Formspree (formspree.io, 2 minutes à configurer) — voir le README.
-        Le -10% et les "200 premiers inscrits" sont des exemples : ajuste-les
-        (ou retire l'offre) selon ce que tu veux réellement proposer.
-      -->
+      <div class="steps">
+        <article class="step locked" data-stage="tee">
+          <img src="preview-clothing.jpg" alt="" loading="lazy" />
+          <div class="step-top">
+            <span class="label">01</span>
+            <span class="state"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><svg class="open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span class="state-text">Verrouillé</span></span>
+          </div>
+          <div>
+            <h3>Archive 001</h3>
+            <p>Le premier vêtement du drop.</p>
+            <p class="when"></p>
+          </div>
+        </article>
+
+        <article class="step locked" data-stage="nutri">
+          <img src="preview-nutrition.jpg" alt="" loading="lazy" />
+          <div class="step-top">
+            <span class="label">02</span>
+            <span class="state"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><svg class="open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span class="state-text">Verrouillé</span></span>
+          </div>
+          <div>
+            <h3>La nutrition</h3>
+            <p>La première gamme NXT.</p>
+            <p class="when"></p>
+          </div>
+        </article>
+
+        <article class="step plain locked" data-stage="hour">
+          <div class="step-top">
+            <span class="label">03</span>
+            <span class="state"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><svg class="open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span class="state-text">Verrouillé</span></span>
+          </div>
+          <div>
+            <div class="big">00h00</div>
+            <h3 style="margin-top: 14px">L'heure exacte</h3>
+            <p>Le moment précis de l'ouverture.</p>
+            <p class="when"></p>
+          </div>
+        </article>
+
+        <article class="step plain locked" data-stage="open">
+          <div class="step-top">
+            <span class="label">04</span>
+            <span class="state"><svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><svg class="open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span class="state-text">Verrouillé</span></span>
+          </div>
+          <div>
+            <div class="big">01.12</div>
+            <h3 style="margin-top: 14px">Ouverture</h3>
+            <p>Le drop est en ligne.</p>
+            <p class="when"></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" id="join">
+    <div class="container">
+      <p class="label">Plus que <span class="days-left">--</span> jours</p>
+      <h2>Ne le rate pas.</h2>
       <form class="signup notify-form" name="notify" method="POST" data-netlify="true" netlify-honeypot="company">
         <input type="hidden" name="form-name" value="notify" />
         <input type="text" name="company" style="position: absolute; left: -9999px" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <input type="email" name="email" placeholder="ton@email.com" required aria-label="Adresse email" autofocus />
-        <button type="submit">Je m'inscris</button>
+        <input type="email" name="email" placeholder="ton@email.com" required aria-label="Adresse email" />
+        <button type="submit">Accès prioritaire</button>
       </form>
-      <p class="trust notify-note">Zéro spam. Juste l'annonce du lancement et ton code de réduction.</p>
-    </div>
-  </section>
-
-  <section class="preview">
-    <div class="container">
-      <h2>Ce qui arrive</h2>
-      <p class="sub">Un aperçu de ce qui sort avec le premier drop.</p>
-      <div class="preview-grid">
-        <div class="preview-card">
-          <div class="photo"><img src="preview-clothing.jpg" alt="Aperçu du t-shirt NXT Archive 001" /></div>
-          <div class="caption">
-            <p class="tag">Vêtements</p>
-            <p class="name">Archive 001</p>
-          </div>
-        </div>
-        <div class="preview-card">
-          <div class="photo"><img src="preview-nutrition.jpg" alt="Aperçu de la Whey Protéine NXT" /></div>
-          <div class="caption">
-            <p class="tag">Nutrition</p>
-            <p class="name">Whey Protéine</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="benefits">
-    <div class="container">
-      <h2>Pourquoi s'inscrire maintenant</h2>
-      <div class="benefit-grid">
-        <div class="benefit">
-          <div class="check">✓</div>
-          <h3>Accès prioritaire</h3>
-          <p>Achète le premier drop avant l'ouverture au public, tant qu'il y a du stock.</p>
-        </div>
-        <div class="benefit">
-          <div class="check">✓</div>
-          <h3>-10% offert</h3>
-          <p>Un code de réduction envoyé directement par email, pour ta première commande.</p>
-        </div>
-        <div class="benefit">
-          <div class="check">✓</div>
-          <h3>Informé en premier</h3>
-          <p>La date de sortie, avant même nos réseaux sociaux.</p>
-        </div>
-      </div>
-
-      <div class="final-cta">
-        <form class="signup notify-form" name="notify" method="POST" data-netlify="true" netlify-honeypot="company" style="margin-inline: auto;">
-          <input type="hidden" name="form-name" value="notify" />
-          <input type="text" name="company" style="position: absolute; left: -9999px" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <input type="email" name="email" placeholder="ton@email.com" required aria-label="Adresse email" />
-          <button type="submit">Je m'inscris</button>
-        </form>
-        <p class="trust notify-note"></p>
-      </div>
+      <p class="note"></p>
+      <p class="consent">En t'inscrivant, tu acceptes de recevoir les emails NXT (ouverture du drop, offres). Désinscription à tout moment.</p>
     </div>
   </section>
 
@@ -510,13 +572,88 @@
     </div>
   </footer>
 
+  <div class="sticky" id="sticky" aria-hidden="true">
+    <span>Ouverture le 01.12<b>Plus que <i class="days-left" style="font-style: normal">--</i> jours</b></span>
+    <a href="#join" tabindex="-1">Accès prioritaire</a>
+  </div>
+
   <script>
-    // Envoi en AJAX (norme Netlify Forms) : évite un rechargement de page et
-    // permet un message de confirmation inline. Le formulaire est répété
-    // deux fois sur la page (haut et bas) ; les deux partagent le même nom
-    // "notify" côté Netlify, donc les inscriptions arrivent au même endroit.
+    // ============ RÉGLAGES (les seules lignes à modifier) ============
+    // Ouverture du drop : 1er décembre 2026, minuit heure de Paris (UTC+1 en hiver).
+    var LAUNCH = "2026-12-01T00:00:00+01:00";
+
+    // Calendrier de dévoilement : à chaque date, l'étape correspondante se déverrouille
+    // toute seule (la photo devient nette). `stage` = valeur de data-stage dans le HTML.
+    var STAGES = [
+      { stage: "tee",   at: "2026-11-10T18:00:00+01:00" }, // J-21 : Archive 001 (la photo du hero se révèle aussi)
+      { stage: "nutri", at: "2026-11-17T18:00:00+01:00" }, // J-14 : la nutrition
+      { stage: "hour",  at: "2026-11-24T18:00:00+01:00" }, // J-7  : l'heure exacte
+      { stage: "open",  at: LAUNCH }                       // J-0  : ouverture
+    ];
+    // =================================================================
+
+    var launchMs = new Date(LAUNCH).getTime();
+
+    // ----- Compte à rebours -----
+    var box = document.getElementById("countdown");
+    var cells = {};
+    box.querySelectorAll("[data-u]").forEach(function (el) { cells[el.dataset.u] = el; });
+
+    function pad(n) { return n < 10 ? "0" + n : String(n); }
+    function daysLeft(n) {
+      document.querySelectorAll(".days-left").forEach(function (el) { el.textContent = n; });
+    }
+
+    function tick() {
+      var diff = launchMs - Date.now();
+      if (diff <= 0) {
+        // Le drop est ouvert : on fige à zéro et on passe les chiffres en jaune.
+        ["d", "h", "m", "s"].forEach(function (k) { cells[k].textContent = "00"; });
+        daysLeft(0);
+        box.classList.add("live");
+        return;
+      }
+      var s = Math.floor(diff / 1000);
+      cells.d.textContent = pad(Math.floor(s / 86400));
+      cells.h.textContent = pad(Math.floor((s % 86400) / 3600));
+      cells.m.textContent = pad(Math.floor((s % 3600) / 60));
+      cells.s.textContent = pad(s % 60);
+      daysLeft(Math.ceil(diff / 86400000));
+      setTimeout(tick, 1000 - (Date.now() % 1000));
+    }
+    tick();
+
+    // ----- Dévoilement par étapes -----
+    var MONTHS_TXT = function (d) { return pad(d.getDate()) + "." + pad(d.getMonth() + 1); };
+
+    function applyStages() {
+      var now = Date.now();
+      STAGES.forEach(function (st) {
+        var at = new Date(st.at);
+        var unlocked = now >= at.getTime();
+        var el = document.querySelector('.step[data-stage="' + st.stage + '"]');
+        if (el) {
+          el.classList.toggle("locked", !unlocked);
+          el.querySelector(".state-text").textContent = unlocked ? "Dévoilé" : "Verrouillé";
+          var days = Math.ceil((at.getTime() - now) / 86400000);
+          el.querySelector(".when").textContent = unlocked
+            ? "Dévoilé le " + MONTHS_TXT(at)
+            : "Dévoilé le " + MONTHS_TXT(at) + " · dans " + days + " j";
+        }
+        // Le visuel du hero (le T-shirt) se révèle avec la première étape.
+        if (st.stage === "tee") document.getElementById("hero").classList.toggle("sealed", !unlocked);
+      });
+    }
+    applyStages();
+    setInterval(applyStages, 60000);
+
+    // ----- Inscription -----
+    // Envoi en AJAX (norme Netlify Forms) : pas de rechargement, message inline.
+    // Le formulaire est répété (haut et bas) ; les deux partagent le nom "notify".
+    var signedUp = false;
+    var sticky = document.getElementById("sticky");
     document.querySelectorAll(".notify-form").forEach(function (form) {
-      var note = form.parentElement.querySelector(".notify-note");
+      var note = form.parentElement.querySelector(".note");
       var defaultNote = note.textContent;
 
       form.addEventListener("submit", function (e) {
@@ -525,7 +662,7 @@
         var data = new FormData(form);
         button.disabled = true;
         note.textContent = "Envoi…";
-        note.className = "trust notify-note";
+        note.className = "note";
 
         fetch("/", {
           method: "POST",
@@ -534,28 +671,54 @@
         })
           .then(function (res) {
             if (!res.ok) throw new Error();
-            note.textContent = "Merci ! Ton code de réduction arrive par email au lancement.";
-            note.className = "trust notify-note success";
-            form.reset();
+            // Confirmation + étape suivante : on remplace le formulaire par un message
+            // et les liens vers les réseaux (gardent l'inscrit dans l'univers NXT).
+            var done = document.createElement("div");
+            done.className = "done";
+            done.setAttribute("role", "status");
+            done.innerHTML =
+              "<strong>Tu es sur la liste.</strong>" +
+              "<p>Tu seras prévenu avant l'ouverture du 01.12, avec ton code −10&nbsp;% par email. Suis NXT pour voir chaque étape du drop en avant-première.</p>" +
+              '<div class="socials"><a href="https://instagram.com/nxt" target="_blank" rel="noreferrer">Instagram</a>' +
+              '<a href="https://tiktok.com/@nxt" target="_blank" rel="noreferrer">TikTok</a></div>';
+            // Une fois inscrit, plus aucun formulaire à l'écran (haut et bas de page).
+            document.querySelectorAll(".notify-form").forEach(function (f, i) {
+              f.parentElement.querySelectorAll(".perks, .note, .consent").forEach(function (el) { el.remove(); });
+              f.replaceWith(i === 0 ? done : done.cloneNode(true));
+            });
+            signedUp = true;
+            sticky.classList.remove("show");
           })
           .catch(function () {
             // Ouvert en double-cliquant sur le fichier (file://) : aucun serveur
-            // ne peut recevoir l'inscription tant que la page n'est pas mise en
-            // ligne (Netlify Forms ne s'active qu'après déploiement, cf. README).
+            // ne peut recevoir l'inscription tant que la page n'est pas en ligne.
             note.textContent =
               window.location.protocol === "file:"
                 ? "Aperçu local : mets la page en ligne (voir le README) pour activer ce formulaire."
                 : "Formulaire indisponible ici — écris-nous à hello@nxt.example.";
-            note.className = "trust notify-note error";
+            note.className = "note error";
           })
           .finally(function () {
             button.disabled = false;
-            if (!note.classList.contains("success") && !note.classList.contains("error")) {
-              note.textContent = defaultNote;
-            }
+            if (note.className === "note") note.textContent = defaultNote;
           });
       });
     });
+
+    // ----- Barre collante : visible seulement quand aucun formulaire n'est à l'écran -----
+    if ("IntersectionObserver" in window) {
+      var onScreen = {};
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { onScreen[e.target.dataset.watch] = e.isIntersecting; });
+        sticky.classList.toggle("show", !(onScreen.top || onScreen.join) && !signedUp);
+      }, { threshold: 0.2 });
+      var topSignup = document.getElementById("top-signup");
+      topSignup.dataset.watch = "top";
+      var joinSection = document.getElementById("join");
+      joinSection.dataset.watch = "join";
+      io.observe(topSignup);
+      io.observe(joinSection);
+    }
   </script>
 </body>
 </html>

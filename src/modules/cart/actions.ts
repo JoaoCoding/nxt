@@ -18,6 +18,7 @@ export async function addToCartAction(_prev: CartActionState, formData: FormData
   const { cartId } = await getOrCreateCart();
   const result = await addItemToCart(cartId, parsed.data.variantId, parsed.data.quantity);
   revalidatePath("/cart");
+  revalidatePath("/checkout");
   return { error: result.error, success: !result.error };
 }
 
@@ -31,6 +32,7 @@ export async function updateCartItemAction(_prev: CartActionState, formData: For
   const { cartId } = await getOrCreateCart();
   const result = await updateCartItemQuantity(cartId, parsed.data.itemId, parsed.data.quantity);
   revalidatePath("/cart");
+  revalidatePath("/checkout");
   return { error: result.error, success: !result.error };
 }
 
@@ -42,6 +44,7 @@ export async function swapCartItemVariantAction(_prev: CartActionState, formData
   const { cartId } = await getOrCreateCart();
   const result = await swapCartItemVariant(cartId, itemId, newVariantId);
   revalidatePath("/cart");
+  revalidatePath("/checkout");
   return { error: result.error, success: !result.error };
 }
 
@@ -51,6 +54,7 @@ export async function removeCartItemAction(formData: FormData) {
   const { cartId } = await getOrCreateCart();
   await removeCartItem(cartId, itemId);
   revalidatePath("/cart");
+  revalidatePath("/checkout");
 }
 
 export async function applyDiscountAction(_prev: CartActionState, formData: FormData): Promise<CartActionState> {
@@ -67,6 +71,7 @@ export async function applyDiscountAction(_prev: CartActionState, formData: Form
   });
   revalidatePath("/cart");
   revalidatePath("/checkout");
+  revalidatePath("/checkout");
   return { error: null, success: true };
 }
 
@@ -74,5 +79,6 @@ export async function removeDiscountAction() {
   const cookieStore = await cookies();
   cookieStore.delete(DISCOUNT_COOKIE);
   revalidatePath("/cart");
+  revalidatePath("/checkout");
   revalidatePath("/checkout");
 }

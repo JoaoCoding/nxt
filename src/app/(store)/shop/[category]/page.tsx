@@ -5,6 +5,7 @@ import { BreadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { listCategories, listProducts } from "@/modules/catalog/queries";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { createServiceClient } from "@/lib/supabase/server";
+import { getNutritionEnabled } from "@/modules/content/settings";
 
 export async function generateStaticParams() {
   const categories = await listCategories();
@@ -14,6 +15,7 @@ export async function generateStaticParams() {
 async function getCategory(slug: string) {
   const db = createServiceClient();
   const { data } = await db.from("categories").select("id, name, slug, kind, description").eq("slug", slug).eq("is_visible", true).maybeSingle();
+  if (data?.kind === "nutrition" && !(await getNutritionEnabled())) return null;
   return data;
 }
 
@@ -39,7 +41,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
   const { products, total } = await listProducts({ categorySlug: slug, limit: 48 });
 
   return (
-    <div className="nxt-container py-10 md:py-16">
+    <>
       <BreadcrumbJsonLd
         items={[
           { name: "Accueil", path: "/" },
@@ -47,12 +49,21 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           { name: category.name, path: `/shop/${slug}` },
         ]}
       />
-      <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">{total} produits</p>
-        <h1 className="nxt-display text-4xl md:text-5xl">{category.name}</h1>
-        {category.description && <p className="mt-2 max-w-lg text-sm text-muted">{category.description}</p>}
+      <header className="bg-ink text-paper">
+        <div className="nxt-container flex items-end justify-between gap-6 pb-10 pt-14 md:pb-14 md:pt-24">
+          <div>
+            <p className="nxt-label text-paper/50">Boutique</p>
+            <h1 className="nxt-campaign mt-4 text-[clamp(2.75rem,9vw,8rem)]">{category.name}</h1>
+            {category.description && <p className="mt-5 max-w-lg text-sm text-paper/60">{category.description}</p>}
+          </div>
+          <p className="nxt-label hidden pb-2 text-paper/50 sm:block">
+            {String(total).padStart(2, "0")} {total > 1 ? "références" : "référence"}
+          </p>
+        </div>
+      </header>
+      <div className="nxt-container py-10 md:py-16">
+        <ProductGrid products={products} />
       </div>
-      <ProductGrid products={products} />
-    </div>
+    </>
   );
 }

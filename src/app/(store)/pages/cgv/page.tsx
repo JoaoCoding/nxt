@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection, Todo, Val } from "@/components/legal/legal-page";
 import { ShippingTerms } from "@/components/legal/shipping-terms";
+import { LOYALTY_TIERS, LOYALTY_XP_PER_EURO, NUTRITION_FORCED_OFF } from "@/lib/constants";
 import { LEGAL, RETURN_WINDOW_DAYS, WITHDRAWAL_DAYS } from "@/lib/legal";
+import { formatMoney } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
@@ -32,7 +34,7 @@ export default function CgvPage() {
 
       <LegalSection title="2. Champ d'application">
         <p>
-          Les présentes conditions régissent les ventes de vêtements et de produits de nutrition sportive conclues à distance sur ce site, entre
+          Les présentes conditions régissent les ventes de vêtements{NUTRITION_FORCED_OFF ? "" : " et de produits de nutrition sportive"} conclues à distance sur ce site, entre
           NXT et un client agissant en qualité de consommateur. La commande implique l&apos;acceptation sans réserve de ces conditions, dans la
           version en vigueur au moment de la commande. Le contrat est conclu en français.
         </p>
@@ -135,8 +137,7 @@ export default function CgvPage() {
           consommation). <strong>Les frais de retour sont à votre charge.</strong>
         </p>
         <p>
-          Les articles doivent être retournés neufs, non portés, dans leur emballage d&apos;origine ; les produits de nutrition doivent être non
-          ouverts. Conformément à l&apos;article L221-28, le droit de rétractation ne s&apos;applique pas aux produits descellés qui ne peuvent
+          Les articles doivent être retournés neufs, non portés, dans leur emballage d&apos;origine{NUTRITION_FORCED_OFF ? "" : " ; les produits de nutrition doivent être non ouverts"}. Conformément à l&apos;article L221-28, le droit de rétractation ne s&apos;applique pas aux produits descellés qui ne peuvent
           être renvoyés pour des raisons d&apos;hygiène ou de protection de la santé, ni aux produits susceptibles de se détériorer ou de se
           périmer rapidement.
         </p>
@@ -214,7 +215,70 @@ export default function CgvPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="16. Conservation et modification">
+      <LegalSection id="fidelite" title="16. Programme de fidélité">
+        <p>
+          Le programme de fidélité NXT est gratuit et ouvert à tout client titulaire d&apos;un compte. Il permet de cumuler des points
+          d&apos;expérience (« XP ») à chaque achat et de bénéficier d&apos;avantages selon le palier atteint. L&apos;inscription au programme
+          est automatique à la création du compte et n&apos;oblige à aucun achat.
+        </p>
+        <p>
+          <strong>Gain d&apos;XP.</strong> Chaque euro dépensé rapporte {LOYALTY_XP_PER_EURO} XP. Le montant pris en compte est celui des
+          articles, après déduction des remises et hors frais de livraison, arrondi à l&apos;euro supérieur. L&apos;XP est créditée sur le
+          compte une fois le paiement confirmé. Les commandes passées sans être connecté à son compte ne rapportent pas d&apos;XP et ne peuvent
+          pas être rattachées après coup.
+        </p>
+        <p>
+          <strong>Paliers et avantages.</strong> L&apos;XP est cumulée sans limite de durée et détermine le palier du compte :
+        </p>
+        <ul>
+          {LOYALTY_TIERS.map((tier) => (
+            <li key={tier.id}>
+              <strong>{tier.name}</strong>
+              {tier.minXp > 0 ? ` (à partir de ${tier.minXp} XP)` : " (à l'inscription)"}
+              {" : "}
+              {[
+                tier.giftCardCents > 0 ? `carte cadeau de ${formatMoney(tier.giftCardCents)}` : null,
+                tier.freeShippingFromCents === 0
+                  ? "livraison offerte sur toutes les commandes"
+                  : tier.freeShippingFromCents
+                    ? `livraison offerte dès ${formatMoney(tier.freeShippingFromCents)} d'achat`
+                    : null,
+              ]
+                .filter(Boolean)
+                .join(" et ") || "aucun avantage spécifique"}
+              .
+            </li>
+          ))}
+        </ul>
+        <p>
+          Un palier atteint n&apos;est jamais perdu, sauf en cas de remboursement (voir ci-dessous). Les avantages de livraison s&apos;appliquent
+          automatiquement au panier pour les clients connectés.
+        </p>
+        <p>
+          <strong>Cartes cadeaux.</strong> Chaque palier offre, une seule fois par compte, une carte cadeau sous la forme d&apos;un code de
+          réduction affiché dans l&apos;espace client (rubrique Fidélité) et envoyé par email. Ce code est personnel, non cessible, utilisable en
+          une seule fois et à valeur fixe : si le montant de la commande est inférieur à celui de la carte, la différence n&apos;est ni
+          remboursée ni reportée. Il n&apos;est pas échangeable contre de l&apos;argent, ne peut pas être cumulé avec un autre code
+          promotionnel sur la même commande, et s&apos;utilise au paiement. Il peut être refusé si l&apos;adresse email saisie à la commande
+          n&apos;est pas celle du compte.
+        </p>
+        <p>
+          <strong>Retours et remboursements.</strong> En cas de remboursement total ou partiel d&apos;une commande (rétractation, retour,
+          annulation), l&apos;XP gagnée sur cette commande est retirée au prorata du montant remboursé. Les cartes cadeaux déjà délivrées
+          restent acquises, mais NXT peut refuser d&apos;en délivrer de nouvelles lorsque l&apos;XP d&apos;un compte ne justifie plus le
+          palier.
+        </p>
+        <p>
+          <strong>Fraude, modification et fin du programme.</strong> NXT peut suspendre un compte, annuler l&apos;XP et les cartes cadeaux
+          obtenues en cas d&apos;abus ou de fraude avérés (comptes multiples, commandes fictives, détournement du programme). NXT peut modifier
+          les paliers, les barèmes ou les avantages, ou mettre fin au programme, en informant les clients sur le site avec un préavis
+          raisonnable ; les cartes cadeaux déjà délivrées restent utilisables. La suppression du compte entraîne la perte de l&apos;XP et des
+          cartes cadeaux non utilisées. Les données du programme sont traitées conformément à la{" "}
+          <Link href="/pages/confidentialite">politique de confidentialité</Link>.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="17. Conservation et modification">
         <p>
           NXT conserve les commandes et factures pendant la durée légale. NXT peut modifier les présentes conditions à tout moment : celles
           applicables à une commande sont celles en vigueur le jour où elle est passée.

@@ -8,6 +8,7 @@ import { signOutAction } from "@/modules/customers/actions";
 const links = [
   { href: "/account", label: "Vue d'ensemble" },
   { href: "/account/orders", label: "Commandes" },
+  { href: "/account/loyalty", label: "Fidélité" },
   { href: "/account/addresses", label: "Adresses" },
 ];
 

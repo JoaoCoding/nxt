@@ -22,3 +22,17 @@ export async function updateStoreSettingsAction(formData: FormData) {
   await db.from("settings").upsert({ key: "store", value });
   revalidatePath("/admin/settings");
 }
+
+/** Interrupteur « Nutrition » : masque l'univers nutrition sur toute la vitrine (les données restent intactes). */
+export async function setNutritionEnabledAction(formData: FormData) {
+  await requirePermission("settings:write");
+
+  const enabled = formData.get("enabled") === "true";
+  const db = createServiceClient();
+  const { data: row } = await db.from("settings").select("value").eq("key", "features").maybeSingle();
+  const current = (row?.value ?? {}) as Record<string, unknown>;
+  await db.from("settings").upsert({ key: "features", value: { ...current, nutrition_enabled: enabled } });
+
+  // Le menu, le pied de page et les grilles sont dans le layout de la vitrine.
+  revalidatePath("/", "layout");
+}

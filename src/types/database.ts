@@ -351,6 +351,41 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["discount_redemptions"]["Row"]>;
         Relationships: [];
       };
+      loyalty_transactions: {
+        Row: {
+          id: string;
+          customer_id: string;
+          order_id: string | null;
+          type: "earn" | "reverse" | "adjust";
+          points: number;
+          note: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["loyalty_transactions"]["Row"]> & {
+          customer_id: string;
+          type: "earn" | "reverse" | "adjust";
+          points: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["loyalty_transactions"]["Row"]>;
+        Relationships: [];
+      };
+      loyalty_rewards: {
+        Row: {
+          id: string;
+          customer_id: string;
+          tier_id: string;
+          discount_id: string | null;
+          amount_cents: number;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["loyalty_rewards"]["Row"]> & {
+          customer_id: string;
+          tier_id: string;
+          amount_cents: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["loyalty_rewards"]["Row"]>;
+        Relationships: [];
+      };
       orders: {
         Row: {
           id: string;
@@ -534,6 +569,14 @@ export interface Database {
           p_note: string | null;
           p_created_by: string | null;
         };
+        Returns: number;
+      };
+      award_loyalty_points: {
+        Args: { p_order_id: string; p_customer_id: string; p_points: number };
+        Returns: number;
+      };
+      reverse_loyalty_points: {
+        Args: { p_order_id: string; p_refunded_cents: number; p_charge_cents: number };
         Returns: number;
       };
       increment_discount_usage: {

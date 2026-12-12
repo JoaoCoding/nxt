@@ -3,6 +3,17 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 
 /**
+ * Interrupteurs d'univers (Admin → Paramètres). Absent = activé : le site reste
+ * identique tant que l'interrupteur n'a pas été utilisé.
+ */
+export async function getNutritionEnabled(): Promise<boolean> {
+  if (process.env.NUTRITION_ENABLED === "false") return false;
+  const db = createServiceClient();
+  const { data } = await db.from("settings").select("value").eq("key", "features").maybeSingle();
+  return (data?.value as { nutrition_enabled?: boolean } | null)?.nutrition_enabled !== false;
+}
+
+/**
  * Contenus éditables de la vitrine, stockés dans la table `settings`
  * (clé/valeur jsonb) — pas de nouvelle table : ces contenus sont peu nombreux,
  * lus à chaque page et modifiés depuis l'admin.
@@ -38,6 +49,35 @@ export type CountdownEvent = {
   enabled: boolean;
 };
 
+/** Les neuf points d'ancrage possibles pour recadrer une image (cf. object-position). */
+export type ImageFocalPoint =
+  | "center"
+  | "top"
+  | "bottom"
+  | "left"
+  | "right"
+  | "top-left"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-right";
+
+/**
+ * Classes Tailwind correspondantes, écrites en toutes lettres pour que le JIT les génère :
+ * une valeur construite dynamiquement (ex. `object-${point}`) ne serait pas détectée au build.
+ * Partagé entre la vitrine et l'admin (aperçu) pour que le rendu soit identique aux deux endroits.
+ */
+export const FOCAL_POINT_CLASSES: Record<ImageFocalPoint, string> = {
+  center: "object-center",
+  top: "object-top",
+  bottom: "object-bottom",
+  left: "object-left",
+  right: "object-right",
+  "top-left": "object-left-top",
+  "top-right": "object-right-top",
+  "bottom-left": "object-left-bottom",
+  "bottom-right": "object-right-bottom",
+};
+
 /** Les deux cartes d'univers de l'accueil (Clothing / Nutrition). */
 export type UniverseTile = {
   id: string;
@@ -46,6 +86,8 @@ export type UniverseTile = {
   ctaLabel: string;
   href: string;
   imageUrl: string;
+  /** Quelle partie de l'image rester visible une fois recadrée (object-cover). */
+  focalPoint: ImageFocalPoint;
   enabled: boolean;
 };
 
@@ -79,7 +121,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
   {
     id: "default",
     eyebrow: "Nouveau drop — Archive 001",
-    title: "More than clothes.",
+    title: "More than sport.",
     subtitle: "Vêtements techniques et nutrition de performance, pensés pour ceux qui progressent.",
     ctaLabel: "Acheter",
     ctaHref: "/shop/clothing",
@@ -100,6 +142,7 @@ export const DEFAULT_UNIVERSE_TILES: UniverseTile[] = [
     ctaLabel: "Découvrir",
     href: "/shop/clothing",
     imageUrl: "/placeholders/tile-clothing.svg",
+    focalPoint: "center",
     enabled: true,
   },
   {
@@ -109,16 +152,43 @@ export const DEFAULT_UNIVERSE_TILES: UniverseTile[] = [
     ctaLabel: "Découvrir",
     href: "/performance",
     imageUrl: "/placeholders/tile-nutrition.svg",
+    focalPoint: "center",
     enabled: true,
   },
 ];
 
+/** Vrai si un lien mène à l'univers Nutrition (catégorie, page Performance ou fiche nutrition). */
+export function isNutritionHref(href: string): boolean {
+  return /^\/(performance|shop\/nutrition)(\/|\?|$)/.test(href.trim());
+}
+
 export async function getUniverseTiles(): Promise<UniverseTile[]> {
   const db = createServiceClient();
   const { data } = await db.from("settings").select("value").eq("key", "universe_tiles").maybeSingle();
-  const tiles = (data?.value as { tiles?: UniverseTile[] } | null)?.tiles;
+  const tiles = (data?.value as { tiles?: (Partial<UniverseTile> & Omit<UniverseTile, "focalPoint">)[] } | null)?.tiles;
   if (!tiles || tiles.length === 0) return DEFAULT_UNIVERSE_TILES;
-  return tiles;
+  // Cartes enregistrées avant l'ajout du point d'ancrage : recadrage centré par défaut.
+  return tiles.map((tile) => ({ ...tile, focalPoint: tile.focalPoint ?? "center" }));
+}
+
+/**
+ * Mise en forme des cartes d'univers sur l'accueil :
+ * - "diagonal" : une bannière pleine largeur, les cartes se rejoignent en biais.
+ * - "grid" : la grille classique d'avant, cartes contenues côte à côte.
+ * `height` ne s'applique qu'au style "diagonal" (la grille garde un ratio 16/9 par carte).
+ */
+export type UniverseBannerSettings = {
+  style: "diagonal" | "grid";
+  height: "compact" | "normal" | "large";
+};
+
+export const DEFAULT_UNIVERSE_BANNER: UniverseBannerSettings = { style: "diagonal", height: "normal" };
+
+export async function getUniverseBannerSettings(): Promise<UniverseBannerSettings> {
+  const db = createServiceClient();
+  const { data } = await db.from("settings").select("value").eq("key", "universe_banner").maybeSingle();
+  const value = data?.value as Partial<UniverseBannerSettings> | null;
+  return { ...DEFAULT_UNIVERSE_BANNER, ...value };
 }
 
 /** Ancien format : un seul message stocké à plat ({ text, href }). */

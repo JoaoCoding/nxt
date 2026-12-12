@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection, Val } from "@/components/legal/legal-page";
 import { LEGAL, RETURN_WINDOW_DAYS, WITHDRAWAL_DAYS } from "@/lib/legal";
+import { NUTRITION_FORCED_OFF } from "@/lib/constants";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
@@ -34,14 +35,15 @@ export default function RetoursPage() {
             <strong>Vêtements</strong> : neufs, non portés, non lavés, avec leurs étiquettes et dans leur emballage d&apos;origine. Vous pouvez
             les essayer comme en boutique, sans plus.
           </li>
-          <li>
-            <strong>Nutrition et compléments</strong> : produits non ouverts, avec leur scellé intact.
-          </li>
+          {!NUTRITION_FORCED_OFF && (
+            <li>
+              <strong>Nutrition et compléments</strong> : produits non ouverts, avec leur scellé intact.
+            </li>
+          )}
         </ul>
         <p>
           <strong>Exclusions</strong> : conformément à l&apos;article L221-28 du Code de la consommation, le droit de rétractation ne
-          s&apos;applique pas aux produits descellés qui ne peuvent être renvoyés pour des raisons d&apos;hygiène ou de protection de la santé
-          (produits de nutrition ouverts, par exemple), ni aux produits susceptibles de se détériorer ou de se périmer rapidement.
+          s&apos;applique pas aux produits descellés qui ne peuvent être renvoyés pour des raisons d&apos;hygiène ou de protection de la santé{NUTRITION_FORCED_OFF ? ", " : " (produits de nutrition ouverts, par exemple), "}ni aux produits susceptibles de se détériorer ou de se périmer rapidement.
         </p>
         <p>
           Un article retourné abîmé, sali ou incomplet peut faire l&apos;objet d&apos;une réduction du remboursement, à hauteur de la perte de

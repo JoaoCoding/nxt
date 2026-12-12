@@ -80,7 +80,7 @@ export function registerNotificationHandlers() {
       from: EMAIL_FROM,
       to: customer.email,
       subject: "Bienvenue chez NXT",
-      html: `<p>Bienvenue ${customer.first_name ?? ""}, votre compte NXT est prêt. More than clothes.</p>`,
+      html: `<p>Bienvenue ${customer.first_name ?? ""}, votre compte NXT est prêt. More than sport.</p>`,
     });
   });
 }

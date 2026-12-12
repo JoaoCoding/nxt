@@ -7,6 +7,7 @@ import { ChevronDown, Minus, Plus } from "lucide-react";
 import { addToCartAction, type CartActionState } from "@/modules/cart/actions";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
+import { xpForCents } from "@/lib/loyalty";
 import { cn } from "@/lib/utils";
 import { LEGAL } from "@/lib/legal";
 import { parseAmount, type ParsedAmount } from "@/lib/variant-savings";
@@ -123,6 +124,12 @@ export function AddToCartForm({ product, shippingNote }: { product: ProductDetai
             <span className="text-4xl font-extrabold tracking-tight md:text-[2.75rem]">{formatMoney(price)}</span>
             {onSale && <span className="text-lg text-muted line-through">{formatMoney(compareAt!)}</span>}
           </div>
+        )}
+        {!isUnpriced && (
+          <p className="mt-2 inline-flex items-center gap-2 text-xs font-semibold">
+            <span className="rounded-full bg-accent px-2.5 py-1 text-ink">+{xpForCents(price)} XP</span>
+            <span className="text-muted">gagnés avec cet article</span>
+          </p>
         )}
         {!isUnpriced && (
           <p className="mt-1 text-xs text-muted">

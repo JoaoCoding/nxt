@@ -27,7 +27,7 @@ export function OrderConfirmationEmail({
           ))}
           <Hr />
           <Text style={{ fontWeight: 700 }}>Total : {totalFormatted}</Text>
-          <Text style={{ color: "#6b6b6f", fontSize: "12px", marginTop: "24px" }}>NXT — More than clothes.</Text>
+          <Text style={{ color: "#6b6b6f", fontSize: "12px", marginTop: "24px" }}>NXT — More than sport.</Text>
         </Container>
       </Body>
     </Html>

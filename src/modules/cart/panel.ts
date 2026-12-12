@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { DISCOUNT_COOKIE } from "@/lib/constants";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getProductCardImages, getShippingSettings } from "@/modules/content/settings";
+import { xpForCents } from "@/lib/loyalty";
 import { computeCartTotals } from "./pricing";
 import { getCartLines, type CartLineDisplay } from "./queries";
 import { getCurrentCart } from "./service";
@@ -28,6 +29,8 @@ export type CartPanelData = {
   itemCount: number;
   subtotalCents: number;
   discountCents: number;
+  /** XP de fidélité que cette commande rapportera. */
+  xpEarned: number;
   totalCents: number;
   discountCode: string | null;
   discountError: string | null;
@@ -104,6 +107,7 @@ export async function getCartPanelAction(): Promise<CartPanelData> {
     itemCount: lines.reduce((sum, l) => sum + l.quantity, 0),
     subtotalCents: totals.subtotalCents,
     discountCents: totals.discountCents,
+    xpEarned: xpForCents(totals.subtotalCents - totals.discountCents),
     totalCents: totals.totalCents,
     discountCode: totals.discountCode,
     discountError: totals.discountError,

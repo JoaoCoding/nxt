@@ -13,7 +13,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME} — More than clothes.`, template: `%s | ${SITE_NAME}` },
+  title: { default: `${SITE_NAME} — More than sport.`, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   icons: { icon: "/favicon.ico" },

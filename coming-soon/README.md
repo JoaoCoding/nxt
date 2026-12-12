@@ -24,11 +24,18 @@ Ouvre `index.html` directement dans ton navigateur (double-clic dessus) pour voi
 **Alternative — chez ton hébergeur actuel**
 Si tu as déjà un hébergement web (OVH, o2switch, etc.), envoie tous les fichiers de ce dossier par FTP à la racine de ton domaine.
 
-## Vérifie l'offre avant de publier
+## Vérifie avant de publier
 
-La page propose « -10% sur ta première commande, réservé aux 200 premiers inscrits » — c'est un exemple pour donner une vraie raison de s'inscrire (une page sans offre convertit nettement moins). Si tu ne veux pas de cette réduction, ou si tu veux un autre chiffre :
-- Ouvre `index.html`, cherche `-10%` (deux occurrences : le bandeau sous le titre, et le bloc « -10% offert ») et ajuste ou supprime.
-- Si tu retires l'offre, adapte aussi la phrase juste en dessous du formulaire.
+**Les dates (un seul endroit).** Tout se règle dans le bloc `RÉGLAGES` en haut du `<script>` de `index.html` :
+- `LAUNCH` : l'ouverture du drop, prévue le **1er décembre 2026 à minuit, heure de Paris** (hypothèse à confirmer). Elle pilote le compte à rebours.
+- `STAGES` : le calendrier de dévoilement, **automatique** (aucune republication nécessaire). À chaque date, une étape se déverrouille et la photo devient nette : 10.11 (Archive 001, et la photo du haut de page se révèle), 17.11 (nutrition), 24.11 (l'heure exacte), 01.12 (ouverture). **Ces dates sont des propositions de ma part** (J-21, J-14, J-7, J-0) : change-les à ta guise.
+- Les « 01.12 » écrits dans le texte (titre, étapes) sont à changer à la main si la date bouge.
+
+**Cohérence avec ce que tu publies.** Le calendrier promet un dévoilement chaque semaine : prévois des posts ou emails qui accompagnent chaque étape, sinon l'effet retombe. L'étape « l'heure exacte » affiche 00h00 : à vérifier si tu ouvres à une autre heure.
+
+**L'offre « -10 % ».** La page promet « -10 % sur ta première commande » (accroche, liste de bénéfices, message de confirmation : cherche « 10 » dans `index.html`). C'est le même pourcentage que la newsletter du site, mais cette page statique n'envoie pas de code : il faut envoyer le code aux inscrits au lancement. Si tu ne veux pas de cette promesse, supprime ces mentions.
+
+**Les visuels.** Le fond est `tee-rack.jpg` (T-shirt sous projecteur, flouté tant que l'étape 01 est verrouillée) ; les cartes du calendrier utilisent `preview-clothing.jpg` et `preview-nutrition.jpg`. Remplace ces fichiers (même nom) pour changer les images. Pour que l'aperçu sur WhatsApp ou Instagram fonctionne, remplace `og:image` par l'adresse complète de l'image une fois la page en ligne.
 
 ## Récupérer les emails (« M'avertir »)
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createServiceClient } from "@/lib/supabase/server";
-import { getProductCardImages } from "@/modules/content/settings";
+import { getNutritionEnabled, getProductCardImages } from "@/modules/content/settings";
 import type { CategoryKind } from "@/types/database";
 import type {
   CategorySummary,
@@ -65,7 +65,11 @@ const normalizeSearch = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, ""
  * filtre donc en mémoire plutôt que de dépendre du full-text Postgres, qui ne
  * gère pas les préfixes.
  */
-async function searchProductIds(db: ReturnType<typeof createServiceClient>, q: string): Promise<string[]> {
+async function searchProductIds(
+  db: ReturnType<typeof createServiceClient>,
+  q: string,
+  nutritionEnabled: boolean
+): Promise<string[]> {
   const tokens = normalizeSearch(q).split(/\s+/).filter(Boolean).slice(0, 6);
   if (tokens.length === 0) return [];
 
@@ -84,6 +88,7 @@ async function searchProductIds(db: ReturnType<typeof createServiceClient>, q: s
   }[];
 
   return rows
+    .filter((row) => nutritionEnabled || row.kind !== "nutrition")
     .filter((row) => {
       const category = Array.isArray(row.categories) ? row.categories[0] : row.categories;
       const kindLabel = row.kind === "nutrition" ? "nutrition complement" : "vetement clothing";
@@ -104,6 +109,8 @@ export async function listProducts(opts: {
   sort?: "newest" | "price_asc" | "price_desc";
 } = {}): Promise<{ products: ProductCard[]; total: number }> {
   const db = createServiceClient();
+  const nutritionEnabled = await getNutritionEnabled();
+  if (!nutritionEnabled && opts.kind === "nutrition") return { products: [], total: 0 };
   const limit = opts.limit ?? 24;
   const offset = opts.offset ?? 0;
 
@@ -135,11 +142,12 @@ export async function listProducts(opts: {
   let query = db.from("products").select(PRODUCT_CARD_SELECT, { count: "exact" }).eq("status", "active");
 
   if (opts.kind) query = query.eq("kind", opts.kind);
+  else if (!nutritionEnabled) query = query.neq("kind", "nutrition");
   if (categoryIds) query = query.in("category_id", categoryIds);
   if (productIdsInCollection) query = query.in("id", productIdsInCollection);
   if (opts.featuredOnly) query = query.eq("is_featured", true);
   if (opts.search) {
-    const ids = await searchProductIds(db, opts.search);
+    const ids = await searchProductIds(db, opts.search, nutritionEnabled);
     if (ids.length === 0) return { products: [], total: 0 };
     query = query.in("id", ids);
   }
@@ -186,6 +194,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
   } | null;
 
   if (!product) return null;
+  if (product.kind === "nutrition" && !(await getNutritionEnabled())) return null;
 
   const [{ data: options }, { data: variants }, { data: variantOptions }, { data: images }, { data: seo }] =
     await Promise.all([
@@ -288,6 +297,10 @@ export async function listCategories(kind?: CategoryKind): Promise<CategorySumma
     .eq("is_visible", true)
     .order("position");
   if (kind) query = query.eq("kind", kind);
+  if (!(await getNutritionEnabled())) {
+    if (kind === "nutrition") return [];
+    query = query.neq("kind", "nutrition");
+  }
   const { data } = await query;
   return (data ?? []).map((c) => ({
     id: c.id,
@@ -409,9 +422,11 @@ export async function getCrossSell(productId: string, kind: CategoryKind, limit 
   }[];
 
   const cardImages = await getProductCardImages();
+  const nutritionEnabled = await getNutritionEnabled();
 
   const items: CrossSellItem[] = [];
   for (const row of rows) {
+    if (!nutritionEnabled && row.kind === "nutrition") continue;
     const variant = (row.product_variants ?? [])
       .filter((v) => v.is_active && v.available_stock > 0 && v.price_cents > 0)
       .sort((a, b) => a.position - b.position)[0];

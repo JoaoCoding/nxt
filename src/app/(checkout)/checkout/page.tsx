@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { CheckoutLineControls } from "@/components/store/checkout-line-controls";
 import { CheckoutForm } from "@/components/store/checkout-form";
 import { CheckoutSecurityNote } from "@/components/store/checkout-chrome";
 import { DiscountForm } from "@/components/store/discount-form";
@@ -53,7 +54,7 @@ export default async function CheckoutPage() {
           <h1 className="mb-6 nxt-display text-2xl md:text-3xl">Votre commande</h1>
           <div className="flex flex-col gap-6">
             {lines.map((line) => (
-              <div key={line.itemId} className="flex items-center gap-5">
+              <div key={line.itemId} className="flex items-start gap-5">
                 <div className="relative h-28 w-24 shrink-0">
                   <div className="h-full w-full overflow-hidden rounded-xl bg-bone">
                     {line.imageUrl && <Image src={line.imageUrl} alt={line.productName} fill sizes="96px" className="object-cover" />}
@@ -63,11 +64,9 @@ export default async function CheckoutPage() {
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-base font-semibold">
-                    {line.productName}
-                    {line.quantity > 1 && <span className="text-muted"> × {line.quantity}</span>}
-                  </p>
+                  <p className="truncate text-base font-semibold">{line.productName}</p>
                   {line.variantTitle && <p className="mt-0.5 text-sm text-muted">{line.variantTitle}</p>}
+                  <CheckoutLineControls itemId={line.itemId} quantity={line.quantity} availableStock={line.availableStock} />
                 </div>
                 <span className="shrink-0 text-base font-bold">{formatMoney(line.priceCents * line.quantity)}</span>
               </div>

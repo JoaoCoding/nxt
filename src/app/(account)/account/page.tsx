@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createServiceClient, createSessionClient } from "@/lib/supabase/server";
 import { formatMoney } from "@/lib/money";
 import { getOrdersForCustomer } from "@/modules/orders/queries";
+import { getLoyaltySummary } from "@/modules/loyalty/service";
 
 export default async function AccountDashboardPage() {
   const session = await createSessionClient();
@@ -12,6 +13,7 @@ export default async function AccountDashboardPage() {
   const db = createServiceClient();
   const { data: customer } = await db.from("customers").select("first_name, last_name, email").eq("id", user!.id).maybeSingle();
   const orders = await getOrdersForCustomer(user!.id);
+  const { xp, tier } = await getLoyaltySummary(user!.id);
 
   return (
     <div>
@@ -20,7 +22,12 @@ export default async function AccountDashboardPage() {
       </h1>
       <p className="mt-1 text-sm text-muted">{customer?.email}</p>
 
-      <div className="mt-8 border border-line p-6">
+      <Link href="/account/loyalty" className="mt-8 flex items-center justify-between border border-line p-6 hover:border-ink">
+        <span className="nxt-display text-lg">Palier {tier.name}</span>
+        <span className="nxt-display text-2xl">{xp} XP</span>
+      </Link>
+
+      <div className="mt-6 border border-line p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="nxt-display text-lg">Commandes récentes</h2>
           <Link href="/account/orders" className="text-xs font-semibold uppercase underline">

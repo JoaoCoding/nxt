@@ -15,11 +15,13 @@ export function HeaderClient({
   cartCount,
   clothingCategories,
   nutritionCategories,
+  showNutrition = true,
   secondaryLinks,
 }: {
   cartCount: number;
   clothingCategories: CategorySummary[];
   nutritionCategories: CategorySummary[];
+  showNutrition?: boolean;
   secondaryLinks: readonly SecondaryLink[];
 }) {
   const [open, setOpen] = useState(false);
@@ -134,7 +136,7 @@ export function HeaderClient({
                         exit={{ height: 0, opacity: 0 }}
                         className="overflow-hidden"
                       >
-                        <div className="grid grid-cols-2 gap-6 pb-6">
+                        <div className={cn("grid gap-6 pb-6", showNutrition ? "grid-cols-2" : "grid-cols-1")}>
                           <div>
                             <Link href="/shop/clothing" onClick={() => setOpen(false)} className="text-xs font-semibold uppercase tracking-wide text-muted">
                               Vêtements
@@ -149,6 +151,7 @@ export function HeaderClient({
                               ))}
                             </ul>
                           </div>
+                          {showNutrition && (
                           <div>
                             <Link href="/shop/nutrition" onClick={() => setOpen(false)} className="text-xs font-semibold uppercase tracking-wide text-muted">
                               Nutrition
@@ -163,6 +166,7 @@ export function HeaderClient({
                               ))}
                             </ul>
                           </div>
+                          )}
                         </div>
                       </motion.div>
                     )}
