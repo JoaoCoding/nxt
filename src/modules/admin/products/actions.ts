@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/rbac";
+import { z } from "zod";
 import { productInput } from "@/lib/validation/schemas";
 import { notifyRestockSubscribers } from "@/modules/restock/service";
 import type { ProductStatus } from "@/types/database";
@@ -250,6 +251,76 @@ export async function updateVariantAction(formData: FormData) {
 
   revalidatePath(`/admin/products/${productId}`);
   revalidatePath("/", "layout");
+}
+
+const variantRowSchema = z.object({
+  id: z.string().uuid(),
+  sku: z.string().trim().min(1, "SKU obligatoire").max(80),
+  price: z.number().min(0).max(100_000),
+  compareAtPrice: z.number().min(0).max(100_000).nullable(),
+  availableStock: z.number().int().min(0).max(1_000_000),
+  isActive: z.boolean(),
+  allowPreorder: z.boolean(),
+});
+
+export type VariantRowInput = z.infer<typeof variantRowSchema>;
+export type BulkVariantsResult = { error: string | null; updated: number };
+
+/**
+ * Enregistre en une fois toutes les variantes modifiées d'un produit (édition
+ * en tableau). Chaque ligne est validée côté serveur et doit appartenir au
+ * produit : on ne fait jamais confiance aux identifiants envoyés par le client.
+ */
+export async function updateVariantsAction(productId: string, rows: VariantRowInput[]): Promise<BulkVariantsResult> {
+  await requirePermission("products:write");
+
+  const parsed = z.array(variantRowSchema).max(200).safeParse(rows);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Valeurs invalides.", updated: 0 };
+  }
+  if (parsed.data.length === 0) return { error: null, updated: 0 };
+
+  const db = createServiceClient();
+  const { data: existing } = await db
+    .from("product_variants")
+    .select("id, available_stock")
+    .eq("product_id", productId)
+    .in("id", parsed.data.map((r) => r.id));
+  const known = new Map((existing ?? []).map((v) => [v.id, v.available_stock]));
+
+  let updated = 0;
+  for (const row of parsed.data) {
+    if (!known.has(row.id)) continue;
+    const compare = row.compareAtPrice != null && row.compareAtPrice > 0 ? Math.round(row.compareAtPrice * 100) : null;
+    const { error } = await db
+      .from("product_variants")
+      .update({
+        sku: row.sku,
+        price_cents: Math.round(row.price * 100),
+        compare_at_price_cents: compare,
+        available_stock: row.availableStock,
+        is_active: row.isActive,
+        allow_preorder: row.allowPreorder,
+      })
+      .eq("id", row.id);
+    if (error) {
+      revalidatePath(`/admin/products/${productId}`);
+      return {
+        error: error.code === "23505" ? `Le SKU « ${row.sku} » est déjà utilisé.` : `Échec sur « ${row.sku} » : ${error.message}`,
+        updated,
+      };
+    }
+    updated++;
+
+    // Rupture → de nouveau en stock : prévient les inscrits « préviens-moi ».
+    if ((known.get(row.id) ?? 0) <= 0 && row.availableStock > 0) {
+      await notifyRestockSubscribers(row.id);
+    }
+  }
+
+  revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/", "layout");
+  return { error: null, updated };
 }
 
 export async function deleteVariantAction(formData: FormData) {

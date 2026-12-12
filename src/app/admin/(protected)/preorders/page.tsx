@@ -30,7 +30,7 @@ export default async function AdminPreordersPage() {
           const product = Array.isArray(p.products) ? p.products[0] : p.products;
           const pct = Math.min(100, Math.round((p.reserved_units / p.goal_units) * 100));
           return (
-            <div key={p.id} className="border border-line bg-paper p-6">
+            <div key={p.id} className="admin-card p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="nxt-display text-lg">{p.name}</p>

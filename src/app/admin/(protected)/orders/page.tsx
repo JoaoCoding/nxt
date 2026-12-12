@@ -1,22 +1,11 @@
 import Link from "next/link";
 import { AdminPageHeader } from "@/components/admin/page-header";
-import { Badge } from "@/components/ui/badge";
+import { OrderStatusBadge } from "@/components/admin/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { formatMoney } from "@/lib/money";
 import { requirePermission } from "@/lib/auth/rbac";
 import { listAdminOrders } from "@/modules/admin/orders/queries";
-
-const STATUS_VARIANT: Record<string, "outline" | "success" | "danger" | "subtle"> = {
-  pending: "outline",
-  paid: "success",
-  processing: "outline",
-  shipped: "outline",
-  delivered: "success",
-  cancelled: "danger",
-  refunded: "danger",
-  partially_refunded: "danger",
-};
 
 export default async function AdminOrdersPage({
   searchParams,
@@ -35,7 +24,7 @@ export default async function AdminOrdersPage({
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Link
           href="/admin/orders?fulfillment=unfulfilled"
-          className={`border px-4 py-2 text-sm font-semibold ${toShip ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink"}`}
+          className={`rounded-full border px-4 py-2 text-sm font-semibold ${toShip ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink"}`}
         >
           À expédier
         </Link>
@@ -48,7 +37,7 @@ export default async function AdminOrdersPage({
 
       <form method="get" className="mb-6 flex flex-wrap gap-3">
         <Input name="q" placeholder="N° commande ou email…" defaultValue={params.q} className="max-w-xs" />
-        <Select name="status" defaultValue={toShip ? "" : (params.status ?? "")}>
+        <Select name="status" className="sm:w-56" defaultValue={toShip ? "" : (params.status ?? "")}>
           <option value="">Tous les statuts</option>
           <option value="pending">En attente</option>
           <option value="paid">Payée</option>
@@ -63,7 +52,7 @@ export default async function AdminOrdersPage({
         </Button>
       </form>
 
-      <div className="overflow-x-auto border border-line bg-paper">
+      <div className="overflow-x-auto admin-card">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
@@ -84,7 +73,7 @@ export default async function AdminOrdersPage({
                 </td>
                 <td className="px-2 py-3 text-muted">{order.email}</td>
                 <td className="px-2 py-3">
-                  <Badge variant={STATUS_VARIANT[order.status] ?? "subtle"}>{order.status}</Badge>
+                  <OrderStatusBadge status={order.status} />
                 </td>
                 <td className="px-2 py-3 text-muted">{new Date(order.created_at).toLocaleDateString("fr-FR")}</td>
                 <td className="px-2 py-3 text-right font-semibold">{formatMoney(order.total_cents)}</td>

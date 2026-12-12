@@ -70,7 +70,7 @@ export default async function AdminPromotionsPage({
             <Link
               key={tab.label}
               href={href}
-              className={`border px-4 py-2 text-sm font-semibold ${active ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink"}`}
+              className={`rounded-full border px-4 py-2 text-sm font-semibold ${active ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink"}`}
             >
               {tab.label}
             </Link>
@@ -78,7 +78,7 @@ export default async function AdminPromotionsPage({
         })}
       </div>
 
-      <div className="overflow-x-auto border border-line bg-paper">
+      <div className="overflow-x-auto admin-card">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">

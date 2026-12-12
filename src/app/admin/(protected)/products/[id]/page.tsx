@@ -1,11 +1,17 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { AdminPageHeader } from "@/components/admin/page-header";
+import Link from "next/link";
+import { ArrowLeft, ChevronDown, ChevronUp, ExternalLink, Images, Layers, ListTree, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { AutoSubmitSelect } from "@/components/admin/auto-submit-select";
+import { ConfirmButton } from "@/components/admin/confirm-button";
+import { ImageUploader } from "@/components/admin/image-uploader";
 import { ProductForm } from "@/components/admin/product-form";
+import { SectionCard } from "@/components/admin/section-card";
+import { VariantsTable } from "@/components/admin/variants-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ImageUploader } from "@/components/admin/image-uploader";
 import { requirePermission } from "@/lib/auth/rbac";
+import { cn } from "@/lib/utils";
 import { getAdminProductById } from "@/modules/admin/products/queries";
 import { getProductCardImages } from "@/modules/content/settings";
 import {
@@ -18,12 +24,21 @@ import {
   moveProductOptionAction,
   moveVariantAction,
   updateProductAction,
-  updateVariantAction,
+  updateVariantsAction,
   addProductImageAction,
   setProductImageVariantAction,
   setProductCardImageAction,
   removeProductCardImageAction,
 } from "@/modules/admin/products/actions";
+
+const STATUS_PILL: Record<string, { label: string; className: string }> = {
+  draft: { label: "Brouillon", className: "bg-neutral-200 text-neutral-700" },
+  active: { label: "Actif", className: "bg-emerald-100 text-emerald-800" },
+  archived: { label: "Archivé", className: "bg-amber-100 text-amber-800" },
+};
+
+const ICON_BTN =
+  "flex h-7 w-7 items-center justify-center rounded-lg text-muted transition-colors hover:bg-bone hover:text-ink disabled:pointer-events-none disabled:opacity-25";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission("products:write");
@@ -34,13 +49,55 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
 
   const { product, options, variants, images, categories } = data;
   const boundUpdate = updateProductAction.bind(null, id);
+  const status = STATUS_PILL[product.status] ?? STATUS_PILL.draft;
 
   return (
-    <div>
-      <AdminPageHeader title={product.name} description={`/products/${product.slug}`} />
+    <div className="mx-auto max-w-7xl">
+      {/* En-tête */}
+      <div className="animate-fade-up mb-2">
+        <Link href="/admin/products" className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink">
+          <ArrowLeft size={14} /> Produits
+        </Link>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="admin-num text-3xl font-extrabold md:text-4xl">{product.name}</h1>
+              <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold", status.className)}>{status.label}</span>
+            </div>
+            <p className="mt-1 text-sm text-muted">
+              /products/{product.slug} · {variants.length} variante{variants.length > 1 ? "s" : ""} · {images.length} image{images.length > 1 ? "s" : ""}
+            </p>
+          </div>
+          <Link
+            href={`/products/${product.slug}`}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold shadow-sm ring-1 ring-black/[0.08] transition-colors hover:bg-ink hover:text-paper"
+          >
+            Voir en boutique <ExternalLink size={13} />
+          </Link>
+        </div>
+      </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-        <div className="flex flex-col gap-8">
+      {/* Navigation par ancres, collée en haut pendant le défilement */}
+      <nav className="sticky top-14 z-20 -mx-4 mb-6 flex gap-2 overflow-x-auto bg-[#f2f2f0]/85 px-4 py-3 backdrop-blur md:top-0 md:-mx-10 md:px-10">
+        {[
+          ["#infos", "Informations"],
+          ["#options", "Options"],
+          ["#variantes", `Variantes (${variants.length})`],
+          ["#images", "Images"],
+        ].map(([href, label]) => (
+          <a
+            key={href}
+            href={href}
+            className="shrink-0 rounded-full bg-white px-4 py-1.5 text-xs font-semibold shadow-sm ring-1 ring-black/[0.06] transition-colors hover:bg-ink hover:text-paper"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-6">
           <ProductForm
             action={boundUpdate}
             categories={categories}
@@ -58,73 +115,65 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           />
 
           {/* OPTIONS */}
-          <section className="border border-line bg-paper p-6">
-            <h2 className="mb-4 nxt-display text-lg">Options</h2>
-            <p className="mb-4 text-xs text-muted">
-              L&apos;ordre des options décide leur ordre d&apos;affichage sur la fiche (ex. Format avant Goût) ;
-              l&apos;ordre des valeurs décide laquelle est présélectionnée — remontez celle que vous voulez voir en
-              premier.
-            </p>
+          <SectionCard
+            id="options"
+            icon={ListTree}
+            title="Options"
+            description="L'ordre des options décide de leur ordre sur la fiche (ex. Format avant Goût). L'ordre des valeurs décide laquelle est présélectionnée : la première."
+          >
             <div className="mb-4 flex flex-col gap-3">
+              {options.length === 0 && (
+                <p className="rounded-2xl bg-bone px-4 py-6 text-center text-sm text-muted">
+                  Aucune option. Ajoute par exemple <strong>Taille</strong> avec S, M, L, XL.
+                </p>
+              )}
               {options.map((option, optionIndex) => (
-                <div key={option.id} className="border border-line p-3 text-sm">
-                  <div className="mb-2 flex items-center justify-between">
-                    <strong>{option.name}</strong>
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-1">
-                        <form action={moveProductOptionAction.bind(null, option.id, "up")}>
-                          <button
-                            type="submit"
-                            disabled={optionIndex === 0}
-                            aria-label={`Monter l'option ${option.name}`}
-                            className="flex h-6 w-6 items-center justify-center text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
-                          >
-                            ↑
-                          </button>
-                        </form>
-                        <form action={moveProductOptionAction.bind(null, option.id, "down")}>
-                          <button
-                            type="submit"
-                            disabled={optionIndex === options.length - 1}
-                            aria-label={`Descendre l'option ${option.name}`}
-                            className="flex h-6 w-6 items-center justify-center text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
-                          >
-                            ↓
-                          </button>
-                        </form>
-                      </div>
+                <div key={option.id} className="rounded-2xl border border-black/[0.07] p-3">
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <strong className="text-sm">{option.name}</strong>
+                      <span className="rounded-full bg-bone px-2 py-0.5 text-[11px] font-semibold text-muted">{option.values.length}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <form action={moveProductOptionAction.bind(null, option.id, "up")}>
+                        <button type="submit" disabled={optionIndex === 0} aria-label={`Monter l'option ${option.name}`} className={ICON_BTN}>
+                          <ChevronUp size={16} />
+                        </button>
+                      </form>
+                      <form action={moveProductOptionAction.bind(null, option.id, "down")}>
+                        <button type="submit" disabled={optionIndex === options.length - 1} aria-label={`Descendre l'option ${option.name}`} className={ICON_BTN}>
+                          <ChevronDown size={16} />
+                        </button>
+                      </form>
                       <form action={deleteProductOptionAction}>
                         <input type="hidden" name="optionId" value={option.id} />
                         <input type="hidden" name="productId" value={id} />
-                        <button type="submit" className="text-xs font-semibold uppercase text-muted hover:text-danger">
-                          Supprimer l&apos;option
-                        </button>
+                        <ConfirmButton
+                          message={`Supprimer l'option « ${option.name} » et ses valeurs ?`}
+                          aria-label={`Supprimer l'option ${option.name}`}
+                          className={cn(ICON_BTN, "hover:bg-red-50 hover:text-danger")}
+                        >
+                          <Trash2 size={15} />
+                        </ConfirmButton>
                       </form>
                     </div>
                   </div>
-                  <ul className="flex flex-col gap-1">
+                  <ul>
                     {option.values.map((value, index) => (
-                      <li key={value.id} className="flex items-center justify-between gap-2 border-t border-line py-1.5 first:border-t-0">
-                        <span>{value.value}</span>
-                        <div className="flex items-center gap-1">
+                      <li key={value.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-sm hover:bg-bone/70">
+                        <span className="flex items-center gap-2">
+                          {value.value}
+                          {index === 0 && <span className="rounded-full bg-accent/30 px-2 py-0.5 text-[10px] font-bold text-ink/70">Présélectionnée</span>}
+                        </span>
+                        <div className="flex items-center gap-0.5">
                           <form action={moveOptionValueAction.bind(null, value.id, "up")}>
-                            <button
-                              type="submit"
-                              disabled={index === 0}
-                              aria-label={`Monter ${value.value}`}
-                              className="flex h-6 w-6 items-center justify-center text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
-                            >
-                              ↑
+                            <button type="submit" disabled={index === 0} aria-label={`Monter ${value.value}`} className={ICON_BTN}>
+                              <ChevronUp size={15} />
                             </button>
                           </form>
                           <form action={moveOptionValueAction.bind(null, value.id, "down")}>
-                            <button
-                              type="submit"
-                              disabled={index === option.values.length - 1}
-                              aria-label={`Descendre ${value.value}`}
-                              className="flex h-6 w-6 items-center justify-center text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
-                            >
-                              ↓
+                            <button type="submit" disabled={index === option.values.length - 1} aria-label={`Descendre ${value.value}`} className={ICON_BTN}>
+                              <ChevronDown size={15} />
                             </button>
                           </form>
                         </div>
@@ -135,186 +184,134 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
               ))}
             </div>
 
-            <form action={addProductOptionAction} className="flex flex-wrap gap-2">
+            <form action={addProductOptionAction} className="flex flex-wrap gap-2 rounded-2xl bg-bone/70 p-3">
               <input type="hidden" name="productId" value={id} />
-              <Input name="name" placeholder="Nom (ex: Taille)" className="w-40" required />
-              <Input name="values" placeholder="Valeurs séparées par des virgules (S,M,L,XL)" className="flex-1" required />
-              <Button type="submit" variant="outline">
-                Ajouter
+              <Input name="name" placeholder="Nom (ex : Taille)" className="sm:w-40" required />
+              <Input name="values" placeholder="Valeurs séparées par des virgules : S, M, L, XL" className="min-w-0 flex-1" required />
+              <Button type="submit" variant="primary">
+                <Plus size={14} /> Ajouter
               </Button>
             </form>
-
-            {options.length > 0 && (
-              <form action={generateVariantsAction} className="mt-4">
-                <input type="hidden" name="productId" value={id} />
-                <Button type="submit" variant="subtle">
-                  Générer les variantes manquantes
-                </Button>
-              </form>
-            )}
-          </section>
-
-          {/* VARIANTS */}
-          <section className="border border-line bg-paper p-6">
-            <h2 className="mb-4 nxt-display text-lg">Variantes ({variants.length})</h2>
-            <p className="mb-4 text-xs text-muted">
-              L&apos;ordre ici décide notamment quelle variante ressort en priorité dans « souvent achetés ensemble ».
-            </p>
-            <div className="flex flex-col gap-3">
-              {variants.map((variant, index) => (
-                <form
-                  key={variant.id}
-                  action={updateVariantAction}
-                  className="grid grid-cols-2 items-end gap-2 border border-line p-3 sm:grid-cols-7"
-                >
-                  <input type="hidden" name="variantId" value={variant.id} />
-                  <input type="hidden" name="productId" value={id} />
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="submit"
-                      formAction={moveVariantAction.bind(null, variant.id, "up")}
-                      disabled={index === 0}
-                      aria-label={`Monter ${variant.title ?? "la variante"}`}
-                      className="flex h-7 w-7 items-center justify-center border border-line text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="submit"
-                      formAction={moveVariantAction.bind(null, variant.id, "down")}
-                      disabled={index === variants.length - 1}
-                      aria-label={`Descendre ${variant.title ?? "la variante"}`}
-                      className="flex h-7 w-7 items-center justify-center border border-line text-xs font-semibold text-muted hover:text-ink disabled:opacity-30"
-                    >
-                      ↓
-                    </button>
-                  </div>
-                  <div className="col-span-2 sm:col-span-1">
-                    <label className="text-xs text-muted">{variant.title ?? "Variante"}</label>
-                    <Input name="sku" defaultValue={variant.sku} placeholder="SKU" />
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted">Prix (€)</label>
-                    <Input name="price" type="number" step="0.01" defaultValue={(variant.price_cents / 100).toFixed(2)} />
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted">Prix barré (€)</label>
-                    <Input
-                      name="compareAtPrice"
-                      type="number"
-                      step="0.01"
-                      defaultValue={variant.compare_at_price_cents ? (variant.compare_at_price_cents / 100).toFixed(2) : ""}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted">Stock</label>
-                    <Input name="availableStock" type="number" defaultValue={variant.available_stock} />
-                  </div>
-                  <div className="flex flex-col gap-1 text-xs">
-                    <label className="flex items-center gap-1">
-                      <input type="checkbox" name="isActive" defaultChecked={variant.is_active} className="accent-ink" /> Actif
-                    </label>
-                    <label className="flex items-center gap-1">
-                      <input type="checkbox" name="allowPreorder" defaultChecked={variant.allow_preorder} className="accent-ink" /> Précommande
-                    </label>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button type="submit" size="sm">
-                      Enregistrer
-                    </Button>
-                    <button
-                      type="submit"
-                      formAction={deleteVariantAction}
-                      className="text-xs font-semibold uppercase text-muted hover:text-danger"
-                    >
-                      Suppr.
-                    </button>
-                  </div>
-                </form>
-              ))}
-              {variants.length === 0 && <p className="text-sm text-muted">Aucune variante. Ajoutez des options puis générez les variantes.</p>}
-            </div>
-          </section>
+          </SectionCard>
         </div>
 
-        {/* IMAGES */}
-        <aside className="border border-line bg-paper p-6">
-          <h2 className="mb-4 nxt-display text-lg">Images</h2>
-          <p className="mb-4 text-xs text-muted">
-            Une image « commune » apparaît pour toutes les variantes ; associée à une variante précise, elle ne
-            s&apos;affiche que quand le client la sélectionne (ex. une photo par parfum).
-          </p>
-          <div className="mb-4 flex flex-col gap-3">
-            {images.map((image) => (
-              <div key={image.id} className="flex gap-3 border border-line p-2">
-                <div className="group relative h-16 w-16 shrink-0 overflow-hidden bg-bone">
-                  <Image src={image.url} alt={image.alt} fill className="object-cover" />
-                  <form action={deleteProductImageAction} className="absolute right-0.5 top-0.5">
-                    <input type="hidden" name="imageId" value={image.id} />
-                    <input type="hidden" name="productId" value={id} />
-                    <button type="submit" className="bg-ink/80 px-1 text-[10px] text-paper opacity-0 group-hover:opacity-100">
-                      ✕
-                    </button>
-                  </form>
+        {/* IMAGES — colonne latérale qui suit le défilement */}
+        <aside className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:self-start lg:overflow-y-auto lg:pb-1">
+          <SectionCard
+            id="images"
+            icon={Images}
+            title={`Images (${images.length})`}
+            description="« Commune » = visible pour toutes les variantes. Associée à une variante, elle ne s'affiche que quand le client la sélectionne (ex. une photo par parfum). La première est l'image principale."
+          >
+            {images.length > 0 && (
+              <div className="mb-4 grid grid-cols-2 gap-3">
+                {images.map((image, i) => (
+                  <div key={image.id} className="rounded-2xl border border-black/[0.07] p-2">
+                    <div className="relative aspect-square overflow-hidden rounded-xl bg-bone">
+                      <Image src={image.url} alt={image.alt} fill sizes="160px" className="object-cover" />
+                      {i === 0 && (
+                        <span className="absolute left-1.5 top-1.5 rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-paper">Principale</span>
+                      )}
+                      <form action={deleteProductImageAction} className="absolute right-1.5 top-1.5">
+                        <input type="hidden" name="imageId" value={image.id} />
+                        <input type="hidden" name="productId" value={id} />
+                        <ConfirmButton
+                          message="Supprimer cette image ?"
+                          aria-label="Supprimer l'image"
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-ink shadow transition-colors hover:bg-danger hover:text-white"
+                        >
+                          <X size={14} />
+                        </ConfirmButton>
+                      </form>
+                    </div>
+                    <form action={setProductImageVariantAction} className="mt-2">
+                      <input type="hidden" name="imageId" value={image.id} />
+                      <input type="hidden" name="productId" value={id} />
+                      <AutoSubmitSelect name="variantId" defaultValue={image.variant_id ?? ""} aria-label="Variante associée">
+                        <option value="">Commune</option>
+                        {variants.map((variant) => (
+                          <option key={variant.id} value={variant.id}>
+                            {variant.title ?? variant.sku}
+                          </option>
+                        ))}
+                      </AutoSubmitSelect>
+                    </form>
+                  </div>
+                ))}
+              </div>
+            )}
+            <ImageUploader
+              folder={`products/${id}`}
+              hiddenFields={{ productId: id }}
+              onUploaded={addProductImageAction}
+              label="Ajouter des images"
+              multiple
+            />
+          </SectionCard>
+
+          {/* VIGNETTE BOUTIQUE */}
+          <SectionCard
+            title="Vignette boutique"
+            description="Image réservée aux grilles (boutique, accueil, « tu aimeras aussi »). Elle remplace la première photo uniquement sur ces vignettes — jamais sur la fiche produit."
+          >
+            {cardImageUrl && (
+              <div className="mb-4 flex items-center gap-3">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-bone">
+                  <Image src={cardImageUrl} alt="" fill sizes="80px" className="object-cover" />
                 </div>
-                <form action={setProductImageVariantAction} className="flex flex-1 items-center gap-2">
-                  <input type="hidden" name="imageId" value={image.id} />
+                <form action={removeProductCardImageAction}>
                   <input type="hidden" name="productId" value={id} />
-                  <select
-                    name="variantId"
-                    defaultValue={image.variant_id ?? ""}
-                    className="nxt-focus w-full border border-line bg-paper px-2 py-1.5 text-xs"
+                  <ConfirmButton
+                    message="Retirer la vignette et revenir à la première photo de la fiche ?"
+                    className="text-xs font-semibold text-muted underline underline-offset-4 hover:text-danger"
                   >
-                    <option value="">Commune à toutes les variantes</option>
-                    {variants.map((variant) => (
-                      <option key={variant.id} value={variant.id}>
-                        {variant.title ?? variant.sku}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="submit" className="shrink-0 text-xs font-semibold uppercase text-muted hover:text-ink">
-                    OK
-                  </button>
+                    Retirer la vignette
+                  </ConfirmButton>
                 </form>
               </div>
-            ))}
-          </div>
-          <ImageUploader
-            folder={`products/${id}`}
-            hiddenFields={{ productId: id }}
-            onUploaded={addProductImageAction}
-            label="Ajouter l'image"
-          />
+            )}
+            <ImageUploader
+              folder={`products/${id}`}
+              hiddenFields={{ productId: id }}
+              onUploaded={setProductCardImageAction}
+              label={cardImageUrl ? "Remplacer la vignette" : "Définir une vignette"}
+            />
+          </SectionCard>
         </aside>
       </div>
 
-      {/* VIGNETTE BOUTIQUE */}
-      <section className="mt-8 border border-line bg-paper p-6">
-        <h2 className="mb-1 nxt-display text-lg">Vignette boutique</h2>
-        <p className="mb-4 text-xs text-muted">
-          Une image réservée aux grilles (boutique, accueil, « tu aimeras aussi »…). Elle remplace la première photo
-          de la fiche produit uniquement sur ces vignettes — la fiche produit elle-même ne l&apos;affiche jamais.
-        </p>
-        {cardImageUrl && (
-          <div className="mb-4 flex items-center gap-3">
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden bg-bone">
-              <Image src={cardImageUrl} alt="" fill className="object-cover" />
-            </div>
-            <form action={removeProductCardImageAction}>
+      {/* VARIANTES — pleine largeur : un tableau a besoin de place */}
+      <SectionCard
+        id="variantes"
+        icon={Layers}
+        title={`Variantes (${variants.length})`}
+        description="Modifie plusieurs lignes, puis enregistre tout d'un coup. Coche des lignes pour appliquer un prix ou un stock à la sélection. L'ordre décide aussi quelle variante ressort dans « souvent achetés ensemble »."
+        className="mt-6"
+        action={
+          options.length > 0 ? (
+            <form action={generateVariantsAction}>
               <input type="hidden" name="productId" value={id} />
-              <button type="submit" className="text-xs font-semibold uppercase text-muted hover:text-danger">
-                Retirer — revenir à la première photo de la fiche
-              </button>
+              <Button type="submit" variant="subtle" size="sm">
+                <Sparkles size={13} /> Générer les manquantes
+              </Button>
             </form>
-          </div>
+          ) : undefined
+        }
+      >
+        {variants.length === 0 ? (
+          <p className="rounded-2xl bg-bone px-4 py-8 text-center text-sm text-muted">
+            Aucune variante. Ajoute des options, puis clique sur « Générer les manquantes ».
+          </p>
+        ) : (
+          <VariantsTable
+            productId={id}
+            variants={variants}
+            onSave={updateVariantsAction}
+            onDelete={deleteVariantAction}
+            onMove={moveVariantAction}
+          />
         )}
-        <ImageUploader
-          folder={`products/${id}`}
-          hiddenFields={{ productId: id }}
-          onUploaded={setProductCardImageAction}
-          label={cardImageUrl ? "Remplacer la vignette" : "Définir une vignette"}
-        />
-      </section>
+      </SectionCard>
     </div>
   );
 }

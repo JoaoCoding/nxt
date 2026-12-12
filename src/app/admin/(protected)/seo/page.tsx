@@ -20,7 +20,7 @@ export default async function AdminSeoPage() {
       <AdminPageHeader title="SEO" description="Gérez les métadonnées et les redirections sans toucher au code." />
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <section className="border border-line bg-paper p-6">
+        <section className="admin-card p-6">
           <h2 className="mb-4 nxt-display text-lg">Métadonnées produit</h2>
           <form action={upsertSeoMetaAction} className="flex flex-col gap-3">
             <input type="hidden" name="entityType" value="product" />
@@ -71,7 +71,7 @@ export default async function AdminSeoPage() {
           )}
         </section>
 
-        <section className="border border-line bg-paper p-6">
+        <section className="admin-card p-6">
           <h2 className="mb-4 nxt-display text-lg">Redirections</h2>
           <form action={createRedirectAction} className="mb-4 flex flex-wrap gap-2">
             <Input name="fromPath" placeholder="/ancienne-url" required className="flex-1" />
@@ -86,7 +86,7 @@ export default async function AdminSeoPage() {
           </form>
           <div className="flex flex-col gap-2">
             {(redirects ?? []).map((r) => (
-              <div key={r.id} className="flex items-center justify-between border border-line px-3 py-2 text-sm">
+              <div key={r.id} className="rounded-xl flex items-center justify-between border border-line px-3 py-2 text-sm">
                 <span>
                   <code className="text-danger">{r.from_path}</code> → <code className="text-success">{r.to_path}</code>{" "}
                   <span className="text-muted">({r.status_code})</span>

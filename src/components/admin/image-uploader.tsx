@@ -1,21 +1,26 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ImagePlus } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { createUploadUrlAction } from "@/modules/admin/uploads/actions";
-import { Button } from "@/components/ui/button";
 import { compressImage, formatBytes } from "@/lib/images/compress";
+import { cn } from "@/lib/utils";
 
 /** Limite du bucket, appliquée au fichier RÉELLEMENT envoyé (après compression). */
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 /** Garde-fou mémoire navigateur, appliqué au fichier d'origine. */
 const MAX_SOURCE_BYTES = 40 * 1024 * 1024;
 
+type Status = { kind: "idle" | "busy" | "error" | "done"; message?: string };
+
 /**
- * Upload d'image en deux temps : on demande une URL signée au serveur, puis le
- * navigateur envoie le fichier directement au bucket. Le fichier ne traverse
- * jamais une Server Action, donc la limite de taille du corps de requête ne
- * s'applique pas.
+ * Zone de dépôt : on glisse une ou plusieurs images (ou on clique) et l'envoi
+ * démarre aussitôt — plus d'étape « choisir puis cliquer ».
+ *
+ * Upload en deux temps : URL signée côté serveur, puis envoi direct du
+ * navigateur vers le bucket (le fichier ne traverse jamais une Server Action,
+ * donc pas de limite de taille de corps de requête).
  *
  * `onUploaded` reçoit un FormData contenant `imageUrl` + les champs de
  * `hiddenFields` : c'est l'action serveur qui enregistre l'URL obtenue.
@@ -24,8 +29,9 @@ export function ImageUploader({
   folder,
   hiddenFields,
   onUploaded,
-  label = "Uploader une image",
+  label = "Ajouter des images",
   maxSide = 1800,
+  multiple = false,
 }: {
   folder: string;
   hiddenFields: Record<string, string>;
@@ -33,68 +39,92 @@ export function ImageUploader({
   label?: string;
   /** Côté le plus long conservé ; au-delà l'image est redimensionnée. */
   maxSide?: number;
+  multiple?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [status, setStatus] = useState<{ kind: "idle" | "busy" | "error" | "done"; message?: string }>({ kind: "idle" });
+  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [dragging, setDragging] = useState(false);
 
-  async function handleUpload() {
-    const file = inputRef.current?.files?.[0];
-    if (!file) return setStatus({ kind: "error", message: "Choisissez un fichier." });
-    if (!file.type.startsWith("image/")) return setStatus({ kind: "error", message: "Le fichier doit être une image." });
-    if (file.size > MAX_SOURCE_BYTES) {
-      return setStatus({ kind: "error", message: `Fichier trop lourd (${formatBytes(file.size)}, 40 Mo maximum).` });
-    }
+  async function uploadOne(file: File): Promise<string | null> {
+    if (!file.type.startsWith("image/")) return `${file.name} : ce n'est pas une image.`;
+    if (file.size > MAX_SOURCE_BYTES) return `${file.name} : trop lourd (${formatBytes(file.size)}, 40 Mo maximum).`;
 
-    setStatus({ kind: "busy", message: "Optimisation de l'image…" });
-    const { file: upload, originalBytes, finalBytes, compressed } = await compressImage(file, maxSide);
-
+    const { file: upload } = await compressImage(file, maxSide);
     // La limite du bucket porte sur ce qui part réellement : une photo brute de
     // 12 Mo qui retombe à 200 Ko doit passer.
-    if (upload.size > MAX_UPLOAD_BYTES) {
-      return setStatus({ kind: "error", message: `Image encore trop lourde après compression (${formatBytes(upload.size)}).` });
-    }
+    if (upload.size > MAX_UPLOAD_BYTES) return `${file.name} : encore trop lourd après compression (${formatBytes(upload.size)}).`;
 
-    setStatus({ kind: "busy", message: "Envoi en cours…" });
     const signed = await createUploadUrlAction(folder, upload.name);
-    if (!signed) return setStatus({ kind: "error", message: "Impossible de préparer l'upload." });
+    if (!signed) return `${file.name} : impossible de préparer l'envoi.`;
 
     const supabase = createBrowserSupabaseClient();
     const { error } = await supabase.storage.from("products").uploadToSignedUrl(signed.path, signed.token, upload, {
       contentType: upload.type,
     });
-    if (error) return setStatus({ kind: "error", message: `Envoi échoué : ${error.message}` });
+    if (error) return `${file.name} : envoi échoué (${error.message}).`;
 
     const formData = new FormData();
     formData.set("imageUrl", signed.publicUrl);
     for (const [key, value] of Object.entries(hiddenFields)) formData.set(key, value);
-
     await onUploaded(formData);
-    if (inputRef.current) inputRef.current.value = "";
-    setStatus({
-      kind: "done",
-      message: compressed
-        ? `Image mise à jour — ${formatBytes(originalBytes)} compressée en ${formatBytes(finalBytes)}.`
-        : "Image mise à jour.",
-    });
+    return null;
   }
 
+  async function handleFiles(list: FileList | File[]) {
+    const files = Array.from(list);
+    if (files.length === 0) return;
+    const queue = multiple ? files : files.slice(0, 1);
+    const errors: string[] = [];
+
+    for (let i = 0; i < queue.length; i++) {
+      setStatus({ kind: "busy", message: `Envoi ${i + 1}/${queue.length}…` });
+      const err = await uploadOne(queue[i]);
+      if (err) errors.push(err);
+    }
+    if (inputRef.current) inputRef.current.value = "";
+
+    if (errors.length > 0) setStatus({ kind: "error", message: errors.join(" ") });
+    else setStatus({ kind: "done", message: queue.length > 1 ? `${queue.length} images ajoutées.` : "Image enregistrée." });
+  }
+
+  const busy = status.kind === "busy";
+
   return (
-    <div className="flex flex-col gap-2">
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        onChange={() => setStatus({ kind: "idle" })}
-        className="nxt-focus w-full rounded-lg border border-line bg-paper px-3 py-2 text-xs text-ink file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-3 file:py-1 file:text-[11px] file:font-semibold file:text-paper"
-      />
-      <Button type="button" size="sm" variant="subtle" onClick={handleUpload} disabled={status.kind === "busy"}>
-        {status.kind === "busy" ? "Envoi…" : label}
-      </Button>
-      {status.kind === "idle" && (
-        <p className="text-[11px] text-muted">Redimensionnée et convertie en WebP automatiquement.</p>
-      )}
-      {status.message && (
-        <p className={status.kind === "error" ? "text-xs text-danger" : "text-xs text-muted"}>{status.message}</p>
+    <div>
+      <label
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          if (!busy) void handleFiles(e.dataTransfer.files);
+        }}
+        className={cn(
+          "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors",
+          dragging ? "border-ink bg-accent/10" : "border-black/15 hover:border-ink/50 hover:bg-bone/60",
+          busy && "pointer-events-none opacity-60"
+        )}
+      >
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-bone">
+          <ImagePlus size={18} />
+        </span>
+        <span className="text-sm font-semibold">{busy ? status.message : label}</span>
+        <span className="text-xs text-muted">Glisse ici ou clique · converti en WebP automatiquement</span>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          multiple={multiple}
+          disabled={busy}
+          onChange={(e) => e.target.files && void handleFiles(e.target.files)}
+          className="sr-only"
+        />
+      </label>
+      {!busy && status.message && (
+        <p className={cn("mt-2 text-xs", status.kind === "error" ? "text-danger" : "text-emerald-700")}>{status.message}</p>
       )}
     </div>
   );

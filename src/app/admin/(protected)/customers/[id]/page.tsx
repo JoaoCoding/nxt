@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AdminPageHeader } from "@/components/admin/page-header";
-import { Badge } from "@/components/ui/badge";
+import { OrderStatusBadge } from "@/components/admin/status-badge";
 import { formatMoney } from "@/lib/money";
 import { requirePermission } from "@/lib/auth/rbac";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -26,32 +26,32 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
       <AdminPageHeader title={`${customer.first_name ?? ""} ${customer.last_name ?? ""}`} description={customer.email} />
 
       <div className="mb-8 grid grid-cols-3 gap-4">
-        <div className="border border-line bg-paper p-5">
+        <div className="admin-card p-5">
           <p className="text-xs uppercase text-muted">Valeur totale</p>
           <p className="mt-1 nxt-display text-xl">{formatMoney(lifetimeValue)}</p>
         </div>
-        <div className="border border-line bg-paper p-5">
+        <div className="admin-card p-5">
           <p className="text-xs uppercase text-muted">Commandes</p>
           <p className="mt-1 nxt-display text-xl">{orders?.length ?? 0}</p>
         </div>
-        <div className="border border-line bg-paper p-5">
+        <div className="admin-card p-5">
           <p className="text-xs uppercase text-muted">Client depuis</p>
           <p className="mt-1 nxt-display text-xl">{new Date(customer.created_at).toLocaleDateString("fr-FR")}</p>
         </div>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-        <section className="border border-line bg-paper p-6">
+        <section className="admin-card p-6">
           <h2 className="mb-4 nxt-display text-lg">Commandes</h2>
           <div className="flex flex-col gap-2">
             {(orders ?? []).map((order) => (
               <Link
                 key={order.id}
                 href={`/admin/orders/${order.id}`}
-                className="flex items-center justify-between border border-line px-4 py-2 text-sm hover:border-ink"
+                className="rounded-xl flex items-center justify-between rounded-xl border border-line px-4 py-2 text-sm transition-colors hover:border-ink"
               >
                 <span className="font-semibold">{order.order_number}</span>
-                <Badge variant="outline">{order.status}</Badge>
+                <OrderStatusBadge status={order.status} />
                 <span className="font-semibold">{formatMoney(order.total_cents)}</span>
               </Link>
             ))}
@@ -59,11 +59,11 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
           </div>
         </section>
 
-        <aside className="border border-line bg-paper p-6">
+        <aside className="admin-card p-6">
           <h2 className="mb-4 nxt-display text-lg">Adresses</h2>
           <div className="flex flex-col gap-3 text-sm">
             {(addresses ?? []).map((address) => (
-              <div key={address.id} className="border border-line p-3">
+              <div key={address.id} className="rounded-xl border border-line p-3">
                 {address.full_name}
                 <br />
                 {address.line1}, {address.postal_code} {address.city}

@@ -53,7 +53,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
 
       <form method="get" className="mb-6 flex flex-wrap gap-3">
         <Input name="q" placeholder="Rechercher par SKU…" defaultValue={q} className="max-w-xs" />
-        <Select name="filter" defaultValue={filter ?? ""}>
+        <Select name="filter" className="sm:w-56" defaultValue={filter ?? ""}>
           <option value="">Tout le stock</option>
           <option value="low">Stock faible (≤5)</option>
         </Select>
@@ -63,7 +63,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
       </form>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-        <div className="overflow-x-auto border border-line bg-paper">
+        <div className="overflow-x-auto admin-card">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
@@ -108,7 +108,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
           </table>
         </div>
 
-        <aside className="border border-line bg-paper p-6">
+        <aside className="admin-card p-6">
           <h2 className="mb-4 nxt-display text-lg">Derniers mouvements</h2>
           <div className="flex flex-col gap-2 text-sm">
             {(recentMovements ?? []).map((m) => {

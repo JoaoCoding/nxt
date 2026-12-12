@@ -18,7 +18,7 @@ export default async function AdminCollectionsPage() {
           <Link
             key={collection.id}
             href={`/admin/collections/${collection.id}`}
-            className="flex items-center justify-between border border-line bg-paper px-5 py-4 hover:border-ink"
+            className="flex items-center justify-between admin-card px-5 py-4 transition-shadow hover:shadow-lg"
           >
             <span className="font-semibold">{collection.name}</span>
             <span className="text-sm text-muted">/{collection.slug}</span>

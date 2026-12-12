@@ -152,3 +152,92 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Admin : chiffres clés */
+.admin-num {
+  font-family: var(--font-admin), var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Thème admin — scopé sous .admin-app pour ne pas toucher la boutique. */
+/* ------------------------------------------------------------------ */
+.admin-card {
+  border-radius: 1.5rem;
+  border: 1px solid rgb(0 0 0 / 0.06);
+  background: var(--nxt-paper);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.1);
+}
+
+.admin-app .nxt-display {
+  font-family: var(--font-admin), var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Boutons : casse normale, plus sobres que sur la boutique. */
+.admin-app .nxt-focus.rounded-full {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8125rem;
+}
+
+/* Champs */
+.admin-app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin-app select,
+.admin-app textarea {
+  border-radius: 0.75rem;
+  border-color: rgb(0 0 0 / 0.1);
+  background: var(--nxt-paper);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.admin-app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus-visible,
+.admin-app select:focus-visible,
+.admin-app textarea:focus-visible {
+  border-color: var(--nxt-ink);
+  box-shadow: 0 0 0 4px rgb(245 196 24 / 0.35);
+}
+.admin-app input[type="checkbox"],
+.admin-app input[type="radio"] {
+  accent-color: var(--nxt-ink);
+}
+
+/* Tableaux */
+.admin-app table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.admin-app thead tr {
+  background: #fafaf9;
+}
+.admin-app thead th {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+  white-space: nowrap;
+}
+.admin-app tbody tr {
+  transition: background-color 0.12s;
+}
+.admin-app tbody tr:hover {
+  background: #fafaf9;
+}
+.admin-app tbody td {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}
+
+/* Barres de défilement discrètes */
+.admin-app ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.admin-app ::-webkit-scrollbar-thumb {
+  background: rgb(0 0 0 / 0.15);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}

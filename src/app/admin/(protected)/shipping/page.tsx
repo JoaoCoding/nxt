@@ -55,7 +55,7 @@ export default async function AdminShippingPage() {
             {(toShip ?? []).map((order) => {
               const address = order.shipping_address as Record<string, string> | null;
               return (
-                <div key={order.id} className="rounded-xl border border-line bg-paper p-5">
+                <div key={order.id} className="rounded-xl admin-card p-5">
                   <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <Link href={`/admin/orders/${order.id}`} className="font-semibold hover:underline">
@@ -112,7 +112,7 @@ export default async function AdminShippingPage() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         {/* TARIFS ET DÉLAIS */}
-        <section className="rounded-xl border border-line bg-paper p-6">
+        <section className="rounded-xl admin-card p-6">
           <h2 className="nxt-display mb-1 text-lg">Tarifs et délais</h2>
           <p className="mb-5 text-sm text-muted">
             Ces valeurs sont appliquées au panier et au checkout — le client ne peut pas les modifier.
@@ -169,7 +169,7 @@ export default async function AdminShippingPage() {
         </section>
 
         {/* DERNIÈRES EXPÉDITIONS */}
-        <aside className="h-fit rounded-xl border border-line bg-paper p-6">
+        <aside className="h-fit rounded-xl admin-card p-6">
           <h2 className="nxt-display mb-4 text-lg">Dernières expéditions</h2>
           <div className="flex flex-col gap-3 text-sm">
             {(shipped ?? []).length === 0 && <p className="text-muted">Aucune expédition pour le moment.</p>}

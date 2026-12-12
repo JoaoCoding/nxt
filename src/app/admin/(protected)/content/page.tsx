@@ -94,7 +94,7 @@ export default async function AdminContentPage({
       )}
 
       {/* BANDEAU D'ANNONCE */}
-      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
+      <section className="mb-10 max-w-3xl rounded-xl admin-card p-6">
         <h2 className="nxt-display mb-1 text-lg">Bandeau du haut</h2>
         <p className="mb-5 text-sm text-muted">
           La bande noire tout en haut du site. Plusieurs messages défilent automatiquement. Un code promo saisi
@@ -189,7 +189,7 @@ export default async function AdminContentPage({
 
         <div className="flex flex-col gap-5">
           {slides.map((slide, index) => (
-            <div key={slide.id} className="rounded-xl border border-line bg-paper p-6">
+            <div key={slide.id} className="rounded-xl admin-card p-6">
               <div className="mb-4 flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-muted">Slide {index + 1}</span>
                 <div className="flex items-center gap-3">
@@ -360,7 +360,7 @@ export default async function AdminContentPage({
         ) : (
           <div className="flex flex-col gap-4">
             {countdowns.map((event) => (
-              <form key={event.id} action={updateCountdownAction} className="rounded-xl border border-line bg-paper p-5">
+              <form key={event.id} action={updateCountdownAction} className="rounded-xl admin-card p-5">
                 <input type="hidden" name="id" value={event.id} />
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -427,7 +427,7 @@ export default async function AdminContentPage({
       </section>
 
       {/* SECTIONS DE PRODUITS DE LA PAGE D'ACCUEIL — liste ajoutable/supprimable */}
-      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
+      <section className="mb-10 max-w-3xl rounded-xl admin-card p-6">
         <h2 className="nxt-display mb-1 text-lg">Sections de produits</h2>
         <p className="mb-5 text-sm text-muted">
           Les grilles de produits de l&apos;accueil (« Le premier drop », Clothing…). Ajoutez-en, supprimez-en,
@@ -551,7 +551,7 @@ export default async function AdminContentPage({
       </section>
 
       {/* CATALOGUE VIDE */}
-      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
+      <section className="mb-10 max-w-3xl rounded-xl admin-card p-6">
         <h2 className="nxt-display mb-1 text-lg">Catalogue encore vide</h2>
         <p className="mb-5 text-sm text-muted">
           Affiché à la place des sections de produits tant qu&apos;aucun produit n&apos;est publié.
@@ -601,7 +601,7 @@ export default async function AdminContentPage({
           </form>
         </div>
 
-        <form action={updateUniverseBannerAction} className="mb-5 flex flex-wrap items-end gap-4 rounded-xl border border-line bg-paper p-5">
+        <form action={updateUniverseBannerAction} className="mb-5 flex flex-wrap items-end gap-4 rounded-xl admin-card p-5">
           <div>
             <Label htmlFor="universe-style">Mise en forme</Label>
             <Select id="universe-style" name="style" defaultValue={universeBanner.style} className="w-56">
@@ -624,7 +624,7 @@ export default async function AdminContentPage({
 
         <div className="flex flex-col gap-5">
           {tiles.map((tile, index) => (
-            <div key={tile.id} className="rounded-xl border border-line bg-paper p-6">
+            <div key={tile.id} className="rounded-xl admin-card p-6">
               <div className="mb-4 flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-muted">Carte {index + 1}</span>
                 <div className="flex items-center gap-3">
@@ -745,7 +745,7 @@ export default async function AdminContentPage({
       </section>
 
       {/* BLOC MEMBRES */}
-      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
+      <section className="mb-10 max-w-3xl rounded-xl admin-card p-6">
         <h2 className="nxt-display mb-1 text-lg">Bloc « Rejoins le mouvement »</h2>
         <p className="mb-5 text-sm text-muted">Le bandeau du bas de la page d&apos;accueil.</p>
         <form action={updateHomepageMembersCtaAction} className="flex flex-col gap-4">
@@ -778,7 +778,7 @@ export default async function AdminContentPage({
       </section>
 
       {/* GUIDE DES TAILLES */}
-      <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
+      <section className="mb-10 max-w-3xl rounded-xl admin-card p-6">
         <h2 className="nxt-display mb-1 text-lg">Guide des tailles</h2>
         <p className="mb-5 text-sm text-muted">
           Affiché en accordéon sur les fiches produit, Laissez le tableau

@@ -16,7 +16,7 @@ export default async function AdminSettingsPage() {
     <div>
       <AdminPageHeader title="Paramètres" description="Identité de la boutique. Les tarifs et délais de livraison se règlent dans Livraison." />
 
-      <form action={updateStoreSettingsAction} className="max-w-2xl border border-line bg-paper p-6">
+      <form action={updateStoreSettingsAction} className="max-w-2xl admin-card p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="name">Nom de la boutique</Label>

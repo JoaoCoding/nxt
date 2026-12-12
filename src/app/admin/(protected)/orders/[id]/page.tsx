@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/page-header";
-import { Badge } from "@/components/ui/badge";
+import { OrderStatusBadge } from "@/components/admin/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { formatMoney } from "@/lib/money";
@@ -24,7 +24,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
       <AdminPageHeader
         title={order.order_number}
         description={order.email}
-        actions={<Badge variant={order.status === "cancelled" ? "danger" : "outline"}>{order.status}</Badge>}
+        actions={<OrderStatusBadge status={order.status} />}
       />
 
       {order.internal_note && (
@@ -33,7 +33,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
       {/* À EXPÉDIER — adresse et articles regroupés en premier, pour préparer l'envoi
           d'un coup d'œil sans avoir à recoller les deux blocs mentalement. */}
-      <section className="mb-8 grid gap-6 rounded-2xl border border-line bg-paper p-6 shadow-sm lg:grid-cols-[280px_1fr]">
+      <section className="mb-8 grid gap-6 admin-card p-6 lg:grid-cols-[280px_1fr]">
         <div>
           <h2 className="mb-3 nxt-display text-lg">Adresse de livraison</h2>
           {address ? (
@@ -91,7 +91,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
       </section>
 
       <div className="flex flex-col gap-6">
-        <section className="border border-line bg-paper p-6">
+        <section className="admin-card p-6">
           <h2 className="mb-4 nxt-display text-lg">Mettre à jour le statut</h2>
           <form action={updateOrderStatusAction} className="flex flex-col gap-3">
             <input type="hidden" name="orderId" value={order.id} />
@@ -115,7 +115,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           </form>
         </section>
 
-        <section className="border border-line bg-paper p-6">
+        <section className="admin-card p-6">
           <h2 className="mb-4 nxt-display text-lg">Remboursement</h2>
           {refunds.length > 0 && (
             <div className="mb-3 flex flex-col gap-1 text-sm text-muted">
@@ -140,7 +140,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           )}
         </section>
 
-        <section className="border border-line bg-paper p-6">
+        <section className="admin-card p-6">
           <h2 className="mb-4 nxt-display text-lg">Historique</h2>
           <div className="flex flex-col gap-2 text-sm">
             {history.map((h) => (

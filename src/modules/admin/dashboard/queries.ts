@@ -11,11 +11,13 @@ function dayKey(d: Date) {
   return d.toISOString().slice(0, 10);
 }
 
-export async function getDashboardStats() {
+export type DashboardRange = 7 | 30 | 90;
+
+export async function getDashboardStats(days: DashboardRange = 30) {
   const db = createServiceClient();
   const now = Date.now();
-  const sixtyDaysAgo = new Date(now - 60 * DAY).toISOString();
-  const thirtyDaysAgoMs = now - 30 * DAY;
+  const sinceIso = new Date(now - 2 * days * DAY).toISOString();
+  const periodStartMs = now - days * DAY;
 
   const [
     { data: ordersToShip, count: ordersToShipCount },
@@ -35,7 +37,7 @@ export async function getDashboardStats() {
       .eq("fulfillment_status", "unfulfilled")
       .order("created_at", { ascending: true })
       .limit(6),
-    db.from("orders").select("id, total_cents, created_at").gte("created_at", sixtyDaysAgo).in("status", COUNTED_STATUSES),
+    db.from("orders").select("id, total_cents, created_at").gte("created_at", sinceIso).in("status", COUNTED_STATUSES),
     db
       .from("orders")
       .select("id, order_number, email, total_cents, status, created_at")
@@ -47,15 +49,15 @@ export async function getDashboardStats() {
   ]);
 
   const rows = orderRows ?? [];
-  const current = rows.filter((r) => new Date(r.created_at).getTime() >= thirtyDaysAgoMs);
-  const previous = rows.filter((r) => new Date(r.created_at).getTime() < thirtyDaysAgoMs);
+  const current = rows.filter((r) => new Date(r.created_at).getTime() >= periodStartMs);
+  const previous = rows.filter((r) => new Date(r.created_at).getTime() < periodStartMs);
 
-  const revenue30dCents = current.reduce((s, r) => s + r.total_cents, 0);
-  const revenuePrev30dCents = previous.reduce((s, r) => s + r.total_cents, 0);
+  const revenueCents = current.reduce((s, r) => s + r.total_cents, 0);
+  const revenuePrevCents = previous.reduce((s, r) => s + r.total_cents, 0);
 
-  // Série journalière sur 30 jours (jours sans vente = 0, pour une courbe honnête).
+  // Série journalière sur la période (jours sans vente = 0, pour une courbe honnête).
   const byDay = new Map<string, DailyPoint>();
-  for (let i = 29; i >= 0; i--) {
+  for (let i = days - 1; i >= 0; i--) {
     const key = dayKey(new Date(now - i * DAY));
     byDay.set(key, { date: key, revenueCents: 0, orders: 0 });
   }
@@ -67,7 +69,7 @@ export async function getDashboardStats() {
     }
   }
 
-  // Meilleures ventes (30 j) — agrégées côté serveur à partir des lignes de commande.
+  // Meilleures ventes (période) — agrégées côté serveur à partir des lignes de commande.
   let topProducts: { name: string; units: number; revenueCents: number }[] = [];
   const currentIds = current.map((r) => r.id);
   if (currentIds.length > 0) {
@@ -86,11 +88,12 @@ export async function getDashboardStats() {
   }
 
   return {
-    revenue30dCents,
-    revenuePrev30dCents,
-    orders30dCount: current.length,
-    ordersPrev30dCount: previous.length,
-    averageBasketCents: current.length ? Math.round(revenue30dCents / current.length) : 0,
+    days,
+    revenueCents,
+    revenuePrevCents,
+    ordersCount: current.length,
+    ordersPrevCount: previous.length,
+    averageBasketCents: current.length ? Math.round(revenueCents / current.length) : 0,
     daily: [...byDay.values()],
     topProducts,
     recentOrders: recentOrders ?? [],

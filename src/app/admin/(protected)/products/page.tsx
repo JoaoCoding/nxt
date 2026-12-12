@@ -38,13 +38,13 @@ export default async function AdminProductsPage({
 
       <form method="get" className="mb-6 flex flex-wrap gap-3">
         <Input name="q" placeholder="Rechercher un produit…" defaultValue={params.q} className="max-w-xs" />
-        <Select name="status" defaultValue={params.status ?? ""}>
+        <Select name="status" className="sm:w-56" defaultValue={params.status ?? ""}>
           <option value="">Tous les statuts</option>
           <option value="draft">Brouillon</option>
           <option value="active">Actif</option>
           <option value="archived">Archivé</option>
         </Select>
-        <Select name="kind" defaultValue={params.kind ?? ""}>
+        <Select name="kind" className="sm:w-56" defaultValue={params.kind ?? ""}>
           <option value="">Tous les types</option>
           <option value="clothing">Clothing</option>
         </Select>
@@ -53,7 +53,7 @@ export default async function AdminProductsPage({
         </Button>
       </form>
 
-      <form action={bulkUpdateProductStatusAction} className="overflow-x-auto border border-line bg-paper">
+      <form action={bulkUpdateProductStatusAction} className="overflow-x-auto admin-card">
         <div className="flex items-center gap-3 border-b border-line px-4 py-3">
           <Select name="status" className="w-auto">
             <option value="active">Passer en actif</option>
