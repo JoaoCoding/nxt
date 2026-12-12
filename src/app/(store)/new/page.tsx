@@ -1,4 +1,3 @@
-import { NUTRITION_FORCED_OFF } from "@/lib/constants";
 import type { Metadata } from "next";
 import { ProductGrid } from "@/components/store/product-grid";
 import { BreadcrumbJsonLd } from "@/lib/seo/json-ld";
@@ -7,9 +6,7 @@ import { listProducts } from "@/modules/catalog/queries";
 
 export const metadata: Metadata = buildMetadata({
   title: "Nouveautés",
-  description: NUTRITION_FORCED_OFF
-    ? "Les dernières nouveautés NXT, triées par date de sortie."
-    : "Les dernières nouveautés NXT : vêtements et nutrition, triés par date de sortie.",
+  description: "Les dernières nouveautés NXT, triées par date de sortie.",
   path: "/new",
 });
 

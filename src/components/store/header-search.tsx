@@ -12,7 +12,7 @@ type Result = {
   id: string;
   name: string;
   slug: string;
-  kind: "clothing" | "nutrition";
+  kind: "clothing" | "other";
   priceFromCents: number;
   imageUrl: string | null;
 };
@@ -177,7 +177,7 @@ export function HeaderSearch({
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-ink">{r.name}</span>
-                        <span className="block text-xs text-muted">{r.kind === "nutrition" ? "Nutrition" : "Vêtements"}</span>
+                        <span className="block text-xs text-muted">Vêtements</span>
                       </span>
                       {r.priceFromCents > 0 && <span className="shrink-0 text-sm font-medium text-ink">{formatMoney(r.priceFromCents)}</span>}
                     </Link>

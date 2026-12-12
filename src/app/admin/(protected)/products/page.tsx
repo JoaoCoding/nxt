@@ -47,7 +47,6 @@ export default async function AdminProductsPage({
         <Select name="kind" defaultValue={params.kind ?? ""}>
           <option value="">Tous les types</option>
           <option value="clothing">Clothing</option>
-          <option value="nutrition">Nutrition</option>
         </Select>
         <Button type="submit" variant="outline">
           Filtrer

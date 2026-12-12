@@ -1,21 +1,15 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/constants";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getNutritionEnabled } from "@/modules/content/settings";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const db = createServiceClient();
-  const nutritionEnabled = await getNutritionEnabled();
 
   const [{ data: products }, { data: categories }, { data: collections }] = await Promise.all([
-    nutritionEnabled
-      ? db.from("products").select("slug, updated_at").eq("status", "active")
-      : db.from("products").select("slug, updated_at").eq("status", "active").neq("kind", "nutrition"),
-    nutritionEnabled
-      ? db.from("categories").select("slug, updated_at").eq("is_visible", true)
-      : db.from("categories").select("slug, updated_at").eq("is_visible", true).neq("kind", "nutrition"),
+    db.from("products").select("slug, updated_at").eq("status", "active"),
+    db.from("categories").select("slug, updated_at").eq("is_visible", true),
     db.from("collections").select("slug, updated_at").eq("is_visible", true),
   ]);
 
@@ -24,7 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/shop`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/new`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/collections`, changeFrequency: "weekly", priority: 0.7 },
-    ...(nutritionEnabled ? [{ url: `${SITE_URL}/performance`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.4 },
     ...["mentions-legales", "cgv", "confidentialite", "cookies", "livraison", "retours", "contact"].map((slug) => ({
       url: `${SITE_URL}/pages/${slug}`,

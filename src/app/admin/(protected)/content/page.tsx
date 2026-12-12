@@ -48,7 +48,6 @@ import {
 const BUILTIN_IMAGES = [
   { label: "Hero noir", value: "/placeholders/hero.svg" },
   { label: "Clothing", value: "/placeholders/tile-clothing.svg" },
-  { label: "Nutrition", value: "/placeholders/tile-nutrition.svg" },
 ];
 
 export default async function AdminContentPage({
@@ -431,7 +430,7 @@ export default async function AdminContentPage({
       <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
         <h2 className="nxt-display mb-1 text-lg">Sections de produits</h2>
         <p className="mb-5 text-sm text-muted">
-          Les grilles de produits de l&apos;accueil (« Le premier drop », Clothing, Nutrition…). Ajoutez-en, supprimez-en,
+          Les grilles de produits de l&apos;accueil (« Le premier drop », Clothing…). Ajoutez-en, supprimez-en,
           réordonnez-les.
         </p>
 
@@ -510,7 +509,6 @@ export default async function AdminContentPage({
                   <Select id={`source-${section.id}`} name="source" defaultValue={section.source}>
                     <option value="all">Tout le catalogue (nouveautés)</option>
                     <option value="clothing">Univers Clothing</option>
-                    <option value="nutrition">Univers Nutrition</option>
                     <option value="category">Une catégorie précise</option>
                     <option value="collection">Une collection précise</option>
                   </Select>
@@ -593,8 +591,8 @@ export default async function AdminContentPage({
       <section className="mb-10 max-w-5xl">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="nxt-display text-lg">Cartes Clothing / Nutrition</h2>
-            <p className="text-sm text-muted">Les deux grandes cartes de l&apos;accueil qui mènent à chaque univers.</p>
+            <h2 className="nxt-display text-lg">Cartes d'univers</h2>
+            <p className="text-sm text-muted">Les grandes cartes de l&apos;accueil qui mènent à chaque univers.</p>
           </div>
           <form action={addUniverseTileAction}>
             <Button type="submit" variant="outline">
@@ -779,11 +777,11 @@ export default async function AdminContentPage({
         </form>
       </section>
 
-      {/* GUIDES DES TAILLES / DES PORTIONS */}
+      {/* GUIDE DES TAILLES */}
       <section className="mb-10 max-w-3xl rounded-xl border border-line bg-paper p-6">
-        <h2 className="nxt-display mb-1 text-lg">Guides des tailles / des portions</h2>
+        <h2 className="nxt-display mb-1 text-lg">Guide des tailles</h2>
         <p className="mb-5 text-sm text-muted">
-          Affiché en accordéon sur les fiches produit, selon l&apos;univers (Clothing ou Nutrition). Laissez le tableau
+          Affiché en accordéon sur les fiches produit, Laissez le tableau
           vide pour ne rien afficher.
         </p>
 
@@ -791,7 +789,6 @@ export default async function AdminContentPage({
           {(
             [
               { kind: "clothing" as const, label: "Clothing — guide des tailles" },
-              { kind: "nutrition" as const, label: "Nutrition — guide des portions" },
             ]
           ).map(({ kind, label }) => (
             <form
@@ -817,11 +814,7 @@ export default async function AdminContentPage({
                   name="rows"
                   rows={5}
                   defaultValue={sizeGuides[kind].rows}
-                  placeholder={
-                    kind === "clothing"
-                      ? "Taille | Poitrine | Longueur\nS | 48 cm | 70 cm\nM | 52 cm | 72 cm"
-                      : "Portion | Protéines | Calories\n30 g | 24 g | 120 kcal"
-                  }
+                  placeholder={"Taille | Poitrine | Longueur\nS | 48 cm | 70 cm\nM | 52 cm | 72 cm"}
                   className="font-mono text-xs"
                 />
                 <p className="mt-1.5 text-xs text-muted">La première ligne sert d&apos;en-tête du tableau.</p>

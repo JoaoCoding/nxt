@@ -134,9 +134,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const freeShipping =
     shipping.freeThresholdCents > 0 ? `Livraison offerte dès ${formatMoney(shipping.freeThresholdCents)}` : null;
   const returnsDays = shipping.returnsPolicy.match(/(\d+)\s*jours/)?.[1];
-  const universe = product.kind === "nutrition" ? "Nutrition" : "Vêtements";
+  const universe = "Vêtements";
 
-  const guide = sizeGuides[product.kind === "nutrition" ? "nutrition" : "clothing"];
+  const guide = sizeGuides.clothing;
   const guideRows = parseGuideTable(guide.rows);
 
   return (

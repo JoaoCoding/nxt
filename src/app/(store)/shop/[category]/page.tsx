@@ -5,7 +5,6 @@ import { BreadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { listCategories, listProducts } from "@/modules/catalog/queries";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getNutritionEnabled } from "@/modules/content/settings";
 
 export async function generateStaticParams() {
   const categories = await listCategories();
@@ -15,7 +14,6 @@ export async function generateStaticParams() {
 async function getCategory(slug: string) {
   const db = createServiceClient();
   const { data } = await db.from("categories").select("id, name, slug, kind, description").eq("slug", slug).eq("is_visible", true).maybeSingle();
-  if (data?.kind === "nutrition" && !(await getNutritionEnabled())) return null;
   return data;
 }
 

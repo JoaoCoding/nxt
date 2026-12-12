@@ -1,14 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getNutritionEnabled } from "@/modules/content/settings";
 import { SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS } from "@/lib/constants";
 
-const ALL_COLUMNS = [
+const columns = [
   {
     title: "Boutique",
     links: [
       { label: "Vêtements", href: "/shop/clothing" },
-      { label: "Nutrition", href: "/shop/nutrition" },
       { label: "Nouveautés", href: "/new" },
       { label: "Collections", href: "/collections" },
     ],
@@ -26,17 +24,12 @@ const ALL_COLUMNS = [
     title: "NXT",
     links: [
       { label: "À propos", href: "/about" },
-      { label: "Performance", href: "/performance" },
       { label: "Mon compte", href: "/account" },
     ],
   },
 ];
 
-export async function Footer() {
-  const nutritionEnabled = await getNutritionEnabled();
-  const hiddenHrefs = nutritionEnabled ? [] : ["/shop/nutrition", "/performance"];
-  const columns = ALL_COLUMNS.map((col) => ({ ...col, links: col.links.filter((l) => !hiddenHrefs.includes(l.href)) }));
-
+export function Footer() {
   return (
     <footer className="border-t border-line bg-ink text-paper">
       <div className="nxt-container grid grid-cols-2 gap-10 py-16 md:grid-cols-4 lg:py-20">

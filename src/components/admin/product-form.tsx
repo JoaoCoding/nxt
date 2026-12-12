@@ -65,7 +65,6 @@ export function ProductForm({
           <Label htmlFor="kind">Type</Label>
           <Select id="kind" name="kind" defaultValue={defaultValues?.kind ?? "clothing"}>
             <option value="clothing">Clothing</option>
-            <option value="nutrition">Nutrition</option>
             <option value="other">Autre</option>
           </Select>
         </div>

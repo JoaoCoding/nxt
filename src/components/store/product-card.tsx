@@ -45,7 +45,7 @@ export function ProductCard({ product }: { product: ProductCardType }) {
 
       <div className="mt-3.5">
         <h3 className="text-base font-medium leading-snug text-ink">{product.name}</h3>
-        <p className="mt-0.5 text-sm text-muted">{product.kind === "nutrition" ? "Nutrition sportive" : "Vêtements techniques"}</p>
+        <p className="mt-0.5 text-sm text-muted">Vêtements techniques</p>
         <div className="mt-2 flex items-baseline gap-2">
           {isUnavailable ? (
             <span className="text-sm font-semibold text-muted">Indisponible</span>

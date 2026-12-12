@@ -1,16 +1,7 @@
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? "NXT";
 export const SITE_TAGLINE = "More than sport.";
-/**
- * Variable d'environnement NUTRITION_ENABLED=false : retire la nutrition du site
- * déployé (utile en prod) tout en la gardant dans le code et en local. Prioritaire
- * sur l'interrupteur de l'admin. Sert aussi aux textes statiques (méta, CGV…).
- */
-export const NUTRITION_FORCED_OFF = process.env.NUTRITION_ENABLED === "false";
-
-export const SITE_DESCRIPTION = NUTRITION_FORCED_OFF
-  ? "NXT : vêtements techniques et essentiels lifestyle pensés pour ceux qui progressent."
-  : "NXT réunit apparel et nutrition sportive dans une seule marque de performance. Vêtements techniques, essentiels lifestyle et compléments pensés pour ceux qui progressent.";
+export const SITE_DESCRIPTION = "NXT : vêtements techniques et essentiels lifestyle pensés pour ceux qui progressent.";
 
 export const DISCOUNT_COOKIE = "nxt_discount_code";
 

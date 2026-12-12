@@ -82,7 +82,7 @@ export const productInput = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug invalide (minuscules, chiffres, tirets)"),
   description: z.string().trim().max(20000).optional().or(z.literal("")),
   status: z.enum(["draft", "active", "archived"]),
-  kind: z.enum(["clothing", "nutrition", "other"]),
+  kind: z.enum(["clothing", "other"]),
   categoryId: z.string().uuid().nullable().optional(),
   isFeatured: z.boolean().default(false),
   requiresShipping: z.boolean().default(true),
@@ -92,7 +92,7 @@ export const productInput = z.object({
 export const categoryInput = z.object({
   name: z.string().trim().min(1).max(120),
   slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  kind: z.enum(["clothing", "nutrition", "other"]),
+  kind: z.enum(["clothing", "other"]),
   parentId: z.string().uuid().nullable().optional(),
   description: z.string().trim().max(2000).optional().or(z.literal("")),
   isVisible: z.boolean().default(true),

@@ -4,17 +4,14 @@ import { ProductGrid } from "@/components/store/product-grid";
 import { ShopSort } from "@/components/store/shop-sort";
 import { BreadcrumbJsonLd } from "@/lib/seo/json-ld";
 import { listProducts } from "@/modules/catalog/queries";
-import { FOCAL_POINT_CLASSES, getNutritionEnabled, getUniverseTiles } from "@/modules/content/settings";
+import { FOCAL_POINT_CLASSES, getUniverseTiles } from "@/modules/content/settings";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { NUTRITION_FORCED_OFF } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { CategoryKind } from "@/types/database";
 
 export const metadata: Metadata = buildMetadata({
-  title: NUTRITION_FORCED_OFF ? "Boutique — Vêtements" : "Boutique — Vêtements & Nutrition",
-  description: NUTRITION_FORCED_OFF
-    ? "Toute la gamme NXT : vêtements techniques. Filtrez par catégorie et découvrez les nouveautés."
-    : "Toute la gamme NXT : vêtements techniques et nutrition sportive. Filtrez par catégorie et découvrez les nouveautés.",
+  title: "Boutique — Vêtements",
+  description: "Toute la gamme NXT : vêtements techniques. Filtrez par catégorie et découvrez les nouveautés.",
   path: "/shop",
 });
 
@@ -24,10 +21,9 @@ export default async function ShopPage({
   searchParams: Promise<{ kind?: string; sort?: string; q?: string }>;
 }) {
   const params = await searchParams;
-  const kind = params.kind === "clothing" || params.kind === "nutrition" ? (params.kind as CategoryKind) : undefined;
+  const kind = params.kind === "clothing" ? (params.kind as CategoryKind) : undefined;
   const sort = (params.sort as "newest" | "price_asc" | "price_desc") ?? "newest";
 
-  const nutritionEnabled = await getNutritionEnabled();
   const [{ products, total }, tiles] = await Promise.all([
     listProducts({ kind, sort, search: params.q, limit: 48 }),
     getUniverseTiles(),
@@ -44,7 +40,6 @@ export default async function ShopPage({
 
   const kindFilters: { label: string; value: CategoryKind | undefined }[] = [
     { label: "Tout", value: undefined },
-    ...(nutritionEnabled ? [{ label: "Nutrition", value: "nutrition" as CategoryKind }] : []),
     { label: "Vêtements", value: "clothing" },
   ];
 
@@ -60,7 +55,7 @@ export default async function ShopPage({
       </h1>
       {!params.q && (
         <p className="mt-4 max-w-4xl text-sm leading-relaxed text-ink/80">
-          Toute la gamme NXT : vêtements techniques{nutritionEnabled ? " et nutrition sportive" : ""}. Des pièces{nutritionEnabled ? " et des formules" : ""} pensées pour ceux qui
+          Toute la gamme NXT : vêtements techniques. Des pièces pensées pour ceux qui
           progressent, développées pour l&apos;effort et portées au quotidien. Découvrez nos nouveautés et les produits du premier drop.
         </p>
       )}

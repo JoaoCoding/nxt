@@ -284,7 +284,7 @@ export async function deleteCountdownAction(id: string) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Cartes d'univers (Clothing / Nutrition) de l'accueil                 */
+/* Cartes d'univers de l'accueil                 */
 /* ------------------------------------------------------------------ */
 
 async function saveTiles(tiles: UniverseTile[]) {
@@ -415,7 +415,7 @@ const sectionStr = (formData: FormData, name: string, fallback: string, max: num
 
 function sectionSource(formData: FormData, fallback: HomepageSectionSource): HomepageSectionSource {
   const raw = String(formData.get("source") ?? fallback);
-  return raw === "all" || raw === "clothing" || raw === "nutrition" || raw === "category" || raw === "collection"
+  return raw === "all" || raw === "clothing" || raw === "category" || raw === "collection"
     ? raw
     : fallback;
 }
@@ -522,10 +522,10 @@ export async function updateHomepageMembersCtaAction(formData: FormData) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Guides des tailles / des portions                                    */
+/* Guide des tailles                                    */
 /* ------------------------------------------------------------------ */
 
-export async function updateSizeGuideAction(kind: "clothing" | "nutrition", formData: FormData) {
+export async function updateSizeGuideAction(kind: "clothing", formData: FormData) {
   await requirePermission("content:write");
   const current = await getSizeGuides();
 

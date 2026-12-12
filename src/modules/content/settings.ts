@@ -3,17 +3,6 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 
 /**
- * Interrupteurs d'univers (Admin → Paramètres). Absent = activé : le site reste
- * identique tant que l'interrupteur n'a pas été utilisé.
- */
-export async function getNutritionEnabled(): Promise<boolean> {
-  if (process.env.NUTRITION_ENABLED === "false") return false;
-  const db = createServiceClient();
-  const { data } = await db.from("settings").select("value").eq("key", "features").maybeSingle();
-  return (data?.value as { nutrition_enabled?: boolean } | null)?.nutrition_enabled !== false;
-}
-
-/**
  * Contenus éditables de la vitrine, stockés dans la table `settings`
  * (clé/valeur jsonb) — pas de nouvelle table : ces contenus sont peu nombreux,
  * lus à chaque page et modifiés depuis l'admin.
@@ -78,7 +67,7 @@ export const FOCAL_POINT_CLASSES: Record<ImageFocalPoint, string> = {
   "bottom-right": "object-right-bottom",
 };
 
-/** Les deux cartes d'univers de l'accueil (Clothing / Nutrition). */
+/** Les cartes d'univers de l'accueil. */
 export type UniverseTile = {
   id: string;
   title: string;
@@ -122,11 +111,11 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
     id: "default",
     eyebrow: "Nouveau drop — Archive 001",
     title: "More than sport.",
-    subtitle: "Vêtements techniques et nutrition de performance, pensés pour ceux qui progressent.",
+    subtitle: "Vêtements techniques pensés pour ceux qui progressent.",
     ctaLabel: "Acheter",
     ctaHref: "/shop/clothing",
-    secondaryLabel: "Nutrition",
-    secondaryHref: "/performance",
+    secondaryLabel: "",
+    secondaryHref: "",
     imageUrl: "/placeholders/hero.svg",
     countdownId: "preorder",
     showText: true,
@@ -145,22 +134,7 @@ export const DEFAULT_UNIVERSE_TILES: UniverseTile[] = [
     focalPoint: "center",
     enabled: true,
   },
-  {
-    id: "nutrition",
-    title: "NXT Nutrition",
-    subtitle: "Whey, créatine, pre-workout.",
-    ctaLabel: "Découvrir",
-    href: "/performance",
-    imageUrl: "/placeholders/tile-nutrition.svg",
-    focalPoint: "center",
-    enabled: true,
-  },
 ];
-
-/** Vrai si un lien mène à l'univers Nutrition (catégorie, page Performance ou fiche nutrition). */
-export function isNutritionHref(href: string): boolean {
-  return /^\/(performance|shop\/nutrition)(\/|\?|$)/.test(href.trim());
-}
 
 export async function getUniverseTiles(): Promise<UniverseTile[]> {
   const db = createServiceClient();
@@ -297,7 +271,7 @@ export async function getShippingSettings(): Promise<ShippingSettings> {
  * encore vide, et le bloc « Rejoins le mouvement ». Les cartes d'univers, le
  * hero et le bandeau ont chacun leur propre clé ci-dessus.
  */
-export type HomepageSectionSource = "all" | "clothing" | "nutrition" | "category" | "collection";
+export type HomepageSectionSource = "all" | "clothing" | "category" | "collection";
 
 /** Une grille de produits sur l'accueil (« Le premier drop », « Clothing »…). */
 export type HomepageProductSection = {
@@ -344,7 +318,7 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageProductSection[] = [
     id: "drop",
     enabled: true,
     title: "Le premier drop",
-    description: "Vêtements et Nutrition, lancés ensemble",
+    description: "Les pièces du premier drop",
     limit: 8,
     source: "all",
     sourceSlug: "",
@@ -362,17 +336,6 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageProductSection[] = [
     href: "/shop/clothing",
     hrefLabel: "Voir tout",
   },
-  {
-    id: "nutrition",
-    enabled: true,
-    title: "Nutrition",
-    description: "La gamme de lancement",
-    limit: 4,
-    source: "nutrition",
-    sourceSlug: "",
-    href: "/performance",
-    hrefLabel: "Voir tout",
-  },
 ];
 
 export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
@@ -380,7 +343,7 @@ export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
   emptyState: {
     title: "Le premier drop arrive",
     description:
-      "Vêtements et Nutrition sortent ensemble. Créez un compte pour être prévenu en premier et accéder à la précommande.",
+      "Le premier drop arrive bientôt. Créez un compte pour être prévenu en premier et accéder à la précommande.",
     primaryLabel: "Être prévenu",
     primaryHref: "/register",
     secondaryLabel: "Découvrir NXT",
@@ -389,13 +352,13 @@ export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
   membersCta: {
     enabled: true,
     title: "Rejoins le mouvement NXT",
-    description: "Accès prioritaire aux drops, offres membres et contenu performance.",
+    description: "Accès prioritaire aux drops, offres membres et contenu exclusif.",
     buttonLabel: "Créer un compte",
     buttonHref: "/register",
   },
 };
 
-const SECTION_SOURCES = new Set<HomepageSectionSource>(["all", "clothing", "nutrition", "category", "collection"]);
+const SECTION_SOURCES = new Set<HomepageSectionSource>(["all", "clothing", "category", "collection"]);
 
 export async function getHomepageSettings(): Promise<HomepageSettings> {
   const db = createServiceClient();
@@ -428,7 +391,7 @@ export async function getHomepageSettings(): Promise<HomepageSettings> {
 }
 
 /**
- * Guide des tailles (Clothing) ou des portions/dosage (Nutrition), affiché en
+ * Guide des tailles (Clothing), affiché en
  * accordéon sur la fiche produit. `rows` est un texte brut, une ligne par
  * ligne du tableau, colonnes séparées par « | » ; la première ligne sert
  * d'en-tête. Vide tant que l'admin ne l'a pas rempli — on n'invente aucune
@@ -442,12 +405,10 @@ export type SizeGuide = {
 
 export type SizeGuides = {
   clothing: SizeGuide;
-  nutrition: SizeGuide;
 };
 
 export const DEFAULT_SIZE_GUIDES: SizeGuides = {
   clothing: { title: "Guide des tailles", intro: "", rows: "" },
-  nutrition: { title: "Guide des portions", intro: "", rows: "" },
 };
 
 export async function getSizeGuides(): Promise<SizeGuides> {
@@ -458,7 +419,6 @@ export async function getSizeGuides(): Promise<SizeGuides> {
 
   return {
     clothing: { ...DEFAULT_SIZE_GUIDES.clothing, ...value.clothing },
-    nutrition: { ...DEFAULT_SIZE_GUIDES.nutrition, ...value.nutrition },
   };
 }
 

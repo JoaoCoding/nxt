@@ -14,14 +14,10 @@ type SecondaryLink = { label: string; href: string };
 export function HeaderClient({
   cartCount,
   clothingCategories,
-  nutritionCategories,
-  showNutrition = true,
   secondaryLinks,
 }: {
   cartCount: number;
   clothingCategories: CategorySummary[];
-  nutritionCategories: CategorySummary[];
-  showNutrition?: boolean;
   secondaryLinks: readonly SecondaryLink[];
 }) {
   const [open, setOpen] = useState(false);
@@ -136,7 +132,7 @@ export function HeaderClient({
                         exit={{ height: 0, opacity: 0 }}
                         className="overflow-hidden"
                       >
-                        <div className={cn("grid gap-6 pb-6", showNutrition ? "grid-cols-2" : "grid-cols-1")}>
+                        <div className="grid grid-cols-1 gap-6 pb-6">
                           <div>
                             <Link href="/shop/clothing" onClick={() => setOpen(false)} className="text-xs font-semibold uppercase tracking-wide text-muted">
                               Vêtements
@@ -151,22 +147,6 @@ export function HeaderClient({
                               ))}
                             </ul>
                           </div>
-                          {showNutrition && (
-                          <div>
-                            <Link href="/shop/nutrition" onClick={() => setOpen(false)} className="text-xs font-semibold uppercase tracking-wide text-muted">
-                              Nutrition
-                            </Link>
-                            <ul className="mt-3 flex flex-col gap-2">
-                              {nutritionCategories.map((cat) => (
-                                <li key={cat.id}>
-                                  <Link href={`/shop/${cat.slug}`} onClick={() => setOpen(false)} className="text-sm font-medium">
-                                    {cat.name}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                          )}
                         </div>
                       </motion.div>
                     )}

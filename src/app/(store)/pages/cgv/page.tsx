@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection, Todo, Val } from "@/components/legal/legal-page";
 import { ShippingTerms } from "@/components/legal/shipping-terms";
-import { LOYALTY_TIERS, LOYALTY_XP_PER_EURO, NUTRITION_FORCED_OFF } from "@/lib/constants";
+import { LOYALTY_TIERS, LOYALTY_XP_PER_EURO } from "@/lib/constants";
 import { LEGAL, RETURN_WINDOW_DAYS, WITHDRAWAL_DAYS } from "@/lib/legal";
 import { formatMoney } from "@/lib/money";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -34,7 +34,7 @@ export default function CgvPage() {
 
       <LegalSection title="2. Champ d'application">
         <p>
-          Les présentes conditions régissent les ventes de vêtements{NUTRITION_FORCED_OFF ? "" : " et de produits de nutrition sportive"} conclues à distance sur ce site, entre
+          Les présentes conditions régissent les ventes de vêtements conclues à distance sur ce site, entre
           NXT et un client agissant en qualité de consommateur. La commande implique l&apos;acceptation sans réserve de ces conditions, dans la
           version en vigueur au moment de la commande. Le contrat est conclu en français.
         </p>
@@ -137,7 +137,7 @@ export default function CgvPage() {
           consommation). <strong>Les frais de retour sont à votre charge.</strong>
         </p>
         <p>
-          Les articles doivent être retournés neufs, non portés, dans leur emballage d&apos;origine{NUTRITION_FORCED_OFF ? "" : " ; les produits de nutrition doivent être non ouverts"}. Conformément à l&apos;article L221-28, le droit de rétractation ne s&apos;applique pas aux produits descellés qui ne peuvent
+          Les articles doivent être retournés neufs, non portés, dans leur emballage d&apos;origine. Conformément à l&apos;article L221-28, le droit de rétractation ne s&apos;applique pas aux produits descellés qui ne peuvent
           être renvoyés pour des raisons d&apos;hygiène ou de protection de la santé, ni aux produits susceptibles de se détériorer ou de se
           périmer rapidement.
         </p>

@@ -74,7 +74,6 @@ export default async function AdminCategoriesPage() {
             <Label htmlFor="kind">Type</Label>
             <Select id="kind" name="kind" defaultValue="clothing">
               <option value="clothing">Clothing</option>
-              <option value="nutrition">Nutrition</option>
               <option value="other">Autre</option>
             </Select>
           </div>

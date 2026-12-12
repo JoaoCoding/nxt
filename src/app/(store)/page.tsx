@@ -5,19 +5,15 @@ import { ButtonLink } from "@/components/ui/button";
 import { ProductCard } from "@/components/store/product-card";
 import { SectionHeading } from "@/components/store/section-heading";
 import { HeroCarousel } from "@/components/store/hero-carousel";
-import { NUTRITION_FORCED_OFF } from "@/lib/constants";
 import { listProducts, getNextEndingPreorder } from "@/modules/catalog/queries";
 import {
   FOCAL_POINT_CLASSES,
   getCountdowns,
   getHeroSlides,
   getHomepageSettings,
-  getNutritionEnabled,
-  isNutritionHref,
   getUniverseBannerSettings,
   getUniverseTiles,
 } from "@/modules/content/settings";
-import { stripNutritionFromHeroSlides } from "@/modules/content/nutrition";
 import type { HomepageProductSection } from "@/modules/content/settings";
 import type { ProductCard as ProductCardType } from "@/modules/catalog/types";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -33,16 +29,9 @@ const UNIVERSE_BANNER_HEIGHT_CLASSES: Record<string, string> = {
 
 export const metadata: Metadata = buildMetadata({
   title: "NXT — More than sport.",
-  description: NUTRITION_FORCED_OFF
-    ? "NXT lance son premier drop : apparel technique pensé pour ceux qui progressent."
-    : "NXT lance son premier drop : apparel technique et nutrition de performance, dans une seule marque pensée pour ceux qui progressent.",
+  description: "NXT lance son premier drop : apparel technique pensé pour ceux qui progressent.",
   path: "/",
 });
-
-/** Nutrition masquée : un texte éditable qui en parle est retiré plutôt que d'afficher une mention orpheline. */
-function withoutNutritionText(text: string): string {
-  return /nutrition|compl[ée]ment|whey|cr[ée]atine/i.test(text) ? "" : text;
-}
 
 /** Résout la liste de produits d'une section selon sa source (Admin → Contenus → Page d'accueil). */
 async function fetchSectionProducts(section: HomepageProductSection): Promise<ProductCardType[]> {
@@ -51,8 +40,6 @@ async function fetchSectionProducts(section: HomepageProductSection): Promise<Pr
   switch (section.source) {
     case "clothing":
       return (await listProducts({ kind: "clothing", limit })).products;
-    case "nutrition":
-      return (await listProducts({ kind: "nutrition", limit })).products;
     case "category":
       return sourceSlug ? (await listProducts({ categorySlug: sourceSlug, limit })).products : [];
     case "collection":
@@ -63,8 +50,7 @@ async function fetchSectionProducts(section: HomepageProductSection): Promise<Pr
 }
 
 export default async function HomePage() {
-  const nutritionEnabled = await getNutritionEnabled();
-  const [homepage, nextPreorder, heroSlidesAll, universeTilesAll, universeBanner, countdownEvents, catalogCheck] = await Promise.all([
+  const [homepage, nextPreorder, heroSlides, universeTiles, universeBanner, countdownEvents, catalogCheck] = await Promise.all([
     getHomepageSettings(),
     getNextEndingPreorder(),
     getHeroSlides(),
@@ -74,19 +60,12 @@ export default async function HomePage() {
     listProducts({ limit: 1 }),
   ]);
 
-  const universeTiles = nutritionEnabled
-    ? universeTilesAll
-    : universeTilesAll.filter((t) => t.id !== "nutrition" && !isNutritionHref(t.href));
-  const heroSlides = nutritionEnabled
-    ? heroSlidesAll
-    : await stripNutritionFromHeroSlides(heroSlidesAll);
-
   const hasProducts = catalogCheck.total > 0;
 
   const sections = hasProducts
     ? await Promise.all(
         homepage.sections
-          .filter((section) => section.enabled && (nutritionEnabled || section.source !== "nutrition"))
+          .filter((section) => section.enabled)
           .map(async (section) => ({ section, products: await fetchSectionProducts(section) }))
       )
     : [];
@@ -103,7 +82,7 @@ export default async function HomePage() {
 
   return (
     <>
-      {heroSlides.length > 0 && <HeroCarousel slides={heroSlides} countdowns={countdowns} />}
+      <HeroCarousel slides={heroSlides} countdowns={countdowns} />
 
       {/* SECTIONS DE PRODUITS — liste ajoutable/supprimable depuis Admin → Contenus → Page d'accueil. */}
       {!hasProducts ? (
@@ -133,7 +112,7 @@ export default async function HomePage() {
               <div className="nxt-container">
                 <SectionHeading
                   title={section.title}
-                  description={nutritionEnabled ? section.description : withoutNutritionText(section.description)}
+                  description={section.description}
                   href={section.href || undefined}
                   hrefLabel={section.hrefLabel || "Voir tout"}
                   className="mb-6"
@@ -248,7 +227,7 @@ export default async function HomePage() {
         <section className="border-t border-line bg-bone py-20 md:py-28">
           <div className="nxt-container flex flex-col items-center text-center">
             <h2 className="nxt-campaign max-w-2xl text-4xl md:text-6xl">{homepage.membersCta.title}</h2>
-            <p className="mt-4 max-w-md text-sm text-muted md:text-base">{nutritionEnabled ? homepage.membersCta.description : withoutNutritionText(homepage.membersCta.description)}</p>
+            <p className="mt-4 max-w-md text-sm text-muted md:text-base">{homepage.membersCta.description}</p>
             <ButtonLink href={homepage.membersCta.buttonHref} variant="primary" size="lg" className="mt-8">
               {homepage.membersCta.buttonLabel}
             </ButtonLink>
