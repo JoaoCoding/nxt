@@ -591,7 +591,7 @@ export default async function AdminContentPage({
       <section className="mb-10 max-w-5xl">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="nxt-display text-lg">Cartes d'univers</h2>
+            <h2 className="nxt-display text-lg">Cartes d&apos;univers</h2>
             <p className="text-sm text-muted">Les grandes cartes de l&apos;accueil qui mènent à chaque univers.</p>
           </div>
           <form action={addUniverseTileAction}>
