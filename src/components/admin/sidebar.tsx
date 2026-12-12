@@ -14,6 +14,7 @@ import {
   Boxes,
   Tag,
   Clock,
+  Gauge,
   Search,
   Truck,
   LayoutTemplate,
@@ -52,6 +53,7 @@ const GROUPS = [
   {
     label: "Marketing",
     items: [
+      { href: "/admin/pre-ouverture", label: "Pré-ouverture", icon: Gauge, permission: "promotions:read" },
       { href: "/admin/promotions", label: "Promotions", icon: Tag, permission: "promotions:read" },
       { href: "/admin/preorders", label: "Précommandes", icon: Clock, permission: "preorders:read" },
       { href: "/admin/content", label: "Contenus", icon: LayoutTemplate, permission: "content:write" },

@@ -87,6 +87,17 @@ src/
 └── types/database.ts    # Types Supabase (régénérer via `supabase gen types typescript --linked`)
 ```
 
+## Pré-ouverture (page « Bientôt »)
+
+Tout se pilote dans **Admin → Marketing → Pré-ouverture** :
+
+- **Interrupteur « Activer la pré-ouverture »** : activé, les visiteurs arrivent sur la page « Bientôt » (inscription avec code −10 % + 2 questions facultatives) au lieu de la boutique ; désactivé, la boutique est en ligne. Effet en quelques secondes. L'admin, l'API et les pages légales restent toujours accessibles.
+- **Date d'ouverture** (facultatif) : affiche la date et un compte à rebours.
+- **« Voir la boutique quand même »** : pose un cookie sur ton navigateur uniquement, pour travailler sur la boutique pendant la pré-ouverture.
+- **Résultats** sur la même page : inscrits par jour, réponses, provenance. Ajouter `?utm_source=instagram` (tiktok, story…) aux liens partagés pour savoir lesquels convertissent.
+
+Code : `src/modules/prelaunch/` (réglage, inscriptions, actions), `src/app/(prelaunch)/bientot/`, `src/proxy.ts`. L'ancienne page statique `coming-soon/` n'est plus nécessaire mais a été laissée intacte.
+
 ## Rôles admin
 
 `owner` > `admin` > `manager` > `support` / `editor`. Voir `src/lib/auth/permissions.ts` pour le détail des permissions par rôle (backend.md §18).
