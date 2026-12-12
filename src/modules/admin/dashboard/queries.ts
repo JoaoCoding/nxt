@@ -1,8 +1,9 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
+import type { OrderStatus } from "@/types/database";
 
 const DAY = 24 * 60 * 60 * 1000;
-const COUNTED_STATUSES = ["paid", "processing", "shipped", "delivered"];
+const COUNTED_STATUSES: OrderStatus[] = ["paid", "processing", "shipped", "delivered"];
 
 export type DailyPoint = { date: string; revenueCents: number; orders: number };
 
