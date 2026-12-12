@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Countdown } from "@/components/store/countdown";
@@ -52,6 +52,9 @@ export const metadata: Metadata = {
   },
 };
 
+// Barre du navigateur mobile en noir, comme la page.
+export const viewport: Viewport = { themeColor: "#000000" };
+
 function formatOpening(iso: string) {
   return new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", timeZone: "Europe/Paris" }).format(new Date(iso));
 }
@@ -70,7 +73,7 @@ export default async function PrelaunchPage() {
   const year = new Date().getFullYear();
 
   return (
-    <div className="bg-ink text-paper">
+    <div className="prelaunch-root bg-ink text-paper">
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
         <Image
           src={heroImage}

@@ -241,3 +241,13 @@ body {
   border: 3px solid transparent;
   background-clip: content-box;
 }
+
+/* Page de pré-ouverture : fond noir jusque dans le rebond du défilement
+   (haut, bas, côtés), au lieu du blanc du site. */
+html:has(.prelaunch-root),
+html:has(.prelaunch-root) body {
+  background: var(--nxt-ink);
+}
+html:has(.prelaunch-root) {
+  overscroll-behavior-x: none;
+}
